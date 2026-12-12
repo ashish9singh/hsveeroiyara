@@ -186,6 +186,13 @@ function renderAdminSettingsAndUsers(data, session) {
         `;
         const actionCell = tr.lastElementChild;
         if (!isSelf) {
+          const resetPwdBtn = document.createElement("button");
+          resetPwdBtn.type = "button";
+          resetPwdBtn.className = "px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold";
+          resetPwdBtn.textContent = "पासवर्ड रीसेट";
+          resetPwdBtn.addEventListener("click", () => openResetStaffPasswordModal(u.Admin_ID, u.Username));
+          actionCell.appendChild(resetPwdBtn);
+
           const toggleBtn = document.createElement("button");
           toggleBtn.type = "button";
           toggleBtn.className = "px-2.5 py-1 rounded bg-navy-900 hover:bg-saffron-500 text-white text-xs font-bold";
@@ -541,5 +548,101 @@ async function deleteAdminUserRecord(adminId, username) {
     await loadAdminDashboardData();
   } catch (err) {
     showAdminErrorBanner("प्रशासक खाता हटाने में त्रुटि: " + (err.message || err));
+  }
+}
+
+async function handleChangeOwnPassword(e) {
+  e.preventDefault();
+  const currentPassword = document.getElementById("ownCurrentPassword")?.value || "";
+  const newPassword = document.getElementById("ownNewPassword")?.value || "";
+  const confirmPassword = document.getElementById("ownConfirmPassword")?.value || "";
+  const btn = document.getElementById("ownChangePwdBtn");
+
+  clearAdminErrorBanner();
+  if (newPassword.length < 8) {
+    showAdminErrorBanner("नया पासवर्ड कम से कम 8 अक्षरों का होना चाहिए।");
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    showAdminErrorBanner("नया पासवर्ड और पुष्टि पासवर्ड मेल नहीं खाते।");
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "अपडेट हो रहा है...";
+  }
+  try {
+    await adminApiRequest({
+      action: "changeAdminPassword",
+      currentPassword,
+      newPassword
+    });
+    document.getElementById("changeOwnPasswordForm")?.reset();
+    showAdminToast("आपका पासवर्ड सफलतापूर्वक बदल दिया गया है!", "success");
+  } catch (err) {
+    if (isUnsupportedActionError(err)) {
+      showAdminErrorBanner("पासवर्ड बदलने हेतु कृपया अपडेटेड google-apps-script/Auth.gs एवं Code.gs को Apps Script में रीडिप्लॉय करें।");
+    } else {
+      showAdminErrorBanner("पासवर्ड बदलने में त्रुटि: " + (err.message || err));
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "पासवर्ड अपडेट करें";
+    }
+  }
+}
+
+function openResetStaffPasswordModal(adminId, username) {
+  const modal = document.getElementById("resetStaffPasswordModal");
+  if (!modal) return;
+  document.getElementById("resetTargetAdminId").value = adminId || "";
+  const labelEl = document.getElementById("resetTargetUserLabel");
+  if (labelEl) labelEl.textContent = username || adminId || "--";
+  document.getElementById("resetStaffPasswordForm")?.reset();
+  document.getElementById("resetTargetAdminId").value = adminId || "";
+  modal.classList.remove("hidden");
+}
+
+function closeResetStaffPasswordModal() {
+  const modal = document.getElementById("resetStaffPasswordModal");
+  if (modal) modal.classList.add("hidden");
+}
+
+async function submitResetStaffPassword(e) {
+  e.preventDefault();
+  const targetAdminId = document.getElementById("resetTargetAdminId")?.value.trim();
+  const newPassword = document.getElementById("resetStaffNewPassword")?.value || "";
+  const btn = document.getElementById("resetStaffPwdSubmitBtn");
+
+  clearAdminErrorBanner();
+  if (!targetAdminId || newPassword.length < 8) {
+    showAdminErrorBanner("कृपया कम से कम 8 अक्षरों का नया पासवर्ड दर्ज करें।");
+    return;
+  }
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "रीसेट हो रहा है...";
+  }
+  try {
+    await adminApiRequest({
+      action: "changeAdminPassword",
+      targetAdminId,
+      newPassword
+    });
+    closeResetStaffPasswordModal();
+    showAdminToast("स्टाफ प्रशासक का पासवर्ड सफलतापूर्वक रीसेट किया गया!", "success");
+  } catch (err) {
+    if (isUnsupportedActionError(err)) {
+      showAdminErrorBanner("पासवर्ड रीसेट हेतु कृपया अपडेटेड google-apps-script/Auth.gs एवं Code.gs को Apps Script में रीडिप्लॉय करें।");
+    } else {
+      showAdminErrorBanner("पासवर्ड रीसेट त्रुटि: " + (err.message || err));
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "पासवर्ड रीसेट करें";
+    }
   }
 }

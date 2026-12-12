@@ -57,3 +57,35 @@ select option {
   color: var(--text-primary);
 }
 
+/* Active navigation link highlight */
+.nav-link-active {
+  background-color: rgba(255, 101, 0, 0.14) !important;
+  color: var(--saffron-600) !important;
+}
+[data-theme="dark"] .nav-link-active {
+  background-color: rgba(255, 101, 0, 0.22) !important;
+  color: #fb923c !important;
+}
+
+/* Dark-mode contrast improvements for tinted text and dark navy buttons */
+[data-theme="dark"] .text-sky-700 { color: #38bdf8 !important; }
+[data-theme="dark"] .text-sky-600 { color: #38bdf8 !important; }
+[data-theme="dark"] .text-pink-700 { color: #f472b6 !important; }
+[data-theme="dark"] .text-pink-600 { color: #f472b6 !important; }
+[data-theme="dark"] .text-emerald-700 { color: #34d399 !important; }
+[data-theme="dark"] .text-emerald-600 { color: #34d399 !important; }
+[data-theme="dark"] .text-amber-700 { color: #fbbf24 !important; }
+[data-theme="dark"] .text-amber-600 { color: #fbbf24 !important; }
+[data-theme="dark"] .text-indigo-600 { color: #818cf8 !important; }
+[data-theme="dark"] .text-purple-700 { color: #c084fc !important; }
+[data-theme="dark"] .text-rose-600 { color: #fb7185 !important; }
+[data-theme="dark"] .text-saffron-600 { color: #fb923c !important; }
+[data-theme="dark"] .bg-navy-900 {
+  background-color: #1e3a66 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+[data-theme="dark"] .bg-navy-900:hover {
+  background-color: #ff6500 !important;
+  border-color: #ff6500;
+}
+

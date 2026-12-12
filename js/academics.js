@@ -395,15 +395,97 @@ function fillDemoResult(studentName, pin) {
   if (form) form.requestSubmit();
 }
 
+function getReportCardSubjectSchema(classCode, stream) {
+  const cls = String(classCode || "").trim().toUpperCase();
+  const st = String(stream || "").trim().toUpperCase();
+  const isSenior = cls === "XI" || cls === "XII" || cls === "11" || cls === "12";
+
+  if (isSenior && st === "SCIENCE") {
+    return {
+      isSenior: true,
+      footnote: "* अतिरिक्त विषय के प्राप्तांक कुल योग (500) एवं श्रेणी गणना में शामिल नहीं हैं (BSEB इंटरमीडिएट विज्ञान नियम)।",
+      subjects: [
+        { key: "hindi", label: "अनिवार्य हिन्दी (106)", excluded: false },
+        { key: "sanskrit", label: "अनिवार्य अंग्रेजी (105)", excluded: false },
+        { key: "maths", label: "भौतिकी / Physics (117)", excluded: false },
+        { key: "social_science", label: "रसायनशास्त्र / Chemistry (118)", excluded: false },
+        { key: "science", label: "गणित / जीवविज्ञान (121 / 119)", excluded: false },
+        { key: "english", label: "अतिरिक्त विषय / Additional *", excluded: true }
+      ]
+    };
+  }
+
+  if (isSenior && st === "ARTS") {
+    return {
+      isSenior: true,
+      footnote: "* अतिरिक्त विषय के प्राप्तांक कुल योग (500) एवं श्रेणी गणना में शामिल नहीं हैं (BSEB इंटरमीडिएट कला नियम)।",
+      subjects: [
+        { key: "hindi", label: "अनिवार्य हिन्दी (306)", excluded: false },
+        { key: "sanskrit", label: "अनिवार्य अंग्रेजी (305)", excluded: false },
+        { key: "maths", label: "इतिहास / History (321)", excluded: false },
+        { key: "social_science", label: "राजनीति विज्ञान / Political Science (322)", excluded: false },
+        { key: "science", label: "भूगोल / अर्थशास्त्र (323 / 326)", excluded: false },
+        { key: "english", label: "अतिरिक्त विषय / Additional *", excluded: true }
+      ]
+    };
+  }
+
+  if (isSenior && st === "COMMERCE") {
+    return {
+      isSenior: true,
+      footnote: "* अतिरिक्त विषय के प्राप्तांक कुल योग (500) एवं श्रेणी गणना में शामिल नहीं हैं (BSEB इंटरमीडिएट वाणिज्य नियम)।",
+      subjects: [
+        { key: "hindi", label: "अनिवार्य हिन्दी (206)", excluded: false },
+        { key: "sanskrit", label: "अनिवार्य अंग्रेजी (205)", excluded: false },
+        { key: "maths", label: "लेखाशास्त्र / Accountancy (220)", excluded: false },
+        { key: "social_science", label: "व्यावसायिक अध्ययन / Business Studies (219)", excluded: false },
+        { key: "science", label: "उद्यमिता / अर्थशास्त्र (218 / 221)", excluded: false },
+        { key: "english", label: "अतिरिक्त विषय / Additional *", excluded: true }
+      ]
+    };
+  }
+
+  return {
+    isSenior: false,
+    footnote: "* अंग्रेजी विषय के प्राप्तांक कुल योग (500) एवं प्रतिशत में शामिल नहीं हैं (बिहार बोर्ड मैट्रिक नियम)।",
+    subjects: [
+      { key: "hindi", label: "हिन्दी - मातृभाषा (101)", excluded: false },
+      { key: "sanskrit", label: "संस्कृत - द्वितीय भाषा (105)", excluded: false },
+      { key: "maths", label: "गणित (110)", excluded: false },
+      { key: "social_science", label: "सामाजिक विज्ञान (111)", excluded: false },
+      { key: "science", label: "विज्ञान (112)", excluded: false },
+      { key: "english", label: "अंग्रेजी सामान्य (113) *", excluded: true }
+    ]
+  };
+}
+
+function inferClassAndStreamFromLabel(label) {
+  const txt = String(label || "").toUpperCase();
+  let classCode = "";
+  if (txt.includes("XII") || txt.includes("12")) classCode = "XII";
+  else if (txt.includes("XI") || txt.includes("11")) classCode = "XI";
+  else if (txt.includes("10") || /\bX\b/.test(txt)) classCode = "X";
+  else if (txt.includes("9") || txt.includes("IX")) classCode = "IX";
+
+  let stream = "General";
+  if (txt.includes("SCIENCE") || txt.includes("I.SC") || txt.includes("विज्ञान")) stream = "Science";
+  else if (txt.includes("COMMERCE") || txt.includes("I.COM") || txt.includes("वाणिज्य")) stream = "Commerce";
+  else if (txt.includes("ARTS") || txt.includes("I.A") || txt.includes("कला")) stream = "Arts";
+  return { classCode, stream };
+}
+
 function normalizeStudentMarkRecord(raw) {
   if (!raw) return null;
   if (raw.marks && raw.nameEnglish) {
+    const inferred = inferClassAndStreamFromLabel(raw.classNameHindi);
     return {
       examName: raw.examName || "प्रथम त्रैमासिक परीक्षा प्रगति पत्र",
       nameHindi: raw.nameHindi || raw.nameEnglish,
       nameEnglish: String(raw.nameEnglish || "").trim().toUpperCase(),
       verificationCode: String(raw.verificationCode || "").trim(),
       rollNo: String(raw.rollNo || "—"),
+      classCode: raw.classCode || inferred.classCode || "IX",
+      stream: raw.stream || inferred.stream || "General",
       classNameHindi: raw.classNameHindi || "—",
       fatherNameHindi: raw.fatherNameHindi || "—",
       dob: raw.dob || "—",
@@ -422,7 +504,7 @@ function normalizeStudentMarkRecord(raw) {
 
   const cls = String(raw.Class || "").trim();
   const sec = String(raw.Section || "").trim();
-  const stream = String(raw.Stream || "").trim();
+  const stream = String(raw.Stream || "General").trim();
   const classParts = [];
   if (cls) classParts.push(`कक्षा ${cls}`);
   if (stream && stream.toLowerCase() !== "general" && stream.toLowerCase() !== "all") {
@@ -436,6 +518,8 @@ function normalizeStudentMarkRecord(raw) {
     nameEnglish: String(raw.Student_Name_English || "").trim().toUpperCase(),
     verificationCode: String(raw.Verification_Code || "").trim(),
     rollNo: String(raw.Roll_No || "—").trim(),
+    classCode: cls || "IX",
+    stream: stream || "General",
     classNameHindi: classParts.join(" ") || "—",
     fatherNameHindi: String(raw.Father_Name_Hindi || "—").trim(),
     dob: String(raw.DOB || "—").trim(),
@@ -542,7 +626,7 @@ function initReportCardPortal() {
     }
 
     if (!match) {
-      errBox.textContent = "विवरण मेल नहीं खाता। कृपया अंग्रेजी CAPITAL अक्षरों में छात्र का नाम एवं सही 4-अंकीय सत्यापन पिन जांचें। (डेमो: AARAV SHARMA / 1001 या PRIYA PATEL / 1002)";
+      errBox.textContent = "विवरण मेल नहीं खाता। कृपया अंग्रेजी CAPITAL अक्षरों में छात्र का नाम एवं सही 4-अंकीय सत्यापन पिन जांचें। (डेमो: AARAV SHARMA / 1001, PRIYA PATEL / 1002 या ROHIT KUMAR / 1003)";
       errBox.classList.remove("hidden");
       return;
     }
@@ -563,30 +647,25 @@ function initReportCardPortal() {
     document.getElementById("rcVerifyId").textContent = `XXXX-${match.verificationCode}`;
     document.getElementById("rcTimestamp").textContent = new Date().toLocaleString("hi-IN");
 
-    // Official BSEB (Bihar Board) subject codes matching Timetable & Syllabus
-    const labels = {
-      hindi: "हिन्दी - मातृभाषा (101)",
-      sanskrit: "संस्कृत - द्वितीय भाषा (105)",
-      maths: "गणित (110)",
-      social_science: "सामाजिक विज्ञान (111)",
-      science: "विज्ञान (112)",
-      english: "अंग्रेजी सामान्य (113) *"
-    };
+    const schema = getReportCardSubjectSchema(match.classCode, match.stream);
+    const footnoteEl = document.getElementById("rcFootnote");
+    if (footnoteEl) {
+      footnoteEl.textContent = schema.footnote;
+    }
 
     const tbody = document.getElementById("marksTableBody");
     tbody.innerHTML = "";
     let grandTotal = 0;
 
-    Object.keys(labels).forEach((key) => {
-      const mark = Number(match.marks[key] || 0);
-      const isEnglish = key === "english";
-      if (!isEnglish) grandTotal += mark;
+    schema.subjects.forEach((sub) => {
+      const mark = Number(match.marks[sub.key] || 0);
+      if (!sub.excluded) grandTotal += mark;
       const remark = mark >= 90 ? "उत्कृष्ट" : mark >= 75 ? "बहुत अच्छा" : mark >= 50 ? "अच्छा" : mark >= 30 ? "उत्तीर्ण" : "सुधार योग्य";
 
       const tr = document.createElement("tr");
-      tr.className = isEnglish ? "bg-slate-50 italic text-slate-500 text-center" : "text-center";
+      tr.className = sub.excluded ? "bg-slate-50 italic text-slate-500 text-center" : "text-center";
       tr.innerHTML = `
-        <td class="border border-slate-800 px-3 py-2 text-left">${escapeHtml(labels[key])}</td>
+        <td class="border border-slate-800 px-3 py-2 text-left">${escapeHtml(sub.label)}</td>
         <td class="border border-slate-800 px-3 py-2">100</td>
         <td class="border border-slate-800 px-3 py-2 font-bold">${escapeHtml(mark)}</td>
         <td class="border border-slate-800 px-3 py-2 text-xs">${escapeHtml(remark)}</td>
@@ -594,14 +673,57 @@ function initReportCardPortal() {
       tbody.appendChild(tr);
     });
 
-    const pct = (grandTotal / 5).toFixed(2);
+    const pctNum = grandTotal / 5;
+    const pct = pctNum.toFixed(2);
     document.getElementById("rcGrandTotal").textContent = `${grandTotal} / 500`;
     document.getElementById("rcPercentage").textContent = `${pct}%`;
 
-    const failed = ["hindi", "maths", "science", "social_science", "sanskrit"].some((k) => Number(match.marks[k] || 0) < 30);
+    const failed = schema.subjects
+      .filter((sub) => !sub.excluded)
+      .some((sub) => Number(match.marks[sub.key] || 0) < 30);
+
     const resEl = document.getElementById("rcResult");
     resEl.textContent = failed ? "अनुत्तीर्ण (FAIL)" : "उत्तीर्ण (PASS)";
-    resEl.className = `ml-2 font-black ${failed ? "text-red-600" : "text-emerald-600"}`;
+    resEl.className = `ml-1 font-black ${failed ? "text-red-600" : "text-emerald-600"}`;
+
+    let divisionText = "अनुत्तीर्ण (FAIL)";
+    let divisionColor = "text-red-600";
+    if (!failed) {
+      if (pctNum >= 60) {
+        divisionText = "प्रथम श्रेणी (1st Division)";
+        divisionColor = "text-emerald-700";
+      } else if (pctNum >= 45) {
+        divisionText = "द्वितीय श्रेणी (2nd Division)";
+        divisionColor = "text-sky-700";
+      } else if (pctNum >= 30) {
+        divisionText = "तृतीय श्रेणी (3rd Division)";
+        divisionColor = "text-amber-700";
+      }
+    }
+    const divEl = document.getElementById("rcDivision");
+    if (divEl) {
+      divEl.textContent = divisionText;
+      divEl.className = `ml-1 font-black ${divisionColor}`;
+    }
+
+    // Scannable QR Verification Stamp via server SVG endpoint
+    const qrImg = document.getElementById("rcQrImg");
+    const qrBox = document.getElementById("rcQrBox");
+    if (qrImg && qrBox) {
+      const qs = new URLSearchParams({
+        name: match.nameEnglish,
+        roll: match.rollNo,
+        cls: `${match.classCode || ""}${match.stream && match.stream !== "General" ? "-" + match.stream : ""}`,
+        pct: `${pct}%`,
+        res: failed ? "FAIL" : "PASS",
+        pin: match.verificationCode
+      });
+      qrBox.classList.remove("hidden");
+      qrImg.onerror = () => {
+        qrBox.classList.add("hidden");
+      };
+      qrImg.src = `/api/marks/qr?${qs.toString()}`;
+    }
 
     wrapper.classList.remove("hidden");
     printBar.classList.remove("hidden");

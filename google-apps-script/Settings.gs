@@ -61,6 +61,22 @@ function handleDeleteQuickLink(session, linkId) {
   return jsonResponse({ ok: true });
 }
 
+function handleUpsertGallery(session, record) {
+  if (!record || !record.Title) {
+    throw new Error("फ़ोटो का शीर्षक अनिवार्य है।");
+  }
+  const id = upsertSheetRowById("Gallery", "Image_ID", record, "GAL");
+  appendActivityLog(session.adminId, "UPSERT_GALLERY", "Gallery", id, "SUCCESS");
+  return jsonResponse({ ok: true, id: id });
+}
+
+function handleDeleteGallery(session, imageId) {
+  if (!imageId) throw new Error("Image_ID अनिवार्य है।");
+  deleteSheetRowById("Gallery", "Image_ID", imageId);
+  appendActivityLog(session.adminId, "DELETE_GALLERY", "Gallery", imageId, "SUCCESS");
+  return jsonResponse({ ok: true });
+}
+
 function handleCreateAdminUser(session, data) {
   const username = String(data.username || "").trim().toLowerCase();
   const password = String(data.password || "");

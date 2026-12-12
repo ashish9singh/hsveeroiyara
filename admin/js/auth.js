@@ -215,3 +215,46 @@ async function handleAdminLogout() {
   clearAdminSession();
   window.location.href = "login.html";
 }
+
+async function exportAdminDataToExcel(type, rows, defaultFilename) {
+  clearAdminErrorBanner();
+  if (!Array.isArray(rows) || rows.length === 0) {
+    showAdminToast("निर्यात करने के लिए अभी कोई रिकॉर्ड उपलब्ध नहीं है।", "info");
+    return;
+  }
+
+  const session = getStoredAdminSession();
+  if (!session || !session.token) {
+    showAdminErrorBanner("निर्यात के लिए सक्रिय प्रशासक सत्र आवश्यक है।");
+    return;
+  }
+
+  try {
+    const resp = await fetch("/api/export-excel", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.token}`
+      },
+      body: JSON.stringify({ type, rows })
+    });
+
+    if (!resp.ok) {
+      const errJson = await resp.json().catch(() => ({}));
+      throw new Error(errJson.error || `Excel निर्यात विफल (HTTP ${resp.status})`);
+    }
+
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = defaultFilename || `${type}_export.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showAdminToast(`${rows.length} रिकॉर्ड Excel (.xlsx) में डाउनलोड किए गए!`, "success");
+  } catch (err) {
+    showAdminErrorBanner("Excel निर्यात त्रुटि: " + (err.message || err));
+  }
+}

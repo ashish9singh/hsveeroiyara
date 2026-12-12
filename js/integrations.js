@@ -41,6 +41,41 @@ function applyWebsiteSettingsToDom(settingsMap) {
       el.href = `mailto:${email}`;
     }
   });
+
+  // Auto-calculate class-wise and grand enrollment totals from Website_Settings
+  const n = (k, fallback) => {
+    const parsed = parseInt(s[k], 10);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+  };
+  const b9 = n("enr9Boys", 176), g9 = n("enr9Girls", 198);
+  const b10 = n("enr10Boys", 169), g10 = n("enr10Girls", 161);
+  const b11 = n("enr11Boys", 129), g11 = n("enr11Girls", 144);
+  const b12 = n("enr12Boys", 174), g12 = n("enr12Girls", 133);
+
+  const t9 = b9 + g9;
+  const t10 = b10 + g10;
+  const t11 = b11 + g11;
+  const t12 = b12 + g12;
+  const totalBoys = b9 + b10 + b11 + b12;
+  const totalGirls = g9 + g10 + g11 + g12;
+  const grandTotal = totalBoys + totalGirls;
+  const fmt = (v) => Number(v).toLocaleString("en-IN");
+
+  const setTxt = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  setTxt("enr9Total", fmt(t9));
+  setTxt("enr10Total", fmt(t10));
+  setTxt("enr11Total", fmt(t11));
+  setTxt("enr12Total", fmt(t12));
+  setTxt("enrBoysTotal", fmt(totalBoys));
+  setTxt("enrGirlsTotal", fmt(totalGirls));
+  setTxt("enrGrandTotal", fmt(grandTotal));
+  setTxt("enrCardBoys", fmt(totalBoys));
+  setTxt("enrCardGirls", fmt(totalGirls));
+  setTxt("enrCardTotal", fmt(grandTotal));
+  setTxt("heroTotalStudents", `${fmt(grandTotal)}+`);
 }
 
 function applyCmsPayload(payload) {
@@ -53,6 +88,18 @@ function applyCmsPayload(payload) {
   classTeacherList = (Array.isArray(payload.classTeachers) && payload.classTeachers.length > 0)
     ? payload.classTeachers
     : [...DEFAULT_TEACHERS_AND_CLASSES];
+
+  if (typeof teacherProfilesList !== "undefined") {
+    teacherProfilesList = (Array.isArray(payload.teachers) && payload.teachers.length > 0)
+      ? payload.teachers
+      : [...DEFAULT_TEACHER_PROFILES];
+  }
+
+  if (typeof galleryList !== "undefined") {
+    galleryList = (Array.isArray(payload.gallery) && payload.gallery.length > 0)
+      ? payload.gallery
+      : [...DEFAULT_GALLERY];
+  }
 
   timetableList = (Array.isArray(payload.timetable) && payload.timetable.length > 0)
     ? payload.timetable
@@ -77,6 +124,12 @@ function applyCmsPayload(payload) {
   renderHomepagePinnedNotices();
   renderNoticesGrid();
   renderDirectoryTable();
+  if (typeof renderFacultyProfilesGrid === "function") {
+    renderFacultyProfilesGrid();
+  }
+  if (typeof renderGalleryGrid === "function") {
+    renderGalleryGrid();
+  }
   if (document.getElementById("finderClass")?.value) {
     handleClassDropdownChange();
   }
@@ -84,6 +137,21 @@ function applyCmsPayload(payload) {
   renderFormsSection();
   renderWebPortals();
   renderAcademicCalendar();
+}
+
+async function syncLocalGalleryFallback() {
+  if (typeof galleryList === "undefined") return;
+  try {
+    const resp = await fetch("/api/gallery", { cache: "no-store" });
+    if (!resp.ok) return;
+    const json = await resp.json();
+    if (json && json.ok && Array.isArray(json.gallery) && json.gallery.length > 0) {
+      galleryList = json.gallery;
+      if (typeof renderGalleryGrid === "function") {
+        renderGalleryGrid();
+      }
+    }
+  } catch (e) {}
 }
 
 async function syncPublicCmsData(forceRefresh = false) {
@@ -105,10 +173,12 @@ async function syncPublicCmsData(forceRefresh = false) {
 
   if (!isConfigured) {
     updateSyncStatusBadge("cached", "स्थानीय विद्यालय डेटा सक्रिय");
+    syncLocalGalleryFallback();
     return;
   }
 
   if (!forceRefresh && cachedRaw && (Date.now() - cachedTs) < APP_CONFIG.cacheTtlMs) {
+    syncLocalGalleryFallback();
     return;
   }
 
@@ -127,12 +197,16 @@ async function syncPublicCmsData(forceRefresh = false) {
       localStorage.setItem(APP_CONFIG.storageKeys.cmsCache, JSON.stringify(result.data));
       localStorage.setItem(APP_CONFIG.storageKeys.cmsCacheTimestamp, String(Date.now()));
       applyCmsPayload(result.data);
+      if (!Array.isArray(result.data.gallery) || result.data.gallery.length === 0) {
+        syncLocalGalleryFallback();
+      }
       const timeLabel = new Date().toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
       updateSyncStatusBadge("live", `लाइव डेटा जुड़ा हुआ है (${timeLabel})`);
     } else {
       throw new Error(result?.error || "अमान्य सर्वर प्रतिक्रिया");
     }
   } catch (err) {
+    syncLocalGalleryFallback();
     updateSyncStatusBadge(
       "error",
       cachedRaw

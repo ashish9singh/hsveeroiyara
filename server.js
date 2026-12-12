@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const ExcelJS = require('exceljs');
+const QRCode = require('qrcode');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -134,8 +135,55 @@ const localMarksStore = new Map([
       English: 88,
       Is_Published: true
     }
+  ],
+  [
+    'MRK-03',
+    {
+      Result_ID: 'MRK-03',
+      Academic_Year: '2026-27',
+      Exam_Name: 'इंटरमीडिएट त्रैमासिक परीक्षा प्रगति पत्र (2026)',
+      Student_Name_English: 'ROHIT KUMAR',
+      Student_Name_Hindi: 'रोहित कुमार',
+      Verification_Code: '1003',
+      Roll_No: '08',
+      Class: 'XI',
+      Section: 'A',
+      Stream: 'Science',
+      Father_Name_Hindi: 'श्री दिनेश प्रसाद',
+      DOB: '14-01-2009',
+      ESK_ID: 'ESK98765521',
+      PEN_Number: 'PEN12345721',
+      Hindi: 86,
+      Sanskrit: 84,
+      Maths: 91,
+      Social_Science: 88,
+      Science: 82,
+      English: 79,
+      Is_Published: true
+    }
   ]
 ]);
+
+const localGalleryStore = new Map([
+  ['GAL-01', { Image_ID: 'GAL-01', Title: 'विद्यालय मुख्य परिसर — वीर ओइयारा (1942)', Description: 'वर्ष 1942 से स्थापित सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा का ऐतिहासिक परिसर एवं मुख्य शैक्षणिक भवन।', Image_URL: '', Category: 'Campus', Display_Order: 1, Is_Active: true }],
+  ['GAL-02', { Image_ID: 'GAL-02', Title: '11 BHR बटालियन एनसीसी परेड एवं ड्रिल', Description: 'एएनओ डॉ. आशीष कुमार के नेतृत्व में एनसीसी कैडेट्स का अनुशासित परेड अभ्यास, राष्ट्रगान सलामी एवं कैंप प्रशिक्षण।', Image_URL: '', Category: 'NCC', Display_Order: 2, Is_Active: true }],
+  ['GAL-03', { Image_ID: 'GAL-03', Title: 'डिजिटल एवं AI स्मार्ट क्लासरूम सत्र', Description: 'कक्षा 9 से 12 के विद्यार्थियों के लिए इंटरैक्टिव डिजिटल बोर्ड, Filo AI अध्ययन सहायता एवं आधुनिक कंप्यूटर शिक्षण।', Image_URL: '', Category: 'Smart Class', Display_Order: 3, Is_Active: true }],
+  ['GAL-04', { Image_ID: 'GAL-04', Title: 'स्वतंत्रता दिवस एवं गणतंत्र दिवस समारोह', Description: 'ध्वजारोहण, सांस्कृतिक कार्यक्रम, भाषण प्रतियोगिता एवं मेधावी छात्र-छात्राओं का सम्मान समारोह।', Image_URL: '', Category: 'Events', Display_Order: 4, Is_Active: true }],
+  ['GAL-05', { Image_ID: 'GAL-05', Title: 'विज्ञान प्रयोगशाला एवं प्रायोगिक अभ्यास', Description: 'कक्षा 11वीं एवं 12वीं (I.Sc) के विद्यार्थियों हेतु भौतिकी, रसायनशास्त्र एवं जीवविज्ञान प्रयोगशाला सत्र।', Image_URL: '', Category: 'Smart Class', Display_Order: 5, Is_Active: true }],
+  ['GAL-06', { Image_ID: 'GAL-06', Title: 'मेगा अभिभावक-शिक्षक बैठक (PTM) एवं सम्मान', Description: 'त्रैमासिक परीक्षा परिणाम वितरण, छात्र प्रगति समीक्षा एवं अभिभावकों के साथ शैक्षणिक संवाद।', Image_URL: '', Category: 'Events', Display_Order: 6, Is_Active: true }]
+]);
+
+function sanitizeHttpUrl(raw) {
+  const s = String(raw ?? '').trim();
+  if (!s) return '';
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch (e) {}
+  return null;
+}
 
 // Neutralizes potential spreadsheet formula injection prefixes (=, +, -, @, tab, cr)
 function sanitizeSpreadsheetText(raw, maxLen = 160) {
@@ -477,7 +525,8 @@ app.get('/api/templates/students-marks.xlsx', async (req, res) => {
       { col: 'Verification_Code', desc: 'अनिवार्य — ठीक 4 अंकों का सत्यापन पिन या आधार के अंतिम 4 अंक (जैसे 1001)।' },
       { col: 'Class', desc: 'IX, X, XI या XII (अथवा 9, 10, 11, 12) लिखें।' },
       { col: 'Stream', desc: 'कक्षा IX एवं X के लिए General लिखें; कक्षा XI एवं XII के लिए Science, Arts या Commerce लिखें।' },
-      { col: 'Subject Marks', desc: 'Hindi, Sanskrit, Maths, Social_Science, Science, English में 0 से 100 के बीच अंक भरें।' },
+      { col: 'Subject Marks (IX-X)', desc: 'कक्षा 9वीं–10वीं: Hindi, Sanskrit, Maths, Social_Science, Science, English में 0 से 100 के बीच अंक भरें।' },
+      { col: 'Subject Marks (XI-XII)', desc: 'कक्षा 11वीं–12वीं: Hindi=हिन्दी, Sanskrit=अंग्रेजी, Maths=Physics/History/Accountancy, Social_Science=Chemistry/Pol.Sci/Business Studies, Science=Math-Bio/Geo-Eco/Ent-Eco, English=Additional (0-100)।' },
       { col: 'Is_Published', desc: 'परिणाम ऑनलाइन दिखाने के लिए TRUE और छिपाने के लिए FALSE लिखें।' }
     ].forEach((r) => guide.addRow(r));
 
@@ -659,6 +708,195 @@ app.delete('/api/marks/:id', async (req, res) => {
   }
   localMarksStore.delete(id);
   return res.json({ ok: true });
+});
+
+// 6. Scannable Marksheet Verification QR Code (SVG)
+app.get('/api/marks/qr', async (req, res) => {
+  try {
+    const name = sanitizeSpreadsheetText(req.query.name, 60).toUpperCase() || 'STUDENT';
+    const roll = sanitizeSpreadsheetText(req.query.roll, 16) || 'NA';
+    const cls = sanitizeSpreadsheetText(req.query.cls, 24) || 'IX';
+    const pct = sanitizeSpreadsheetText(req.query.pct, 12) || '0%';
+    const result = sanitizeSpreadsheetText(req.query.res, 12) || 'PASS';
+    const pin = String(req.query.pin || '').replace(/\D/g, '').slice(-4) || '0000';
+
+    const payloadText = `SVN DHANARUA (1942) | ${name} | Roll:${roll} | ${cls} | ${pct} | ${result} | ID:XXXX-${pin}`;
+    const svg = await QRCode.toString(payloadText, {
+      type: 'svg',
+      margin: 1,
+      width: 120,
+      color: { dark: '#0B192C', light: '#FFFFFF' }
+    });
+
+    res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(svg);
+  } catch (err) {
+    res.status(500).send('QR error');
+  }
+});
+
+// 7. Authenticated Excel Export (.xlsx) for Marks, Timetable, Teachers & Class Teachers
+app.post('/api/export-excel', async (req, res) => {
+  const admin = await verifyAdminRequest(req, res);
+  if (!admin) return;
+
+  try {
+    const type = String(req.body?.type || '').trim();
+    const rawRows = Array.isArray(req.body?.rows) ? req.body.rows.slice(0, 3000) : [];
+
+    const SCHEMAS = {
+      marks: {
+        sheetName: 'Students_Marks',
+        fileName: 'Students_Marks_Export.xlsx',
+        columns: MARKS_COLUMNS
+      },
+      timetable: {
+        sheetName: 'Exam_Timetable',
+        fileName: 'Exam_Timetable_Export.xlsx',
+        columns: [
+          { key: 'Timetable_ID', header: 'Timetable_ID', width: 15 },
+          { key: 'Class', header: 'Class', width: 10 },
+          { key: 'Stream', header: 'Stream', width: 14 },
+          { key: 'Date_Or_Day', header: 'Date_Or_Day', width: 26 },
+          { key: 'First_Sitting', header: 'First_Sitting', width: 42 },
+          { key: 'Second_Sitting', header: 'Second_Sitting', width: 42 },
+          { key: 'Academic_Year', header: 'Academic_Year', width: 15 }
+        ]
+      },
+      teachers: {
+        sheetName: 'Teachers',
+        fileName: 'Teachers_Directory_Export.xlsx',
+        columns: [
+          { key: 'Teacher_ID', header: 'Teacher_ID', width: 14 },
+          { key: 'Teacher_Name', header: 'Teacher_Name', width: 28 },
+          { key: 'Designation', header: 'Designation', width: 24 },
+          { key: 'Subject', header: 'Subject', width: 22 },
+          { key: 'Qualification', header: 'Qualification', width: 20 },
+          { key: 'Is_Active', header: 'Is_Active', width: 12 }
+        ]
+      },
+      classTeachers: {
+        sheetName: 'Class_Teachers',
+        fileName: 'Class_Teachers_Export.xlsx',
+        columns: [
+          { key: 'Assignment_ID', header: 'Assignment_ID', width: 15 },
+          { key: 'Class', header: 'Class', width: 10 },
+          { key: 'Stream', header: 'Stream', width: 14 },
+          { key: 'Section', header: 'Section', width: 12 },
+          { key: 'Class_Teacher_Name', header: 'Class_Teacher_Name', width: 28 },
+          { key: 'Academic_Year', header: 'Academic_Year', width: 15 },
+          { key: 'Is_Active', header: 'Is_Active', width: 12 }
+        ]
+      }
+    };
+
+    const schema = SCHEMAS[type];
+    if (!schema) {
+      return res.status(400).json({ ok: false, error: 'अमान्य निर्यात प्रकार (Invalid export type)।' });
+    }
+
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = 'Saraswati Vidya Niketan, Dhanarua';
+    workbook.created = new Date();
+
+    const sheet = workbook.addWorksheet(schema.sheetName, {
+      views: [{ state: 'frozen', ySplit: 1 }]
+    });
+    sheet.columns = schema.columns;
+
+    const headerRow = sheet.getRow(1);
+    headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+    headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B192C' } };
+    headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
+    headerRow.height = 24;
+
+    rawRows.forEach((r) => {
+      const safeRow = {};
+      schema.columns.forEach((col) => {
+        const v = r && r[col.key] !== undefined && r[col.key] !== null ? r[col.key] : '';
+        if (typeof v === 'number' || typeof v === 'boolean') {
+          safeRow[col.key] = v;
+        } else {
+          safeRow[col.key] = sanitizeSpreadsheetText(v, 240);
+        }
+      });
+      sheet.addRow(safeRow);
+    });
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${schema.fileName}"`);
+    res.send(Buffer.from(buffer));
+  } catch (err) {
+    res.status(500).json({ ok: false, error: 'Excel फ़ाइल निर्यात करने में त्रुटि हुई।' });
+  }
+});
+
+// 8. Photo Gallery Fallback API (Public GET + Authenticated Admin CRUD)
+app.get('/api/gallery', (req, res) => {
+  const items = Array.from(localGalleryStore.values())
+    .filter((g) => g.Is_Active !== false)
+    .sort((a, b) => Number(a.Display_Order || 999) - Number(b.Display_Order || 999));
+  res.json({ ok: true, gallery: items });
+});
+
+app.post('/api/gallery/upsert', async (req, res) => {
+  const admin = await verifyAdminRequest(req, res);
+  if (!admin) return;
+  const rec = req.body?.record || {};
+  const title = sanitizeSpreadsheetText(rec.Title, 140);
+  if (!title) {
+    return res.status(400).json({ ok: false, error: 'फ़ोटो का शीर्षक अनिवार्य है।' });
+  }
+  const cleanUrl = sanitizeHttpUrl(rec.Image_URL);
+  if (cleanUrl === null) {
+    return res.status(400).json({ ok: false, error: 'कृपया मान्य http:// या https:// इमेज URL दर्ज करें।' });
+  }
+  const id = sanitizeSpreadsheetText(rec.Image_ID, 40) || `GAL-${Date.now().toString(36).toUpperCase()}`;
+  const stored = {
+    Image_ID: id,
+    Title: title,
+    Description: sanitizeSpreadsheetText(rec.Description, 400),
+    Image_URL: cleanUrl,
+    Category: sanitizeSpreadsheetText(rec.Category, 40) || 'Campus',
+    Display_Order: Number(rec.Display_Order) || (localGalleryStore.size + 1),
+    Is_Active: parseBoolFlag(rec.Is_Active, true)
+  };
+  localGalleryStore.set(id, stored);
+  res.json({ ok: true, record: stored });
+});
+
+app.delete('/api/gallery/:id', async (req, res) => {
+  const admin = await verifyAdminRequest(req, res);
+  if (!admin) return;
+  const id = String(req.params.id || '').trim();
+  if (!id || !localGalleryStore.has(id)) {
+    return res.status(404).json({ ok: false, error: 'यह गैलरी प्रविष्टि नहीं मिली।' });
+  }
+  localGalleryStore.delete(id);
+  res.json({ ok: true });
+});
+
+// ============================================================================
+// PWA Manifest, Service Worker & Icons
+// ============================================================================
+app.get('/manifest.json', (req, res) => {
+  res.type('application/manifest+json');
+  res.sendFile(path.join(ROOT_DIR, 'manifest.json'));
+});
+
+app.get('/sw.js', (req, res) => {
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.setHeader('Service-Worker-Allowed', '/');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(ROOT_DIR, 'sw.js'));
+});
+
+['icon.svg', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png', 'apple-touch-icon.png'].forEach((file) => {
+  app.get(`/${file}`, (req, res) => {
+    res.sendFile(path.join(ROOT_DIR, 'public', file));
+  });
 });
 
 // ============================================================================

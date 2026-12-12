@@ -128,3 +128,51 @@ function handleAdminLogout(token) {
   }
   return jsonResponse({ ok: true });
 }
+
+function handleChangeAdminPassword(session, currentPassword, newPassword, targetAdminId) {
+  const newPwd = String(newPassword || "");
+  if (newPwd.length < 8) {
+    throw new Error("नया पासवर्ड कम से कम 8 अक्षरों का होना चाहिए।");
+  }
+
+  const props = PropertiesService.getScriptProperties();
+  const users = getSheetObjects("Admin_Users");
+  const isResettingOther = targetAdminId && String(targetAdminId) !== String(session.adminId);
+
+  if (isResettingOther) {
+    if (session.role !== "Super Admin") {
+      throw { code: "FORBIDDEN", message: "अन्य उपयोगकर्ता का पासवर्ड रीसेट करने की अनुमति केवल Super Admin को है।" };
+    }
+    const targetUser = users.find(function (u) {
+      return String(u.Admin_ID) === String(targetAdminId);
+    });
+    if (!targetUser || !targetUser.Username) {
+      throw new Error("लक्षित प्रशासक खाता नहीं मिला।");
+    }
+    const cleanTargetUser = String(targetUser.Username).trim().toLowerCase();
+    const newSalt = Utilities.getUuid();
+    const newHash = computeSaltedSha256(newPwd, newSalt);
+    props.setProperty("CRED_" + cleanTargetUser, JSON.stringify({ salt: newSalt, hash: newHash }));
+    appendActivityLog(session.adminId, "RESET_ADMIN_PASSWORD", "Auth", targetUser.Admin_ID, "SUCCESS");
+    return jsonResponse({ ok: true });
+  }
+
+  // Self password change: strictly verify current password first
+  const cleanSelf = String(session.username || "").trim().toLowerCase();
+  const credRaw = props.getProperty("CRED_" + cleanSelf);
+  if (!credRaw) {
+    throw new Error("आपके खाते की सुरक्षा जानकारी नहीं मिली।");
+  }
+  const cred = JSON.parse(credRaw);
+  const currentHash = computeSaltedSha256(String(currentPassword || ""), cred.salt);
+  if (currentHash !== cred.hash) {
+    appendActivityLog(session.adminId, "CHANGE_PASSWORD_BAD_CURRENT", "Auth", session.adminId, "FAILED");
+    throw new Error("वर्तमान पासवर्ड गलत है। कृपया सही वर्तमान पासवर्ड दर्ज करें।");
+  }
+
+  const freshSalt = Utilities.getUuid();
+  const freshHash = computeSaltedSha256(newPwd, freshSalt);
+  props.setProperty("CRED_" + cleanSelf, JSON.stringify({ salt: freshSalt, hash: freshHash }));
+  appendActivityLog(session.adminId, "CHANGE_OWN_PASSWORD", "Auth", session.adminId, "SUCCESS");
+  return jsonResponse({ ok: true });
+}

@@ -24,6 +24,18 @@ const DEFAULT_SCHOOL_SETTINGS = {
   apaarScriptUrl: "https://script.google.com/macros/s/AKfycbwBgDlMWpbThHqSBKw-tmp9B16S9qonrNb-y3Vd_r-Bo6N6deD9ckwD5So6-S1T-IEP/exec",
   tickerText: "★ कक्षा 9वीं एवं 11वीं (सत्र 2026–27) का बोर्ड पंजीकरण प्रारंभ हो चुका है • परीक्षा फल एवं नामांकन संबंधी सभी अद्यतन 'सूचना' पृष्ठ पर देखें • सितम्बर 2026 परीक्षा की समय-सारणी हेतु 'शैक्षिक → समय-सारणी' पर जाएं।",
   nccUnitInfo: "11 BHR बटालियन एनसीसी (ANO: डॉ. आशीष कुमार)",
+  principalNameHi: "प्रधानाध्यापक / प्राचार्य",
+  principalTitleHi: "राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)",
+  principalMessageHi: "प्रिय विद्यार्थियों एवं अभिभावकों, वर्ष 1942 से स्थापित हमारा विद्यालय केवल पाठ्यपुस्तकों तक सीमित नहीं है, बल्कि संस्कार, अनुशासन, 11 BHR एनसीसी एवं आधुनिक डिजिटल-AI शिक्षा के माध्यम से विद्यार्थियों के सर्वांगीण विकास हेतु संकल्पित है। आइए हम सभी मिलकर उज्ज्वल एवं सशक्त भविष्य का निर्माण करें।",
+  schoolTimingHi: "सोमवार – शनिवार: प्रातः 09:30 AM – अपराह्न 04:00 PM (रविवार व राजपत्रित अवकाश बंद)",
+  enr9Boys: "176",
+  enr9Girls: "198",
+  enr10Boys: "169",
+  enr10Girls: "161",
+  enr11Boys: "129",
+  enr11Girls: "144",
+  enr12Boys: "174",
+  enr12Girls: "133",
   enrollmentStats: {
     boys: 648,
     girls: 636,
@@ -193,10 +205,13 @@ const DEFAULT_QUICK_LINKS = [
 
 const STUDENT_DEMO_RESULTS = [
   {
+    examName: "प्रथम त्रैमासिक परीक्षा प्रगति पत्र (2026)",
     nameHindi: "आरव शर्मा",
     nameEnglish: "AARAV SHARMA",
     verificationCode: "1001",
     rollNo: "05",
+    classCode: "IX",
+    stream: "General",
     classNameHindi: "कक्षा 9वीं (सेक्शन - A)",
     fatherNameHindi: "श्री मोहन शर्मा",
     dob: "12-04-2011",
@@ -205,16 +220,34 @@ const STUDENT_DEMO_RESULTS = [
     marks: { hindi: 88, maths: 95, science: 91, social_science: 84, sanskrit: 89, english: 78 }
   },
   {
+    examName: "प्रथम त्रैमासिक परीक्षा प्रगति पत्र (2026)",
     nameHindi: "प्रिया पटेल",
     nameEnglish: "PRIYA PATEL",
     verificationCode: "1002",
     rollNo: "12",
+    classCode: "X",
+    stream: "General",
     classNameHindi: "कक्षा 10वीं (सेक्शन - B)",
     fatherNameHindi: "श्री राजेश पटेल",
     dob: "25-08-2010",
     eskId: "ESK98765499",
     penNumber: "PEN12345699",
     marks: { hindi: 92, maths: 76, science: 85, social_science: 90, sanskrit: 94, english: 88 }
+  },
+  {
+    examName: "इंटरमीडिएट त्रैमासिक परीक्षा प्रगति पत्र (2026)",
+    nameHindi: "रोहित कुमार",
+    nameEnglish: "ROHIT KUMAR",
+    verificationCode: "1003",
+    rollNo: "08",
+    classCode: "XI",
+    stream: "Science",
+    classNameHindi: "कक्षा 11वीं (विज्ञान / I.Sc) सेक्शन - A",
+    fatherNameHindi: "श्री दिनेश प्रसाद",
+    dob: "14-01-2009",
+    eskId: "ESK98765521",
+    penNumber: "PEN12345721",
+    marks: { hindi: 86, sanskrit: 84, maths: 91, social_science: 88, science: 82, english: 79 }
   }
 ];
 
@@ -236,5 +269,83 @@ const SYLLABUS_DATABASE = [
   { stream: "11-12-art", code: "322", subject: "राजनीति विज्ञान (Political Science - I.A)", marks: "100 सैद्धांतिक", units: "भारतीय संविधान, समकालीन विश्व राजनीति तथा स्वतंत्र भारत में राजनीति" },
   { stream: "11-12-art", code: "323", subject: "भूगोल (Geography - I.A)", marks: "70 सैद्धांतिक + 30 प्रायोगिक", units: "भौतिक भूगोल के मूल सिद्धांत, भारत: लोग और अर्थव्यवस्था तथा प्रायोगिक मानचित्र कला" },
   { stream: "11-12-art", code: "326", subject: "अर्थशास्त्र (Economics - I.A)", marks: "100 सैद्धांतिक", units: "व्यष्टि अर्थशास्त्र एवं समष्टि अर्थशास्त्र का परिचय" },
-  { stream: "11-12-art", code: "324 / 325", subject: "मनोविज्ञान एवं समाजशास्त्र (I.A)", marks: "70/100 सैद्धांतिक", units: "मनोविज्ञान (70 सैद्धांतिक + 30 प्रायोगिक) तथा समाजशास्त्र (100 सैद्धांतिक)" }
+  { stream: "11-12-art", code: "324 / 325", subject: "मनोविज्ञान एवं समाजशास्त्र (I.A)", marks: "70/100 सैद्धांतिक", units: "मनोविज्ञान (70 सैद्धांतिक + 30 प्रायोगिक) तथा समाजशास्त्र (100 सैद्धांतिक)" },
+
+  { stream: "11-12-com", code: "220", subject: "लेखाशास्त्र (Accountancy - I.Com)", marks: "100 सैद्धांतिक", units: "वित्तीय लेखांकन, साझेदारी खाते, कंपनी लेखे एवं वित्तीय विवरणों का विश्लेषण" },
+  { stream: "11-12-com", code: "219", subject: "व्यावसायिक अध्ययन (Business Studies - I.Com)", marks: "100 सैद्धांतिक", units: "प्रबंध के सिद्धांत, नियोजन, संगठन, निर्देशन, वित्तीय प्रबंध एवं विपणन प्रबंधन" },
+  { stream: "11-12-com", code: "218", subject: "उद्यमिता (Entrepreneurship - I.Com)", marks: "70 सैद्धांतिक + 30 प्रायोगिक", units: "उद्यमी अवसर, परियोजना निर्माण, संसाधन मूल्यांकन एवं व्यवसाय प्रबंधन" },
+  { stream: "11-12-com", code: "221", subject: "अर्थशास्त्र (Economics - I.Com)", marks: "100 सैद्धांतिक", units: "व्यष्टि एवं समष्टि अर्थशास्त्र, राष्ट्रीय आय, मुद्रा एवं बैंकिंग प्रणाली" },
+  { stream: "11-12-com", code: "105 / 106", subject: "अनिवार्य भाषा (अंग्रेजी एवं हिन्दी)", marks: "100 + 100 सैद्धांतिक", units: "Rainbow Part I/II (अंग्रेजी) एवं दिगंत भाग 1/2 (हिन्दी)" }
+];
+
+const DEFAULT_TEACHER_PROFILES = [
+  { Teacher_ID: "TCH-01", Teacher_Name: "MD. MUSTAK ANSARI", Designation: "उच्च माध्यमिक शिक्षक (+2)", Subject: "भौतिकी / विज्ञान (I.Sc)", Qualification: "M.Sc, B.Ed", Photo_URL: "", Is_Active: true },
+  { Teacher_ID: "TCH-02", Teacher_Name: "SANJAY KUMAR PRAJAPATI", Designation: "उच्च माध्यमिक शिक्षक (+2)", Subject: "गणित / विज्ञान (I.Sc)", Qualification: "M.Sc, B.Ed", Photo_URL: "", Is_Active: true },
+  { Teacher_ID: "TCH-03", Teacher_Name: "PAPPU KUMAR DHARI", Designation: "उच्च माध्यमिक शिक्षक (+2)", Subject: "रसायनशास्त्र (I.Sc)", Qualification: "M.Sc, B.Ed", Photo_URL: "", Is_Active: true },
+  { Teacher_ID: "TCH-04", Teacher_Name: "NUSRAT JAHAN", Designation: "उच्च माध्यमिक शिक्षिका (+2)", Subject: "जीवविज्ञान / विज्ञान (I.Sc)", Qualification: "M.Sc, B.Ed", Photo_URL: "", Is_Active: true },
+  { Teacher_ID: "TCH-05", Teacher_Name: "SANDIP KUMAR PANDIT", Designation: "उच्च माध्यमिक शिक्षक (+2)", Subject: "कला संकाय (I.A)", Qualification: "M.A, B.Ed", Photo_URL: "", Is_Active: true },
+  { Teacher_ID: "TCH-06", Teacher_Name: "PRITY KUMARI", Designation: "उच्च माध्यमिक शिक्षिका (+2)", Subject: "कला संकाय (I.A)", Qualification: "M.A, B.Ed", Photo_URL: "", Is_Active: true },
+  { Teacher_ID: "TCH-07", Teacher_Name: "ANITA KUMARI", Designation: "उच्च माध्यमिक शिक्षिका (+2)", Subject: "विज्ञान संकाय (XII)", Qualification: "M.Sc, B.Ed", Photo_URL: "", Is_Active: true },
+  { Teacher_ID: "TCH-08", Teacher_Name: "MD. MINHAJUDDIN ANSARI", Designation: "उच्च माध्यमिक शिक्षक (+2)", Subject: "विज्ञान संकाय (XII)", Qualification: "M.Sc, B.Ed", Photo_URL: "", Is_Active: true },
+  { Teacher_ID: "TCH-11", Teacher_Name: "SANJEEV KUMAR", Designation: "उच्च माध्यमिक शिक्षक (+2)", Subject: "कला संकाय (XII)", Qualification: "M.A, B.Ed", Photo_URL: "", Is_Active: true },
+  { Teacher_ID: "TCH-13", Teacher_Name: "PRITHVI RAJ CHAUHAN", Designation: "माध्यमिक शिक्षक (IX–X)", Subject: "माध्यमिक शिक्षण", Qualification: "B.Ed", Photo_URL: "", Is_Active: true },
+  { Teacher_ID: "TCH-15", Teacher_Name: "AFTAB AHMED", Designation: "माध्यमिक शिक्षक (IX–X)", Subject: "माध्यमिक शिक्षण", Qualification: "B.Ed", Photo_URL: "", Is_Active: true },
+  { Teacher_ID: "TCH-18", Teacher_Name: "ROHIT KUMAR", Designation: "माध्यमिक शिक्षक (IX–X)", Subject: "माध्यमिक शिक्षण", Qualification: "B.Ed", Photo_URL: "", Is_Active: true }
+];
+
+const DEFAULT_GALLERY = [
+  {
+    Image_ID: "GAL-01",
+    Title: "विद्यालय मुख्य परिसर — वीर ओइयारा (1942)",
+    Description: "वर्ष 1942 से स्थापित सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा का ऐतिहासिक परिसर एवं मुख्य शैक्षणिक भवन।",
+    Image_URL: "",
+    Category: "Campus",
+    Display_Order: 1,
+    Is_Active: true
+  },
+  {
+    Image_ID: "GAL-02",
+    Title: "11 BHR बटालियन एनसीसी परेड एवं ड्रिल",
+    Description: "एएनओ डॉ. आशीष कुमार के नेतृत्व में एनसीसी कैडेट्स का अनुशासित परेड अभ्यास, राष्ट्रगान सलामी एवं कैंप प्रशिक्षण।",
+    Image_URL: "",
+    Category: "NCC",
+    Display_Order: 2,
+    Is_Active: true
+  },
+  {
+    Image_ID: "GAL-03",
+    Title: "डिजिटल एवं AI स्मार्ट क्लासरूम सत्र",
+    Description: "कक्षा 9 से 12 के विद्यार्थियों के लिए इंटरैक्टिव डिजिटल बोर्ड, Filo AI अध्ययन सहायता एवं आधुनिक कंप्यूटर शिक्षण।",
+    Image_URL: "",
+    Category: "Smart Class",
+    Display_Order: 3,
+    Is_Active: true
+  },
+  {
+    Image_ID: "GAL-04",
+    Title: "स्वतंत्रता दिवस एवं गणतंत्र दिवस समारोह",
+    Description: "ध्वजारोहण, सांस्कृतिक कार्यक्रम, भाषण प्रतियोगिता एवं मेधावी छात्र-छात्राओं का सम्मान समारोह।",
+    Image_URL: "",
+    Category: "Events",
+    Display_Order: 4,
+    Is_Active: true
+  },
+  {
+    Image_ID: "GAL-05",
+    Title: "विज्ञान प्रयोगशाला एवं प्रायोगिक अभ्यास",
+    Description: "कक्षा 11वीं एवं 12वीं (I.Sc) के विद्यार्थियों हेतु भौतिकी, रसायनशास्त्र एवं जीवविज्ञान प्रयोगशाला सत्र।",
+    Image_URL: "",
+    Category: "Smart Class",
+    Display_Order: 5,
+    Is_Active: true
+  },
+  {
+    Image_ID: "GAL-06",
+    Title: "मेगा अभिभावक-शिक्षक बैठक (PTM) एवं सम्मान",
+    Description: "त्रैमासिक परीक्षा परिणाम वितरण, छात्र प्रगति समीक्षा एवं अभिभावकों के साथ शैक्षणिक संवाद।",
+    Image_URL: "",
+    Category: "Events",
+    Display_Order: 6,
+    Is_Active: true
+  }
 ];

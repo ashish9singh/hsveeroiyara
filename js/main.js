@@ -3,6 +3,19 @@
  * Application Entrypoint & Lightweight 3D Visuals (js/main.js)
  * ============================================================================
  */
+let heroCanvasRafId = null;
+let heroCanvasDrawFn = null;
+
+function syncHeroCanvasState() {
+  const shouldRun = !document.hidden && (typeof activePage === "undefined" || activePage === "home");
+  if (shouldRun && heroCanvasDrawFn && !heroCanvasRafId) {
+    heroCanvasRafId = requestAnimationFrame(heroCanvasDrawFn);
+  } else if (!shouldRun && heroCanvasRafId) {
+    cancelAnimationFrame(heroCanvasRafId);
+    heroCanvasRafId = null;
+  }
+}
+
 function init3DHeroCanvas() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const canvas = document.getElementById("hero-3d-canvas");
@@ -30,7 +43,12 @@ function init3DHeroCanvas() {
     });
   }
 
-  function animate() {
+  heroCanvasDrawFn = function animate() {
+    heroCanvasRafId = null;
+    if (document.hidden || (typeof activePage !== "undefined" && activePage !== "home")) {
+      return;
+    }
+
     ctx.clearRect(0, 0, w, h);
     const nodeColor = currentTheme === "dark" ? "#38bdf8" : "#0284c7";
     const lineRgb = currentTheme === "dark" ? "56, 189, 248" : "2, 132, 199";
@@ -59,9 +77,11 @@ function init3DHeroCanvas() {
         }
       }
     }
-    requestAnimationFrame(animate);
-  }
-  animate();
+    heroCanvasRafId = requestAnimationFrame(animate);
+  };
+
+  document.addEventListener("visibilitychange", syncHeroCanvasState);
+  syncHeroCanvasState();
 }
 
 function init3DTiltCards() {
@@ -89,10 +109,14 @@ window.addEventListener("DOMContentLoaded", () => {
   initTimeTableTabs();
   initApaarSearchForm();
   initReportCardPortal();
+  if (typeof initPwaFeatures === "function") initPwaFeatures();
 
+  applyWebsiteSettingsToDom(DEFAULT_SCHOOL_SETTINGS);
   renderHomepagePinnedNotices();
   renderNoticesGrid();
+  if (typeof renderFacultyProfilesGrid === "function") renderFacultyProfilesGrid();
   renderDirectoryTable();
+  if (typeof renderGalleryGrid === "function") renderGalleryGrid();
   renderFormsSection();
   renderWebPortals();
   renderSyllabusCards();
@@ -102,15 +126,9 @@ window.addEventListener("DOMContentLoaded", () => {
   syncPublicCmsData(false);
   setInterval(() => syncPublicCmsData(true), APP_CONFIG.autoRefreshIntervalMs);
 
-  // Handle URL hash route
-  const rawHash = window.location.hash.replace("#", "");
-  const [baseRoute, queryPart] = rawHash.split("?");
-  if (baseRoute && document.getElementById(`view-${baseRoute}`)) {
-    navigateTo(baseRoute);
-    if (baseRoute === "notice" && queryPart && queryPart.startsWith("n=")) {
-      const targetId = decodeURIComponent(queryPart.slice(2));
-      setTimeout(() => renderNoticesGrid(targetId), 250);
-    }
+  // Handle URL hash route & active nav highlight
+  if (typeof handleLocationHashRoute === "function") {
+    handleLocationHashRoute();
   }
 });
 

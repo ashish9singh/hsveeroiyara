@@ -4,11 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#0B192C" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SVN धनरुआ" />
   <meta name="description" content="सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ, पटना (स्थापना 1942) - बिहार विद्यालय परीक्षा समिति (BSEB) कक्षा 9 से 12, डिजिटल एवं AI स्मार्ट शिक्षा, एनसीसी, परीक्षा परिणाम एवं छात्र पोर्टल।" />
   <meta property="og:title" content="सरस्वती विद्या निकेतन, धनरुआ | राजकीयकृत उच्च विद्यालय वीर ओइयारा (1942)" />
   <meta property="og:description" content="आधिकारिक विद्यालय वेबसाइट — सूचना पट्ट, कक्षा शिक्षक खोजक, परीक्षा समय-सारणी, परीक्षा परिणाम, APAAR आईडी एवं डिजिटल छात्र पोर्टल।" />
   <meta property="og:type" content="website" />
   <title>सरस्वती विद्या निकेतन, धनरुआ | राजकीयकृत उच्च विद्यालय वीर ओइयारा (स्थापना 1942)</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -51,18 +58,19 @@
   ========================================================================== -->
   <div class="t-strip border-b text-xs py-1.5 px-3 sm:px-6">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-bold">
+      <div class="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1 font-bold">
         <span class="inline-flex items-center gap-1">
           <span class="text-saffron-500 font-black">#</span>
-          <span>माध्यमिक (BSEB):</span>
+          <span class="hidden sm:inline">माध्यमिक (BSEB):</span>
+          <span class="sm:hidden">BSEB:</span>
           <strong class="text-saffron-600" data-setting="bsebSecondaryCode">71109</strong>
         </span>
-        <span class="inline-flex items-center gap-1">
+        <span class="hidden md:inline-flex items-center gap-1">
           <span class="text-saffron-500 font-black">#</span>
           <span>उच्च माध्यमिक:</span>
           <strong class="text-saffron-600" data-setting="bsebHigherSecondaryCode">17194</strong>
         </span>
-        <span class="inline-flex items-center gap-1">
+        <span class="hidden lg:inline-flex items-center gap-1">
           <span class="text-saffron-500 font-black">#</span>
           <span>यू-डाइस (UDISE):</span>
           <strong class="text-saffron-600" data-setting="udiseCode">10281301505</strong>
@@ -73,12 +81,16 @@
         </span>
       </div>
 
-      <div class="flex items-center gap-2 ml-auto">
+      <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
+        <button id="pwaInstallBtn" type="button" onclick="triggerPwaInstall()" class="hidden px-2.5 py-1 rounded-lg bg-saffron-500 hover:bg-saffron-600 text-white text-[11px] font-extrabold transition items-center gap-1 shadow-sm" title="विद्यालय मोबाइल ऐप इंस्टॉल करें">
+          <i class="ph ph-device-mobile-camera text-sm"></i>
+          <span>ऐप इंस्टॉल करें</span>
+        </button>
         <button type="button" onclick="syncPublicCmsData(true)" class="t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-extrabold hover:border-saffron-500 transition flex items-center gap-1" title="Google Sheets से ताज़ा डेटा लाएं">
           <i class="ph ph-arrows-clockwise text-saffron-500"></i>
           <span class="hidden sm:inline">रीफ्रेश</span>
         </button>
-        <button id="themeToggleBtn" type="button" onclick="toggleTheme()" class="t-subtle border px-3 py-1 rounded-lg text-[11px] font-extrabold hover:border-saffron-500 transition flex items-center gap-1.5 shadow-sm" aria-label="लाइट और डार्क थीम बदलें">
+        <button id="themeToggleBtn" type="button" onclick="toggleTheme()" class="t-subtle border px-2.5 sm:px-3 py-1 rounded-lg text-[11px] font-extrabold hover:border-saffron-500 transition flex items-center gap-1.5 shadow-sm" aria-label="लाइट और डार्क थीम बदलें">
           <i id="themeIcon" class="ph ph-moon-stars text-sm text-saffron-500"></i>
           <span id="themeLabel">डार्क मोड</span>
         </button>
@@ -133,90 +145,97 @@
 
       <!-- Desktop Navigation -->
       <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5 text-sm font-extrabold" aria-label="मुख्य नेविगेशन">
-        <button type="button" onclick="navigateTo('home')" class="px-3 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-1.5">
+        <button type="button" data-nav-view="home" onclick="navigateTo('home')" class="px-3 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-1.5">
           <i class="ph ph-house text-base text-saffron-500"></i>
           <span>मुख्य पृष्ठ</span>
         </button>
 
-        <button type="button" onclick="navigateTo('notice')" class="px-3 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-1.5">
+        <button type="button" data-nav-view="notice" onclick="navigateTo('notice')" class="px-3 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-1.5">
           <i class="ph ph-bell-ringing text-base text-saffron-500"></i>
           <span>सूचना</span>
         </button>
 
         <div class="nav-dropdown nav-dropdown-wrapper">
-          <button type="button" onclick="toggleDesktopDropdown(this, event)" aria-expanded="false" aria-haspopup="true" class="nav-dropdown-trigger px-3 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-1.5">
+          <button type="button" data-nav-group="about" onclick="toggleDesktopDropdown(this, event)" aria-expanded="false" aria-haspopup="true" class="nav-dropdown-trigger px-3 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-1.5">
             <i class="ph ph-buildings text-base text-saffron-500"></i>
             <span>हमारे बारे में</span>
             <i class="ph ph-caret-down nav-chevron text-xs opacity-75"></i>
           </button>
           <div class="nav-dropdown-panel">
-            <button type="button" onclick="navigateTo('legacy')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-start gap-2.5">
+            <button type="button" data-nav-view="legacy" onclick="navigateTo('legacy')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-start gap-2.5">
               <i class="ph ph-scroll text-lg text-saffron-500 mt-0.5"></i>
               <div>
                 <div class="font-extrabold text-sm">विद्यालय की विरासत एवं शिक्षक</div>
                 <div class="t-text-muted text-[11px] font-medium">1942 का इतिहास एवं शिक्षक सूची</div>
               </div>
             </button>
-            <button type="button" onclick="navigateTo('ncc')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-start gap-2.5">
+            <button type="button" data-nav-view="ncc" onclick="navigateTo('ncc')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-start gap-2.5">
               <i class="ph ph-medal-military text-lg text-emerald-500 mt-0.5"></i>
               <div>
                 <div class="font-extrabold text-sm">एनसीसी (NCC विंग)</div>
                 <div class="t-text-muted text-[11px] font-medium">11 BHR बटालियन • एकता और अनुशासन</div>
               </div>
             </button>
+            <button type="button" data-nav-view="gallery" onclick="navigateTo('gallery')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-start gap-2.5">
+              <i class="ph ph-images text-lg text-sky-500 mt-0.5"></i>
+              <div>
+                <div class="font-extrabold text-sm">फोटो गैलरी (Gallery)</div>
+                <div class="t-text-muted text-[11px] font-medium">विद्यालय परिसर, एनसीसी एवं कार्यक्रम</div>
+              </div>
+            </button>
           </div>
         </div>
 
         <div class="nav-dropdown nav-dropdown-wrapper">
-          <button type="button" onclick="toggleDesktopDropdown(this, event)" aria-expanded="false" aria-haspopup="true" class="nav-dropdown-trigger px-3 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-1.5">
+          <button type="button" data-nav-group="academics" onclick="toggleDesktopDropdown(this, event)" aria-expanded="false" aria-haspopup="true" class="nav-dropdown-trigger px-3 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-1.5">
             <i class="ph ph-graduation-cap text-base text-saffron-500"></i>
             <span>शैक्षिक</span>
             <i class="ph ph-caret-down nav-chevron text-xs opacity-75"></i>
           </button>
           <div class="nav-dropdown-panel min-w-[265px]">
-            <button type="button" onclick="navigateTo('admission')" class="w-full text-left px-3.5 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-2.5">
+            <button type="button" data-nav-view="admission" onclick="navigateTo('admission')" class="w-full text-left px-3.5 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-2.5">
               <i class="ph ph-user-plus text-lg text-indigo-500"></i><span>नामांकन (Admission)</span>
             </button>
-            <button type="button" onclick="navigateTo('timetable')" class="w-full text-left px-3.5 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-2.5">
+            <button type="button" data-nav-view="timetable" onclick="navigateTo('timetable')" class="w-full text-left px-3.5 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-2.5">
               <i class="ph ph-clock text-lg text-amber-500"></i><span>समय-सारणी (Time Table)</span>
             </button>
-            <button type="button" onclick="navigateTo('result')" class="w-full text-left px-3.5 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-2.5">
+            <button type="button" data-nav-view="result" onclick="navigateTo('result')" class="w-full text-left px-3.5 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-2.5">
               <i class="ph ph-exam text-lg text-emerald-500"></i><span>परीक्षा परिणाम (Result)</span>
             </button>
-            <button type="button" onclick="navigateTo('portal')" class="w-full text-left px-3.5 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-2.5">
+            <button type="button" data-nav-view="portal" onclick="navigateTo('portal')" class="w-full text-left px-3.5 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-2.5">
               <i class="ph ph-globe text-lg text-sky-500"></i><span>वेब पोर्टल (Web Portal)</span>
             </button>
-            <button type="button" onclick="navigateTo('syllabus')" class="w-full text-left px-3.5 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-2.5">
+            <button type="button" data-nav-view="syllabus" onclick="navigateTo('syllabus')" class="w-full text-left px-3.5 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-2.5">
               <i class="ph ph-books text-lg text-rose-500"></i><span>पाठ्यक्रम (Syllabus)</span>
             </button>
-            <button type="button" onclick="navigateTo('calendar')" class="w-full text-left px-3.5 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-2.5">
+            <button type="button" data-nav-view="calendar" onclick="navigateTo('calendar')" class="w-full text-left px-3.5 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-2.5">
               <i class="ph ph-calendar-dots text-lg text-purple-500"></i><span>शैक्षणिक कैलेंडर (2026)</span>
             </button>
           </div>
         </div>
 
         <div class="nav-dropdown nav-dropdown-wrapper">
-          <button type="button" onclick="toggleDesktopDropdown(this, event)" aria-expanded="false" aria-haspopup="true" class="nav-dropdown-trigger px-3 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-1.5">
+          <button type="button" data-nav-group="downloads" onclick="toggleDesktopDropdown(this, event)" aria-expanded="false" aria-haspopup="true" class="nav-dropdown-trigger px-3 py-2 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-center gap-1.5">
             <i class="ph ph-download-simple text-base text-saffron-500"></i>
             <span>डाउनलोड</span>
             <i class="ph ph-caret-down nav-chevron text-xs opacity-75"></i>
           </button>
           <div class="nav-dropdown-panel align-right min-w-[270px]">
-            <button type="button" onclick="navigateTo('forms')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-start gap-2.5">
+            <button type="button" data-nav-view="forms" onclick="navigateTo('forms')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-start gap-2.5">
               <i class="ph ph-file-pdf text-lg text-rose-500 mt-0.5"></i>
               <div>
                 <div class="font-extrabold text-sm">प्रपत्र एवं बोनाफाइड (Forms)</div>
                 <div class="t-text-muted text-[11px] font-medium">कक्षा 9–12 PDF प्रपत्र व ऑनलाइन बोनाफाइड</div>
               </div>
             </button>
-            <button type="button" onclick="navigateTo('apaar')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-start gap-2.5">
+            <button type="button" data-nav-view="apaar" onclick="navigateTo('apaar')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-start gap-2.5">
               <i class="ph ph-identification-card text-lg text-sky-500 mt-0.5"></i>
               <div>
                 <div class="font-extrabold text-sm">APAAR आईडी पोर्टल</div>
                 <div class="t-text-muted text-[11px] font-medium">एक राष्ट्र एक छात्र पहचान पत्र खोज</div>
               </div>
             </button>
-            <button type="button" onclick="navigateTo('filo')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-start gap-2.5">
+            <button type="button" data-nav-view="filo" onclick="navigateTo('filo')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-start gap-2.5">
               <i class="ph ph-device-mobile text-lg text-emerald-500 mt-0.5"></i>
               <div>
                 <div class="font-extrabold text-sm">Filo ऐप (AI अध्ययन सहायता)</div>
@@ -239,50 +258,55 @@
 
     <!-- Mobile Navigation Drawer -->
     <div id="mobileDrawer" class="hidden lg:hidden t-surface border-t px-4 py-4 space-y-2 max-h-[82vh] overflow-y-auto">
-      <button type="button" onclick="navigateTo('home'); toggleMobileDrawer(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl font-extrabold hover:bg-saffron-500/10 flex items-center gap-2.5">
+      <button type="button" data-nav-view="home" onclick="navigateTo('home'); toggleMobileDrawer(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl font-extrabold hover:bg-saffron-500/10 flex items-center gap-2.5">
         <i class="ph ph-house text-saffron-500 text-lg"></i><span>मुख्य पृष्ठ</span>
       </button>
-      <button type="button" onclick="navigateTo('notice'); toggleMobileDrawer(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl font-extrabold hover:bg-saffron-500/10 flex items-center gap-2.5">
+      <button type="button" data-nav-view="notice" onclick="navigateTo('notice'); toggleMobileDrawer(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl font-extrabold hover:bg-saffron-500/10 flex items-center gap-2.5">
         <i class="ph ph-bell-ringing text-saffron-500 text-lg"></i><span>सूचना</span>
       </button>
 
       <div class="border t-border rounded-xl overflow-hidden">
-        <button type="button" onclick="toggleAccordion('mob-about', this)" aria-expanded="false" class="mob-acc-btn w-full px-3.5 py-2.5 font-extrabold flex items-center justify-between">
+        <button type="button" data-nav-group="about" onclick="toggleAccordion('mob-about', this)" aria-expanded="false" class="mob-acc-btn w-full px-3.5 py-2.5 font-extrabold flex items-center justify-between">
           <span class="flex items-center gap-2.5"><i class="ph ph-buildings text-saffron-500 text-lg"></i><span>हमारे बारे में</span></span>
           <i class="ph ph-caret-down mob-acc-arrow transition-transform"></i>
         </button>
         <div id="mob-about" class="mob-acc-panel hidden t-subtle px-3 py-2 space-y-1 border-t t-border">
-          <button type="button" onclick="navigateTo('legacy'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">विद्यालय की विरासत एवं शिक्षक</button>
-          <button type="button" onclick="navigateTo('ncc'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">एनसीसी (11 BHR बटालियन)</button>
+          <button type="button" data-nav-view="legacy" onclick="navigateTo('legacy'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">विद्यालय की विरासत एवं शिक्षक</button>
+          <button type="button" data-nav-view="ncc" onclick="navigateTo('ncc'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">एनसीसी (11 BHR बटालियन)</button>
+          <button type="button" data-nav-view="gallery" onclick="navigateTo('gallery'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">फोटो गैलरी (Gallery)</button>
         </div>
       </div>
 
       <div class="border t-border rounded-xl overflow-hidden">
-        <button type="button" onclick="toggleAccordion('mob-acad', this)" aria-expanded="false" class="mob-acc-btn w-full px-3.5 py-2.5 font-extrabold flex items-center justify-between">
+        <button type="button" data-nav-group="academics" onclick="toggleAccordion('mob-acad', this)" aria-expanded="false" class="mob-acc-btn w-full px-3.5 py-2.5 font-extrabold flex items-center justify-between">
           <span class="flex items-center gap-2.5"><i class="ph ph-graduation-cap text-saffron-500 text-lg"></i><span>शैक्षिक</span></span>
           <i class="ph ph-caret-down mob-acc-arrow transition-transform"></i>
         </button>
         <div id="mob-acad" class="mob-acc-panel hidden t-subtle px-3 py-2 space-y-1 border-t t-border">
-          <button type="button" onclick="navigateTo('admission'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">नामांकन (Admission)</button>
-          <button type="button" onclick="navigateTo('timetable'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">समय-सारणी (Time Table)</button>
-          <button type="button" onclick="navigateTo('result'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">परीक्षा परिणाम (Result)</button>
-          <button type="button" onclick="navigateTo('portal'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">वेब पोर्टल (Web Portal)</button>
-          <button type="button" onclick="navigateTo('syllabus'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">पाठ्यक्रम (Syllabus)</button>
-          <button type="button" onclick="navigateTo('calendar'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">शैक्षणिक कैलेंडर (2026)</button>
+          <button type="button" data-nav-view="admission" onclick="navigateTo('admission'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">नामांकन (Admission)</button>
+          <button type="button" data-nav-view="timetable" onclick="navigateTo('timetable'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">समय-सारणी (Time Table)</button>
+          <button type="button" data-nav-view="result" onclick="navigateTo('result'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">परीक्षा परिणाम (Result)</button>
+          <button type="button" data-nav-view="portal" onclick="navigateTo('portal'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">वेब पोर्टल (Web Portal)</button>
+          <button type="button" data-nav-view="syllabus" onclick="navigateTo('syllabus'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">पाठ्यक्रम (Syllabus)</button>
+          <button type="button" data-nav-view="calendar" onclick="navigateTo('calendar'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">शैक्षणिक कैलेंडर (2026)</button>
         </div>
       </div>
 
       <div class="border t-border rounded-xl overflow-hidden">
-        <button type="button" onclick="toggleAccordion('mob-down', this)" aria-expanded="false" class="mob-acc-btn w-full px-3.5 py-2.5 font-extrabold flex items-center justify-between">
+        <button type="button" data-nav-group="downloads" onclick="toggleAccordion('mob-down', this)" aria-expanded="false" class="mob-acc-btn w-full px-3.5 py-2.5 font-extrabold flex items-center justify-between">
           <span class="flex items-center gap-2.5"><i class="ph ph-download-simple text-saffron-500 text-lg"></i><span>डाउनलोड</span></span>
           <i class="ph ph-caret-down mob-acc-arrow transition-transform"></i>
         </button>
         <div id="mob-down" class="mob-acc-panel hidden t-subtle px-3 py-2 space-y-1 border-t t-border">
-          <button type="button" onclick="navigateTo('forms'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">प्रपत्र एवं बोनाफाइड (Forms)</button>
-          <button type="button" onclick="navigateTo('apaar'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">APAAR आईडी पोर्टल</button>
-          <button type="button" onclick="navigateTo('filo'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">Filo ऐप</button>
+          <button type="button" data-nav-view="forms" onclick="navigateTo('forms'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">प्रपत्र एवं बोनाफाइड (Forms)</button>
+          <button type="button" data-nav-view="apaar" onclick="navigateTo('apaar'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">APAAR आईडी पोर्टल</button>
+          <button type="button" data-nav-view="filo" onclick="navigateTo('filo'); toggleMobileDrawer(false);" class="w-full text-left py-2 px-2 rounded-lg text-sm font-bold">Filo ऐप</button>
         </div>
       </div>
+
+      <button id="pwaInstallBtnMobile" type="button" onclick="triggerPwaInstall(); toggleMobileDrawer(false);" class="hidden w-full px-3.5 py-2.5 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-white font-extrabold items-center justify-center gap-2 text-sm shadow">
+        <i class="ph ph-device-mobile-camera text-lg"></i><span>मोबाइल ऐप इंस्टॉल करें (Install App)</span>
+      </button>
 
       <a href="admin/login.html" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 text-white font-extrabold flex items-center justify-center gap-2 text-sm">
         <i class="ph ph-shield-check text-gold-400 text-lg"></i><span>प्रशासक लॉगिन (Admin CMS)</span>
@@ -330,7 +354,7 @@
                   <div class="t-text-muted text-xs font-bold">स्थापना वर्ष</div>
                 </div>
                 <div class="hero-stat border rounded-2xl p-3">
-                  <div class="hero-stat-val font-black text-xl sm:text-2xl">1,284+</div>
+                  <div id="heroTotalStudents" class="hero-stat-val font-black text-xl sm:text-2xl">1,284+</div>
                   <div class="t-text-muted text-xs font-bold">विद्यार्थी (कक्षा 9–12)</div>
                 </div>
                 <div class="hero-stat border rounded-2xl p-3">
@@ -476,15 +500,15 @@
             <div class="lg:col-span-5 grid grid-cols-3 gap-2.5 text-center">
               <div class="rounded-2xl p-3 bg-sky-500/10 border border-sky-500/25">
                 <span class="text-[11px] font-extrabold text-sky-600 block">कुल छात्र (लड़के)</span>
-                <span class="text-xl sm:text-2xl font-black text-sky-700">648</span>
+                <span id="enrCardBoys" class="text-xl sm:text-2xl font-black text-sky-700">648</span>
               </div>
               <div class="rounded-2xl p-3 bg-pink-500/10 border border-pink-500/25">
                 <span class="text-[11px] font-extrabold text-pink-600 block">कुल छात्राएं (लड़कियां)</span>
-                <span class="text-xl sm:text-2xl font-black text-pink-700">636</span>
+                <span id="enrCardGirls" class="text-xl sm:text-2xl font-black text-pink-700">636</span>
               </div>
               <div class="rounded-2xl p-3 bg-emerald-500/10 border border-emerald-500/25">
                 <span class="text-[11px] font-extrabold text-emerald-600 block">कुल विद्यार्थी</span>
-                <span class="text-xl sm:text-2xl font-black text-emerald-700">1,284</span>
+                <span id="enrCardTotal" class="text-xl sm:text-2xl font-black text-emerald-700">1,284</span>
               </div>
             </div>
           </div>
@@ -507,13 +531,84 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y t-border font-bold">
-                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 9वीं</td><td class="px-4 py-2.5 text-center">176</td><td class="px-4 py-2.5 text-center">198</td><td class="px-4 py-2.5 text-center font-black text-emerald-600">374</td></tr>
-                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 10वीं</td><td class="px-4 py-2.5 text-center">169</td><td class="px-4 py-2.5 text-center">161</td><td class="px-4 py-2.5 text-center font-black text-emerald-600">330</td></tr>
-                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 11वीं</td><td class="px-4 py-2.5 text-center">129</td><td class="px-4 py-2.5 text-center">144</td><td class="px-4 py-2.5 text-center font-black text-emerald-600">273</td></tr>
-                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 12वीं</td><td class="px-4 py-2.5 text-center">174</td><td class="px-4 py-2.5 text-center">133</td><td class="px-4 py-2.5 text-center font-black text-emerald-600">307</td></tr>
-                  <tr class="t-subtle font-black"><td class="px-4 py-3">महायोग (कुल)</td><td class="px-4 py-3 text-center text-sky-600">648</td><td class="px-4 py-3 text-center text-pink-600">636</td><td class="px-4 py-3 text-center text-emerald-600">1,284</td></tr>
+                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 9वीं</td><td class="px-4 py-2.5 text-center" data-setting="enr9Boys">176</td><td class="px-4 py-2.5 text-center" data-setting="enr9Girls">198</td><td id="enr9Total" class="px-4 py-2.5 text-center font-black text-emerald-600">374</td></tr>
+                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 10वीं</td><td class="px-4 py-2.5 text-center" data-setting="enr10Boys">169</td><td class="px-4 py-2.5 text-center" data-setting="enr10Girls">161</td><td id="enr10Total" class="px-4 py-2.5 text-center font-black text-emerald-600">330</td></tr>
+                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 11वीं</td><td class="px-4 py-2.5 text-center" data-setting="enr11Boys">129</td><td class="px-4 py-2.5 text-center" data-setting="enr11Girls">144</td><td id="enr11Total" class="px-4 py-2.5 text-center font-black text-emerald-600">273</td></tr>
+                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 12वीं</td><td class="px-4 py-2.5 text-center" data-setting="enr12Boys">174</td><td class="px-4 py-2.5 text-center" data-setting="enr12Girls">133</td><td id="enr12Total" class="px-4 py-2.5 text-center font-black text-emerald-600">307</td></tr>
+                  <tr class="t-subtle font-black"><td class="px-4 py-3">महायोग (कुल)</td><td id="enrBoysTotal" class="px-4 py-3 text-center text-sky-600">648</td><td id="enrGirlsTotal" class="px-4 py-3 text-center text-pink-600">636</td><td id="enrGrandTotal" class="px-4 py-3 text-center text-emerald-600">1,284</td></tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Principal's Desk (CMS Editable) -->
+        <section class="t-surface border border-l-4 border-l-saffron-500 rounded-3xl p-5 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div class="md:col-span-3 flex flex-col items-center text-center space-y-2">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-navy-900 to-saffron-600 text-white flex items-center justify-center text-4xl shadow-lg">
+              <i class="ph ph-user-circle-gear"></i>
+            </div>
+            <div>
+              <h3 class="font-black text-sm sm:text-base" data-setting="principalNameHi">प्रधानाध्यापक / प्राचार्य</h3>
+              <p class="t-text-muted text-[11px] font-bold" data-setting="principalTitleHi">राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)</p>
+            </div>
+          </div>
+          <div class="md:col-span-9 space-y-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-saffron-600">
+              <i class="ph ph-quotes text-base"></i> प्राचार्य का संदेश (Principal's Desk)
+            </span>
+            <p class="t-text-sec text-xs sm:text-sm leading-relaxed font-semibold" data-setting="principalMessageHi">
+              प्रिय विद्यार्थियों एवं अभिभावकों, वर्ष 1942 से स्थापित हमारा विद्यालय केवल पाठ्यपुस्तकों तक सीमित नहीं है, बल्कि संस्कार, अनुशासन, 11 BHR एनसीसी एवं आधुनिक डिजिटल-AI शिक्षा के माध्यम से विद्यार्थियों के सर्वांगीण विकास हेतु संकल्पित है। आइए हम सभी मिलकर उज्ज्वल एवं सशक्त भविष्य का निर्माण करें।
+            </p>
+            <div class="pt-1 flex flex-wrap gap-2">
+              <button type="button" onclick="navigateTo('gallery')" class="t-subtle border px-3 py-1.5 rounded-xl text-xs font-extrabold hover:border-saffron-500 transition flex items-center gap-1.5">
+                <i class="ph ph-images text-saffron-500"></i> विद्यालय फोटो गैलरी देखें
+              </button>
+              <button type="button" onclick="navigateTo('legacy')" class="t-subtle border px-3 py-1.5 rounded-xl text-xs font-extrabold hover:border-saffron-500 transition flex items-center gap-1.5">
+                <i class="ph ph-chalkboard-teacher text-emerald-500"></i> शिक्षक परिवार से मिलें
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- School Location & Working Hours Card -->
+        <section class="t-surface border rounded-3xl p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-3">
+            <div class="inline-flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span>
+              <h2 class="text-lg font-black">विद्यालय स्थान एवं कार्यालय समय</h2>
+            </div>
+            <div class="space-y-2.5 text-xs sm:text-sm font-semibold t-text-sec">
+              <div class="flex items-start gap-2.5">
+                <i class="ph ph-map-pin text-lg text-saffron-500 shrink-0 mt-0.5"></i>
+                <div>
+                  <strong class="block t-text">पता (Address):</strong>
+                  <span data-setting="addressHi">वीर ओइयारा, धनरुआ, पटना (बिहार) — 804451</span>
+                </div>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <i class="ph ph-clock text-lg text-emerald-500 shrink-0 mt-0.5"></i>
+                <div>
+                  <strong class="block t-text">विद्यालय एवं कार्यालय समय:</strong>
+                  <span data-setting="schoolTimingHi">सोमवार – शनिवार: प्रातः 09:30 AM – अपराह्न 04:00 PM (रविवार व राजपत्रित अवकाश बंद)</span>
+                </div>
+              </div>
+            </div>
+            <div class="pt-1">
+              <a href="https://www.google.com/maps/search/?api=1&query=Rajkiyakrit+High+School+Veer+Oiyara+Dhanarua+Patna+804451" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-saffron-500 text-white text-xs font-extrabold transition shadow-sm">
+                <i class="ph ph-navigation-arrow text-base"></i> Google Maps पर मार्ग देखें →
+              </a>
+            </div>
+          </div>
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl overflow-hidden border t-border h-52 sm:h-60 bg-slate-200 dark:bg-slate-800">
+              <iframe
+                title="विद्यालय स्थान मानचित्र — वीर ओइयारा, धनरुआ, पटना"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=85.135%2C25.365%2C85.185%2C25.398&amp;layer=mapnik&amp;marker=25.382%2C85.158"
+                class="w-full h-full border-0"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+              </iframe>
             </div>
           </div>
         </section>
@@ -576,6 +671,18 @@
         </div>
       </div>
 
+      <!-- Faculty Profile Showcase -->
+      <div class="t-surface border rounded-3xl p-6 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b t-border pb-3">
+          <div>
+            <h3 class="text-lg sm:text-xl font-black">शिक्षक प्रोफ़ाइल (Faculty Showcase)</h3>
+            <p class="t-text-muted text-xs mt-0.5 font-semibold">पदनाम, विषय एवं योग्यता सहित सक्रिय शिक्षक विवरण</p>
+          </div>
+          <span id="facultyProfilesCount" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 text-[11px] font-extrabold">कुल सक्रिय शिक्षक प्रोफ़ाइल: --</span>
+        </div>
+        <div id="facultyProfilesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+
       <div class="t-surface border rounded-3xl p-6 sm:p-8 space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b t-border pb-4">
           <div>
@@ -597,6 +704,7 @@
               <option value="ALL">सभी संकाय</option>
               <option value="SCIENCE">विज्ञान (Science)</option>
               <option value="ARTS">कला (Arts)</option>
+              <option value="COMMERCE">वाणिज्य (Commerce)</option>
               <option value="General">सामान्य</option>
             </select>
             <input type="text" id="dirSearchInput" oninput="renderDirectoryTable()" placeholder="शिक्षक का नाम खोजें..." class="t-subtle border rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium" />
@@ -617,6 +725,27 @@
           </table>
         </div>
       </div>
+    </div>
+
+    <!-- VIEW 3B: PHOTO GALLERY -->
+    <div id="view-gallery" class="page-view max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+      <div class="t-surface border rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold text-sky-600">विद्यालय स्मृतियां एवं परिसर झलकियां (CMS Synced)</span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-1">विद्यालय फोटो गैलरी (Photo Gallery)</h2>
+          <p class="t-text-sec text-xs sm:text-sm mt-1 font-medium">परिसर, 11 BHR एनसीसी, स्मार्ट क्लासरूम एवं प्रमुख विद्यालय समारोहों की झलकियां।</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="filterGallery('ALL', this)" class="gal-fbtn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-saffron-500 text-white shadow-sm">सभी</button>
+          <button type="button" onclick="filterGallery('Campus', this)" class="gal-fbtn t-subtle border px-3.5 py-1.5 rounded-full text-xs font-extrabold">परिसर</button>
+          <button type="button" onclick="filterGallery('NCC', this)" class="gal-fbtn t-subtle border px-3.5 py-1.5 rounded-full text-xs font-extrabold">एनसीसी</button>
+          <button type="button" onclick="filterGallery('Smart Class', this)" class="gal-fbtn t-subtle border px-3.5 py-1.5 rounded-full text-xs font-extrabold">स्मार्ट क्लास</button>
+          <button type="button" onclick="filterGallery('Events', this)" class="gal-fbtn t-subtle border px-3.5 py-1.5 rounded-full text-xs font-extrabold">कार्यक्रम</button>
+        </div>
+      </div>
+
+      <div id="galleryGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <div id="galleryEmptyMsg" class="hidden t-surface border rounded-2xl p-8 text-center t-text-muted text-sm font-bold">इस श्रेणी में कोई फोटो उपलब्ध नहीं है।</div>
     </div>
 
     <!-- VIEW 4: NCC -->
@@ -741,6 +870,7 @@
               <span class="text-[11px] font-bold t-text-muted">डेमो परीक्षण:</span>
               <button type="button" onclick="fillDemoResult('AARAV SHARMA', '1001')" class="t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-extrabold hover:border-saffron-500 transition">AARAV SHARMA (1001)</button>
               <button type="button" onclick="fillDemoResult('PRIYA PATEL', '1002')" class="t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-extrabold hover:border-saffron-500 transition">PRIYA PATEL (1002)</button>
+              <button type="button" onclick="fillDemoResult('ROHIT KUMAR', '1003')" class="t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-extrabold hover:border-saffron-500 transition">ROHIT KUMAR (1003 • XI Sci)</button>
             </div>
           </div>
           <form id="resultSearchForm" class="space-y-4">
@@ -813,16 +943,32 @@
             </thead>
             <tbody id="marksTableBody" class="font-semibold"></tbody>
           </table>
-          <div class="flex flex-wrap justify-between items-center gap-3 text-xs pt-2 border-t border-slate-300">
-            <p class="text-[11px] text-slate-600">* अंग्रेजी विषय के प्राप्तांक कुल योग (500) एवं प्रतिशत में शामिल नहीं हैं।</p>
-            <div class="space-x-4 font-extrabold">
+          <div class="flex flex-wrap justify-between items-start gap-3 text-xs pt-2 border-t border-slate-300">
+            <p id="rcFootnote" class="text-[11px] text-slate-600 max-w-md">* अंग्रेजी विषय के प्राप्तांक कुल योग (500) एवं प्रतिशत में शामिल नहीं हैं।</p>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-extrabold">
               <span>कुल प्राप्तांक: <strong id="rcGrandTotal"></strong></span>
               <span>प्रतिशत: <strong id="rcPercentage" class="text-blue-700"></strong></span>
+              <span>श्रेणी: <strong id="rcDivision"></strong></span>
               <span>परिणाम: <strong id="rcResult"></strong></span>
             </div>
           </div>
-          <div class="text-[10px] text-slate-500 pt-2 border-t border-slate-200">
+          <div class="grid grid-cols-3 items-end gap-4 pt-5 mt-2 border-t border-slate-200 text-center text-[11px]">
+            <div class="space-y-1">
+              <div class="h-8"></div>
+              <div class="border-t border-slate-500 pt-1 font-bold text-slate-700">वर्ग शिक्षक के हस्ताक्षर</div>
+            </div>
+            <div id="rcQrBox" class="flex flex-col items-center justify-center gap-1">
+              <img id="rcQrImg" src="" alt="डिजिटल सत्यापन QR कोड" class="w-16 h-16 border border-slate-300 p-0.5 bg-white" />
+              <span class="text-[9px] font-bold text-slate-500">डिजिटल सत्यापन QR</span>
+            </div>
+            <div class="space-y-1">
+              <div class="h-8"></div>
+              <div class="border-t border-slate-500 pt-1 font-bold text-slate-700">प्राचार्य के हस्ताक्षर एवं मुहर</div>
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-500 pt-2 border-t border-slate-200 flex flex-wrap justify-between gap-2">
             <span>सत्यापन समय: <span id="rcTimestamp"></span></span>
+            <span>BSEB कोड: 71109 / 17194 • यू-डाइस: 10281301505</span>
           </div>
         </div>
       </div>
@@ -893,6 +1039,7 @@
           <button type="button" onclick="filterSyllabus('9-10', this)" class="syl-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-saffron-500 text-white">कक्षा 9वीं एवं 10वीं</button>
           <button type="button" onclick="filterSyllabus('11-12-sc', this)" class="syl-btn t-subtle border px-4 py-2 rounded-xl text-xs font-extrabold">कक्षा 11वीं–12वीं विज्ञान (I.Sc)</button>
           <button type="button" onclick="filterSyllabus('11-12-art', this)" class="syl-btn t-subtle border px-4 py-2 rounded-xl text-xs font-extrabold">कक्षा 11वीं–12वीं कला (I.A)</button>
+          <button type="button" onclick="filterSyllabus('11-12-com', this)" class="syl-btn t-subtle border px-4 py-2 rounded-xl text-xs font-extrabold">कक्षा 11वीं–12वीं वाणिज्य (I.Com)</button>
         </div>
       </div>
       <div id="syllabusCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -1069,6 +1216,7 @@
             <li><button type="button" onclick="navigateTo('apaar')" class="hover:text-saffron-500">APAAR आईडी पोर्टल</button></li>
             <li><button type="button" onclick="navigateTo('filo')" class="hover:text-saffron-500">Filo ऐप अध्ययन सहायता</button></li>
             <li><button type="button" onclick="navigateTo('legacy')" class="hover:text-saffron-500">विद्यालय की विरासत एवं शिक्षक सूची</button></li>
+            <li><button type="button" onclick="navigateTo('gallery')" class="hover:text-saffron-500">विद्यालय फोटो गैलरी (Gallery)</button></li>
             <li><a href="admin/login.html" class="inline-flex items-center gap-1.5 text-saffron-600 hover:underline pt-1"><i class="ph ph-lock-key"></i> प्रशासक लॉगिन (Admin Login)</a></li>
           </ul>
         </div>
@@ -1106,6 +1254,46 @@
     </div>
   </div>
 
+  <!-- Gallery Lightbox Modal -->
+  <div id="galleryLightboxModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeGalleryLightbox()">
+    <div class="t-surface border rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <span id="galLightboxCat" class="px-3 py-1 rounded-full bg-saffron-500/15 text-saffron-600 text-xs font-extrabold">परिसर</span>
+        <button type="button" onclick="closeGalleryLightbox()" class="w-8 h-8 rounded-full t-subtle border font-bold flex items-center justify-center hover:border-saffron-500" aria-label="बंद करें">✕</button>
+      </div>
+      <div id="galLightboxMedia"></div>
+      <div class="space-y-1">
+        <h3 id="galLightboxTitle" class="text-lg font-black">--</h3>
+        <p id="galLightboxDesc" class="t-text-sec text-xs sm:text-sm font-medium leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Safari Install Guide Modal -->
+  <div id="iosInstallModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeIosInstallModal()">
+    <div class="t-surface border rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="ph ph-device-mobile text-2xl text-saffron-500"></i>
+          <h3 class="text-base font-black">होम स्क्रीन पर जोड़ें (iOS Safari)</h3>
+        </div>
+        <button type="button" onclick="closeIosInstallModal()" class="w-8 h-8 rounded-full t-subtle border font-bold flex items-center justify-center" aria-label="बंद करें">✕</button>
+      </div>
+      <ol class="space-y-2.5 text-xs font-semibold t-text-sec">
+        <li>1. Safari ब्राउज़र के नीचे दिए गए <strong>Share (↑)</strong> आइकन पर टैप करें।</li>
+        <li>2. नीचे स्क्रॉल करें और <strong>"Add to Home Screen"</strong> विकल्प चुनें।</li>
+        <li>3. ऊपर दाईं ओर <strong>"Add"</strong> पर टैप करें — विद्यालय ऐप होम स्क्रीन पर जुड़ जाएगा।</li>
+      </ol>
+      <button type="button" onclick="closeIosInstallModal()" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-saffron-500 text-white font-extrabold text-xs transition">समझ गया</button>
+    </div>
+  </div>
+
+  <!-- Offline Connectivity Indicator Banner -->
+  <div id="offlineStatusBanner" class="no-print hidden fixed bottom-4 left-4 right-4 sm:right-auto z-50 bg-amber-600 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-extrabold">
+    <i class="ph ph-wifi-slash text-lg shrink-0"></i>
+    <span>आप ऑफ़लाइन हैं — कैश्ड विद्यालय डेटा प्रदर्शित हो रहा है।</span>
+  </div>
+
   <!-- Modular JS Scripts -->
   <script src="js/config.js"></script>
   <script src="js/data.js"></script>
@@ -1115,7 +1303,9 @@
   <script src="js/teachers.js"></script>
   <script src="js/timetable.js"></script>
   <script src="js/academics.js"></script>
+  <script src="js/gallery.js"></script>
   <script src="js/integrations.js"></script>
+  <script src="js/pwa.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

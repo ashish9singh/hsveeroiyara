@@ -74,13 +74,6 @@
   color: var(--hero-stat-val);
 }
 
-.scene-day-only { display: block; }
-.scene-night-only { display: none; }
-[data-theme="dark"] .scene-day-only { display: none; }
-[data-theme="dark"] .scene-night-only { display: block; }
-.school-window-pane { fill: #bae6fd; transition: fill 0.35s ease; }
-[data-theme="dark"] .school-window-pane { fill: #fde047; }
-
 /* SPA Views */
 .page-view {
   display: none;

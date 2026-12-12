@@ -436,3 +436,7 @@ async function fetchAdminMarksFallback() {
     return [];
   }
 }
+
+function exportMarksToExcel() {
+  exportAdminDataToExcel("marks", adminMarksCache, "Students_Marks_Export.xlsx");
+}

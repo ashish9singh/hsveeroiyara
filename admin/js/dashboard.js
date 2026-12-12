@@ -67,7 +67,18 @@ async function loadAdminDashboardData() {
       if (!marksList && typeof fetchAdminMarksFallback === "function") {
         marksList = await fetchAdminMarksFallback();
       }
-      renderAdminMarksTable(marksList || [], canWrite, canDelete);
+      const finalMarks = marksList || [];
+      renderAdminMarksTable(finalMarks, canWrite, canDelete);
+      const statMarksEl = document.getElementById("statStudentMarks");
+      if (statMarksEl) statMarksEl.textContent = String(finalMarks.length);
+    }
+
+    if (typeof renderAdminGalleryTable === "function") {
+      let galList = Array.isArray(d.gallery) && d.gallery.length > 0 ? d.gallery : null;
+      if (!galList && typeof fetchAdminGalleryFallback === "function") {
+        galList = await fetchAdminGalleryFallback();
+      }
+      renderAdminGalleryTable(galList || [], canWrite, canDelete);
     }
   } catch (err) {
     showAdminErrorBanner(err.message || "डैशबोर्ड डेटा लोड करने में त्रुटि हुई।");

@@ -74,7 +74,44 @@ function toggleMobileDrawer(forceState) {
   }
 }
 
-function navigateTo(viewId) {
+function updateActiveNavIndicators(viewId) {
+  const navGroupMap = {
+    home: "home",
+    notice: "notice",
+    legacy: "about",
+    ncc: "about",
+    gallery: "about",
+    admission: "academics",
+    timetable: "academics",
+    result: "academics",
+    portal: "academics",
+    syllabus: "academics",
+    calendar: "academics",
+    forms: "downloads",
+    apaar: "downloads",
+    filo: "downloads"
+  };
+
+  const activeGroup = navGroupMap[viewId] || viewId;
+
+  document.querySelectorAll("[data-nav-view]").forEach((el) => {
+    const isMatch = el.getAttribute("data-nav-view") === viewId;
+    el.classList.toggle("nav-link-active", isMatch);
+    if (isMatch) {
+      el.setAttribute("aria-current", "page");
+    } else {
+      el.removeAttribute("aria-current");
+    }
+  });
+
+  document.querySelectorAll("[data-nav-group]").forEach((el) => {
+    const isMatch = el.getAttribute("data-nav-group") === activeGroup;
+    el.classList.toggle("nav-link-active", isMatch);
+  });
+}
+
+function navigateTo(viewId, options = {}) {
+  const { pushHistory = true } = options;
   closeAllDesktopDropdowns();
   closeAllMobileAccordions();
   const cleanViewId = String(viewId || "home").split("?")[0];
@@ -83,9 +120,31 @@ function navigateTo(viewId) {
   if (target) {
     activePage = cleanViewId;
     target.classList.add("active");
+    updateActiveNavIndicators(cleanViewId);
     window.scrollTo({ top: 0, behavior: "smooth" });
-    if (!window.location.hash.startsWith(`#${cleanViewId}?`)) {
-      history.replaceState(null, "", `#${cleanViewId}`);
+
+    const nextHash = `#${cleanViewId}`;
+    if (pushHistory && window.location.hash !== nextHash && !window.location.hash.startsWith(`${nextHash}?`)) {
+      history.pushState({ viewId: cleanViewId }, "", nextHash);
+    }
+    if (typeof syncHeroCanvasState === "function") {
+      syncHeroCanvasState();
+    }
+  }
+}
+
+function handleLocationHashRoute() {
+  const rawHash = window.location.hash.replace("#", "");
+  if (!rawHash) {
+    navigateTo("home", { pushHistory: false });
+    return;
+  }
+  const [baseRoute, queryPart] = rawHash.split("?");
+  if (baseRoute && document.getElementById(`view-${baseRoute}`)) {
+    navigateTo(baseRoute, { pushHistory: false });
+    if (baseRoute === "notice" && queryPart && queryPart.startsWith("n=")) {
+      const targetId = decodeURIComponent(queryPart.slice(2));
+      setTimeout(() => renderNoticesGrid(targetId), 200);
     }
   }
 }
@@ -107,7 +166,12 @@ function initNavigationListeners() {
     if (event.key === "Escape") {
       closeAllDesktopDropdowns();
       closeAllMobileAccordions();
-      closeTeacherModal();
+      if (typeof closeTeacherModal === "function") closeTeacherModal();
+      if (typeof closeGalleryLightbox === "function") closeGalleryLightbox();
+      if (typeof closeIosInstallModal === "function") closeIosInstallModal();
     }
   });
+
+  window.addEventListener("popstate", handleLocationHashRoute);
+  window.addEventListener("hashchange", handleLocationHashRoute);
 }

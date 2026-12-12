@@ -3,6 +3,12 @@
  * Teachers & Class Teacher Assignments CRUD (Teachers.gs)
  * ============================================================================
  */
+function getPublicTeachers() {
+  return getSheetObjects("Teachers").filter(function (r) {
+    return r.Is_Active === true || String(r.Is_Active).toUpperCase() === "TRUE";
+  });
+}
+
 function getPublicClassTeachers() {
   return getSheetObjects("Class_Teachers").filter(function (r) {
     return r.Is_Active === true || String(r.Is_Active).toUpperCase() === "TRUE";

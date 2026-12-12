@@ -15,6 +15,7 @@ function doGet(e) {
         timestamp: new Date().toISOString(),
         data: {
           notices: getPublishedNotices(),
+          teachers: getPublicTeachers(),
           classTeachers: getPublicClassTeachers(),
           timetable: getPublicTimetable(),
           calendarEvents: getPublicCalendarEvents(),
@@ -64,6 +65,7 @@ function doPost(e) {
         calendarEvents: getSheetObjects("Academic_Calendar"),
         forms: getSheetObjects("Downloads_Forms"),
         quickLinks: getSheetObjects("Quick_Links"),
+        gallery: getSheetObjects("Gallery"),
         studentMarks: getSheetObjects("Students_Marks"),
         settings: getPublicSettingsMap(),
         activityLogs: getSheetObjects("Activity_Log").reverse()
@@ -150,6 +152,18 @@ function doPost(e) {
     if (action === "deleteStudentMark") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
       return handleDeleteStudentMark(session, body.resultId);
+    }
+    if (action === "upsertGallery") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor"]);
+      return handleUpsertGallery(session, body.record);
+    }
+    if (action === "deleteGallery") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
+      return handleDeleteGallery(session, body.imageId);
+    }
+    if (action === "changeAdminPassword") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor", "Viewer"]);
+      return handleChangeAdminPassword(session, body.currentPassword, body.newPassword, body.targetAdminId);
     }
     if (action === "createAdminUser") {
       const session = requireAuthorizedRole(body.token, ["Super Admin"]);

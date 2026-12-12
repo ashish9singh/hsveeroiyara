@@ -307,3 +307,11 @@ async function deleteClassTeacherRecord(assignmentId, label) {
     showAdminErrorBanner("वर्ग शिक्षक आवंटन हटाने में त्रुटि: " + (err.message || err));
   }
 }
+
+function exportTeachersToExcel() {
+  exportAdminDataToExcel("teachers", adminTeachersCache, "Teachers_Directory_Export.xlsx");
+}
+
+function exportClassTeachersToExcel() {
+  exportAdminDataToExcel("classTeachers", adminClassTeachersCache, "Class_Teachers_Export.xlsx");
+}

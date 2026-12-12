@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="सरस्वती विद्या निकेतन, धनरुआ">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#162A4C" />
+      <stop offset="60%" stop-color="#0B192C" />
+      <stop offset="100%" stop-color="#050B16" />
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FACC15" />
+      <stop offset="50%" stop-color="#FF6500" />
+      <stop offset="100%" stop-color="#EA580C" />
+    </linearGradient>
+    <linearGradient id="flameGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A" />
+      <stop offset="45%" stop-color="#FACC15" />
+      <stop offset="100%" stop-color="#FF6500" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Emblem Base -->
+  <rect width="512" height="512" rx="108" fill="url(#bgGrad)" />
+
+  <!-- Decorative Outer Saffron-Gold Ring -->
+  <circle cx="256" cy="256" r="206" fill="none" stroke="url(#ringGrad)" stroke-width="14" />
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#FACC15" stroke-opacity="0.32" stroke-width="3" stroke-dasharray="10 8" />
+
+  <!-- Subtle Aura Glow -->
+  <circle cx="256" cy="212" r="96" fill="#FF6500" fill-opacity="0.14" />
+
+  <!-- Diya / Knowledge Flame -->
+  <path d="M256 98 C286 142 302 174 294 206 C288 228 274 242 256 246 C238 242 224 228 218 206 C210 174 226 142 256 98 Z" fill="url(#flameGrad)" />
+  <path d="M256 144 C271 170 278 190 273 208 C269 221 263 229 256 232 C249 229 243 221 239 208 C234 190 241 170 256 144 Z" fill="#FFFBEB" fill-opacity="0.9" />
+
+  <!-- Open Book of Wisdom -->
+  <path d="M132 270 C172 254 218 258 256 284 C294 258 340 254 380 270 L380 356 C340 340 294 344 256 370 C218 344 172 340 132 356 Z" fill="#FFFFFF" />
+  <path d="M256 284 L256 370" stroke="#0B192C" stroke-width="6" stroke-linecap="round" />
+  <path d="M156 294 C188 284 218 288 242 304" fill="none" stroke="#FF6500" stroke-width="6" stroke-linecap="round" />
+  <path d="M156 322 C188 312 218 316 242 332" fill="none" stroke="#94A3B8" stroke-width="5" stroke-linecap="round" />
+  <path d="M356 294 C324 284 294 288 270 304" fill="none" stroke="#FF6500" stroke-width="6" stroke-linecap="round" />
+  <path d="M356 322 C324 312 294 316 270 332" fill="none" stroke="#94A3B8" stroke-width="5" stroke-linecap="round" />
+
+  <!-- Heritage Year Ribbon -->
+  <rect x="176" y="388" width="160" height="36" rx="18" fill="#FF6500" />
+  <text x="256" y="413" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" letter-spacing="2">SVN 1942</text>
+</svg>

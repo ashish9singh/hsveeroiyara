@@ -71,11 +71,14 @@
       <button type="button" data-module="marks" onclick="switchAdminModule('marks', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
         <i class="ph ph-file-xls text-lg text-amber-500"></i><span>डिजिटल अंकपत्र (Marks)</span>
       </button>
+      <button type="button" data-module="gallery" onclick="switchAdminModule('gallery', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
+        <i class="ph ph-images text-lg text-purple-500"></i><span>फोटो गैलरी (Gallery)</span>
+      </button>
       <button type="button" data-module="settings" onclick="switchAdminModule('settings', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
         <i class="ph ph-sliders text-lg text-sky-500"></i><span>सेटिंग्स, प्रपत्र एवं पोर्टल</span>
       </button>
       <button type="button" data-module="users" onclick="switchAdminModule('users', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
-        <i class="ph ph-users-three text-lg text-rose-500"></i><span>प्रशासक खाते एवं लॉग</span>
+        <i class="ph ph-users-three text-lg text-rose-500"></i><span>प्रशासक खाते एवं पासवर्ड</span>
       </button>
     </aside>
 
@@ -83,7 +86,7 @@
     <main class="lg:col-span-9 space-y-6">
       <!-- MODULE 1: OVERVIEW -->
       <section id="mod-overview" class="admin-module-panel active space-y-6">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           <div class="t-surface border rounded-2xl p-4">
             <span class="text-xs font-bold t-text-muted">प्रकाशित सूचनाएं</span>
             <div id="statPublishedNotices" class="text-2xl font-black text-saffron-600 mt-1">--</div>
@@ -99,6 +102,10 @@
           <div class="t-surface border rounded-2xl p-4">
             <span class="text-xs font-bold t-text-muted">कैलेंडर कार्यक्रम</span>
             <div id="statUpcomingEvents" class="text-2xl font-black text-sky-600 mt-1">--</div>
+          </div>
+          <div class="t-surface border rounded-2xl p-4">
+            <span class="text-xs font-bold t-text-muted">सिंक किए गए अंकपत्र</span>
+            <div id="statStudentMarks" class="text-2xl font-black text-amber-600 mt-1">--</div>
           </div>
         </div>
 
@@ -117,6 +124,9 @@
             </button>
             <button type="button" onclick="openAdminModuleByName('marks')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
               <i class="ph ph-file-xls"></i><span>डिजिटल अंकपत्र (Excel सिंक)</span>
+            </button>
+            <button type="button" onclick="openAdminModuleByName('gallery')" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i class="ph ph-images"></i><span>फोटो गैलरी</span>
             </button>
             <button type="button" onclick="openAdminModuleByName('settings')" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
               <i class="ph ph-sliders"></i><span>सेटिंग्स, प्रपत्र व लिंक</span>
@@ -216,7 +226,12 @@
       <!-- MODULE 3: TEACHERS & CLASS TEACHERS -->
       <section id="mod-teachers" class="admin-module-panel space-y-6">
         <div class="t-surface border rounded-3xl p-6 space-y-4">
-          <h2 id="ctFormHeading" class="text-lg font-black">वर्ग शिक्षक आवंटन जोड़ें / बदलें (Class Teacher Assignment)</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="ctFormHeading" class="text-lg font-black">वर्ग शिक्षक आवंटन जोड़ें / बदलें (Class Teacher Assignment)</h2>
+            <button type="button" onclick="exportClassTeachersToExcel()" class="t-subtle border px-3 py-1.5 rounded-xl text-xs font-extrabold hover:border-emerald-500 flex items-center gap-1.5 transition">
+              <i class="ph ph-file-xls text-emerald-600 text-sm"></i><span>Excel निर्यात (.xlsx)</span>
+            </button>
+          </div>
           <form id="adminClassTeacherForm" onsubmit="saveClassTeacherAssignment(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input type="hidden" id="ctEditId" />
             <select id="ctClassInput" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold">
@@ -258,7 +273,12 @@
         </div>
 
         <div class="t-surface border rounded-3xl p-6 space-y-4">
-          <h2 id="teacherFormHeading" class="text-lg font-black">शिक्षक प्रोफ़ाइल जोड़ें / संपादित करें (Teachers Directory)</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="teacherFormHeading" class="text-lg font-black">शिक्षक प्रोफ़ाइल जोड़ें / संपादित करें (Teachers Directory)</h2>
+            <button type="button" onclick="exportTeachersToExcel()" class="t-subtle border px-3 py-1.5 rounded-xl text-xs font-extrabold hover:border-emerald-500 flex items-center gap-1.5 transition">
+              <i class="ph ph-file-xls text-emerald-600 text-sm"></i><span>Excel निर्यात (.xlsx)</span>
+            </button>
+          </div>
           <form id="adminTeacherForm" onsubmit="saveTeacherRecord(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input type="hidden" id="teacherEditId" />
             <input type="text" id="teacherNameInput" required placeholder="शिक्षक का नाम *" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
@@ -294,9 +314,14 @@
       <!-- MODULE 4: TIMETABLE & CALENDAR -->
       <section id="mod-timetable" class="admin-module-panel space-y-6">
         <div class="t-surface border rounded-3xl p-6 space-y-4">
-          <div>
-            <h2 id="ttFormHeading" class="text-lg font-black">परीक्षा समय-सारणी प्रबंधन (Timetable)</h2>
-            <p class="t-text-muted text-xs font-semibold mt-0.5">कक्षा 9वीं व 10वीं में कोई संकाय नहीं होता; कक्षा 11वीं एवं 12वीं के लिए कला (Arts), विज्ञान (Science) और वाणिज्य (Commerce) संकाय चुनें।</p>
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 id="ttFormHeading" class="text-lg font-black">परीक्षा समय-सारणी प्रबंधन (Timetable)</h2>
+              <p class="t-text-muted text-xs font-semibold mt-0.5">कक्षा 9वीं व 10वीं में कोई संकाय नहीं होता; कक्षा 11वीं एवं 12वीं के लिए कला (Arts), विज्ञान (Science) और वाणिज्य (Commerce) संकाय चुनें।</p>
+            </div>
+            <button type="button" onclick="exportTimetableToExcel()" class="t-subtle border px-3 py-1.5 rounded-xl text-xs font-extrabold hover:border-emerald-500 flex items-center gap-1.5 transition shrink-0">
+              <i class="ph ph-file-xls text-emerald-600 text-sm"></i><span>Excel निर्यात (.xlsx)</span>
+            </button>
           </div>
           <form id="adminTimetableForm" onsubmit="saveTimetableEntry(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3">
             <input type="hidden" id="ttEditId" />
@@ -451,12 +476,29 @@
         </div>
       </section>
 
-      <!-- MODULE 6: SUPER ADMIN USERS & FULL LOG -->
+      <!-- MODULE 6: PASSWORD SECURITY & SUPER ADMIN USERS -->
       <section id="mod-users" class="admin-module-panel space-y-6">
+        <!-- Self Password Change (Available to ALL Logged-In Admins) -->
+        <div class="t-surface border rounded-3xl p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <i class="ph ph-key text-xl text-saffron-500"></i>
+            <div>
+              <h2 class="text-lg font-black">अपना पासवर्ड बदलें (Change Password)</h2>
+              <p class="t-text-muted text-xs font-semibold">खाते की सुरक्षा हेतु समय-समय पर अपना पासवर्ड अपडेट करें (न्यूनतम 8 अक्षर)।</p>
+            </div>
+          </div>
+          <form id="changeOwnPasswordForm" onsubmit="handleChangeOwnPassword(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="password" id="ownCurrentPassword" required placeholder="वर्तमान पासवर्ड *" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <input type="password" id="ownNewPassword" required minlength="8" placeholder="नया पासवर्ड (8+ अक्षर) *" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <input type="password" id="ownConfirmPassword" required minlength="8" placeholder="नया पासवर्ड पुनः लिखें *" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <button type="submit" id="ownChangePwdBtn" class="sm:col-span-3 py-2.5 rounded-xl bg-navy-900 hover:bg-saffron-500 text-white text-xs font-extrabold transition">पासवर्ड अपडेट करें</button>
+          </form>
+        </div>
+
         <div id="nonSuperAdminNotice" class="hidden t-surface border border-amber-500/40 rounded-3xl p-6 text-center space-y-2">
           <i class="ph ph-lock-key text-3xl text-amber-500"></i>
           <h2 class="text-base font-black">प्रशासक खाता प्रबंधन (केवल Super Admin हेतु)</h2>
-          <p class="t-text-muted text-xs font-semibold">नए प्रशासक खाते बनाने या हटाने की अनुमति केवल <strong>Super Admin</strong> भूमिका को प्राप्त है।</p>
+          <p class="t-text-muted text-xs font-semibold">नए प्रशासक खाते बनाने, पासवर्ड रीसेट करने या हटाने की अनुमति केवल <strong>Super Admin</strong> भूमिका को प्राप्त है।</p>
         </div>
 
         <div id="superAdminUsersSection" class="t-surface border rounded-3xl p-6 space-y-4">
@@ -654,7 +696,12 @@
               <h3 class="text-base font-black">सिंक किए गए छात्र अंकपत्र (Students_Marks)</h3>
               <span id="adminMarksCount" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 text-[11px] font-extrabold">0 छात्र</span>
             </div>
-            <input type="text" id="adminMarksSearchInput" oninput="filterAdminMarksTable()" placeholder="नाम, रोल नंबर या कक्षा खोजें..." class="t-subtle border rounded-xl px-3 py-1.5 text-xs font-bold sm:w-64" />
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="exportMarksToExcel()" class="t-subtle border px-3 py-1.5 rounded-xl text-xs font-extrabold hover:border-emerald-500 flex items-center gap-1.5 transition">
+                <i class="ph ph-file-xls text-emerald-600 text-sm"></i><span>Excel निर्यात (.xlsx)</span>
+              </button>
+              <input type="text" id="adminMarksSearchInput" oninput="filterAdminMarksTable()" placeholder="नाम, रोल नंबर या कक्षा खोजें..." class="t-subtle border rounded-xl px-3 py-1.5 text-xs font-bold sm:w-56" />
+            </div>
           </div>
           <div class="overflow-x-auto rounded-2xl border t-border">
             <table class="w-full text-xs text-left">
@@ -669,6 +716,50 @@
                 </tr>
               </thead>
               <tbody id="adminMarksTbody" class="divide-y t-border font-semibold"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <!-- MODULE 8: PHOTO GALLERY MANAGER -->
+      <section id="mod-gallery" class="admin-module-panel space-y-6">
+        <div class="t-surface border rounded-3xl p-6 space-y-4">
+          <h2 id="galFormHeading" class="text-lg font-black">नई फ़ोटो गैलरी प्रविष्टि जोड़ें (Photo Gallery)</h2>
+          <form id="adminGalleryForm" onsubmit="saveGalleryRecord(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="hidden" id="galEditId" />
+            <input type="text" id="galTitleInput" required placeholder="फ़ोटो का शीर्षक *" class="sm:col-span-2 t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <select id="galCategoryInput" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold">
+              <option value="Campus">परिसर (Campus)</option>
+              <option value="NCC">एनसीसी (NCC)</option>
+              <option value="Smart Class">स्मार्ट क्लास / लैब (Smart Class)</option>
+              <option value="Events">कार्यक्रम (Events)</option>
+            </select>
+            <input type="url" id="galUrlInput" placeholder="इमेज URL (https://... या खाली छोड़ें)" class="sm:col-span-2 t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <input type="number" id="galOrderInput" min="1" placeholder="क्रम (Display Order)" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <textarea id="galDescInput" rows="2" placeholder="संक्षिप्त विवरण..." class="sm:col-span-3 t-subtle border rounded-xl px-3 py-2 text-xs font-medium"></textarea>
+            <div class="sm:col-span-3 flex flex-wrap gap-2">
+              <button type="submit" id="galSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold transition">गैलरी में सहेजें</button>
+              <button type="button" onclick="resetGalleryForm()" class="t-subtle border px-4 py-2.5 rounded-xl text-xs font-extrabold">रीसेट</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="t-surface border rounded-3xl p-6 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-black">सभी फ़ोटो गैलरी प्रविष्टियाँ (Gallery)</h3>
+            <span id="adminGalleryCount" class="px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-700 text-[11px] font-extrabold">0 फ़ोटो</span>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border t-border">
+            <table class="w-full text-xs text-left">
+              <thead class="t-subtle border-b t-border font-extrabold">
+                <tr>
+                  <th class="px-3 py-2 w-20">थंबनेल</th>
+                  <th class="px-3 py-2">शीर्षक एवं विवरण</th>
+                  <th class="px-3 py-2">श्रेणी</th>
+                  <th class="px-3 py-2 text-center">क्रम</th>
+                  <th class="px-3 py-2 text-right">कार्य</th>
+                </tr>
+              </thead>
+              <tbody id="adminGalleryTbody" class="divide-y t-border font-semibold"></tbody>
             </table>
           </div>
         </div>
@@ -698,6 +789,25 @@
     </div>
   </div>
 
+  <!-- Super Admin Staff Password Reset Modal -->
+  <div id="resetStaffPasswordModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeResetStaffPasswordModal()">
+    <div class="t-surface border rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">स्टाफ पासवर्ड रीसेट करें</h3>
+        <button type="button" onclick="closeResetStaffPasswordModal()" class="w-8 h-8 rounded-full t-subtle border font-bold flex items-center justify-center">✕</button>
+      </div>
+      <p class="t-text-sec text-xs font-semibold">उपयोगकर्ता: <strong id="resetTargetUserLabel" class="text-saffron-600">--</strong></p>
+      <form id="resetStaffPasswordForm" onsubmit="submitResetStaffPassword(event)" class="space-y-3">
+        <input type="hidden" id="resetTargetAdminId" />
+        <input type="password" id="resetStaffNewPassword" required minlength="8" placeholder="नया पासवर्ड (न्यूनतम 8 अक्षर)" class="t-subtle border w-full rounded-xl px-3.5 py-2.5 text-xs font-bold" />
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeResetStaffPasswordModal()" class="t-subtle border px-4 py-2 rounded-xl text-xs font-extrabold">रद्द करें</button>
+          <button type="submit" id="resetStaffPwdSubmitBtn" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold">पासवर्ड रीसेट करें</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="../js/config.js"></script>
   <script src="../js/data.js"></script>
   <script src="../js/theme.js"></script>
@@ -706,6 +816,7 @@
   <script src="js/teacher-manager.js"></script>
   <script src="js/timetable-manager.js"></script>
   <script src="js/marks-manager.js"></script>
+  <script src="js/gallery-manager.js"></script>
   <script src="js/settings-manager.js"></script>
   <script src="js/dashboard.js"></script>
 </body>

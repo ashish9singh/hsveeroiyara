@@ -310,3 +310,7 @@ async function deleteCalendarEvent(eventId, title) {
     showAdminErrorBanner("कैलेंडर कार्यक्रम हटाने में त्रुटि: " + (err.message || err));
   }
 }
+
+function exportTimetableToExcel() {
+  exportAdminDataToExcel("timetable", adminTimetableCache, "Exam_Timetable_Export.xlsx");
+}

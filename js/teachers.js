@@ -4,6 +4,7 @@
  * ============================================================================
  */
 let classTeacherList = [...DEFAULT_TEACHERS_AND_CLASSES];
+let teacherProfilesList = typeof DEFAULT_TEACHER_PROFILES !== "undefined" ? [...DEFAULT_TEACHER_PROFILES] : [];
 let currentFinderMatches = [];
 
 function normalizeClassCode(raw) {
@@ -145,5 +146,52 @@ function renderDirectoryTable() {
       <td class="px-4 py-3 font-black text-saffron-600">${escapeHtml(row.Class_Teacher_Name)}</td>
     `;
     tbody.appendChild(tr);
+  });
+}
+
+function getTeacherInitials(name) {
+  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "ST";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function renderFacultyProfilesGrid() {
+  const grid = document.getElementById("facultyProfilesGrid");
+  if (!grid) return;
+
+  const activeTeachers = (Array.isArray(teacherProfilesList) ? teacherProfilesList : [])
+    .filter((t) => isTruthyFlag(t.Is_Active, true));
+
+  const countEl = document.getElementById("facultyProfilesCount");
+  if (countEl) {
+    countEl.textContent = `कुल सक्रिय शिक्षक प्रोफ़ाइल: ${activeTeachers.length}`;
+  }
+
+  grid.innerHTML = "";
+  if (activeTeachers.length === 0) {
+    grid.innerHTML = '<div class="col-span-full t-subtle border rounded-2xl p-6 text-center t-text-muted text-xs font-bold">शिक्षक प्रोफ़ाइल उपलब्ध नहीं है।</div>';
+    return;
+  }
+
+  activeTeachers.forEach((t) => {
+    const photoHref = safeUrl(t.Photo_URL, "");
+    const initials = getTeacherInitials(t.Teacher_Name);
+    const avatarHtml = photoHref
+      ? `<img src="${escapeHtml(photoHref)}" alt="${escapeHtml(t.Teacher_Name)}" referrerpolicy="no-referrer" loading="lazy" class="w-14 h-14 rounded-2xl object-cover border t-border shrink-0" />`
+      : `<div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-saffron-600 text-white font-black text-base flex items-center justify-center shrink-0 shadow-sm">${escapeHtml(initials)}</div>`;
+
+    const card = document.createElement("article");
+    card.className = "t-subtle border rounded-2xl p-4 flex items-start gap-3.5 hover:border-saffron-500 transition";
+    card.innerHTML = `
+      ${avatarHtml}
+      <div class="min-w-0 flex-1 space-y-1">
+        <h4 class="font-black text-sm truncate">${escapeHtml(t.Teacher_Name || "--")}</h4>
+        <div class="inline-block px-2 py-0.5 rounded-md bg-saffron-500/15 text-saffron-600 text-[10px] font-extrabold">${escapeHtml(t.Designation || "शिक्षक")}</div>
+        <p class="t-text-sec text-xs font-bold truncate">${escapeHtml(t.Subject || "सामान्य विषय")}</p>
+        ${t.Qualification ? `<p class="t-text-muted text-[11px] font-semibold truncate">योग्यता: ${escapeHtml(t.Qualification)}</p>` : ""}
+      </div>
+    `;
+    grid.appendChild(card);
   });
 }
