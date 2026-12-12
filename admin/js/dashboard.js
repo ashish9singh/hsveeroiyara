@@ -33,7 +33,7 @@ async function refreshAdminDashboard() {
 async function loadAdminDashboardData() {
   const session = getStoredAdminSession();
   if (!session) {
-    window.location.href = "login.html";
+    window.location.href = "login";
     return;
   }
 

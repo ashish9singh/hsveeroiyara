@@ -27,7 +27,11 @@ function applyWebsiteSettingsToDom(settingsMap) {
     const hasVal = rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== "";
 
     if (el.tagName === "A" && key.endsWith("Url")) {
-      const cleaned = hasVal ? safeUrl(rawVal, "") : "";
+      const fallbackUrl = (typeof OFFICIAL_PORTAL_URLS !== "undefined" && OFFICIAL_PORTAL_URLS[key])
+        ? OFFICIAL_PORTAL_URLS[key]
+        : "";
+      const candidate = hasVal ? rawVal : fallbackUrl;
+      const cleaned = candidate ? safeUrl(candidate, "") : "";
       if (cleaned) {
         el.href = cleaned;
         el.classList.remove("opacity-55", "pointer-events-none");

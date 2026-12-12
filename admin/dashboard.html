@@ -43,7 +43,7 @@
       <button type="button" id="adminRefreshBtn" onclick="refreshAdminDashboard()" class="t-subtle border px-3 py-2 rounded-xl text-xs font-extrabold hover:border-saffron-500 flex items-center gap-1.5">
         <i class="ph ph-arrows-clockwise text-saffron-500"></i><span>रीफ्रेश</span>
       </button>
-      <a href="../index.html" target="_blank" rel="noopener noreferrer" class="t-subtle border px-3 py-2 rounded-xl text-xs font-extrabold hover:border-saffron-500">लाइव वेबसाइट देखें ↗</a>
+      <a href="../index" target="_blank" rel="noopener noreferrer" class="t-subtle border px-3 py-2 rounded-xl text-xs font-extrabold hover:border-saffron-500">लाइव वेबसाइट देखें ↗</a>
       <button type="button" onclick="toggleTheme()" class="t-subtle border px-3 py-2 rounded-xl text-xs font-extrabold">थीम</button>
       <button type="button" onclick="handleAdminLogout()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1">
         <i class="ph ph-sign-out"></i><span>लॉगआउट</span>
@@ -770,23 +770,6 @@
   <!-- In-App Toast Notification (No browser alert popups) -->
   <div id="adminToast" class="hidden fixed bottom-20 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-2xl border text-xs font-extrabold flex items-center gap-2.5"></div>
 
-  <!-- Floating AI Chatbot Button -->
-  <a
-    id="floatingChatbotBtn"
-    href="https://aistudio.instagram.com/ai/1244770131091958/?utm_source=share"
-    target="_blank"
-    rel="noopener noreferrer"
-    class="floating-chatbot-btn no-print"
-    aria-label="विद्यालय AI चैटबॉट खोलें"
-    title="विद्यालय AI चैटबॉट से बात करें"
-  >
-    <span class="floating-chatbot-icon" aria-hidden="true">
-      <i class="ph-fill ph-chats-circle text-xl"></i>
-      <span class="floating-chatbot-dot"></span>
-    </span>
-    <span class="floating-chatbot-label">AI चैटबॉट</span>
-  </a>
-
   <!-- In-App Delete Confirmation Modal (No browser confirm popups) -->
   <div id="adminConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="t-surface border rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
@@ -828,6 +811,7 @@
   <script src="../js/config.js"></script>
   <script src="../js/data.js"></script>
   <script src="../js/theme.js"></script>
+  <script src="../js/chatbot.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/notice-manager.js"></script>
   <script src="js/teacher-manager.js"></script>

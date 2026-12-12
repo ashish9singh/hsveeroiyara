@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>सरस्वती विद्या निकेतन, धनरुआ</title>
+  <script>
+    // GitHub Pages SPA clean-URL fallback: preserves extensionless paths like /marksheet or /index
+    (function () {
+      var known = {
+        index: 1, home: 1, marksheet: 1, result: 1, notice: 1, legacy: 1,
+        ncc: 1, gallery: 1, admission: 1, timetable: 1, portal: 1,
+        syllabus: 1, calendar: 1, forms: 1, apaar: 1, filo: 1
+      };
+      var parts = (window.location.pathname || "/").split("/").filter(Boolean);
+      var last = parts.length ? parts[parts.length - 1].replace(/\.html$/i, "").toLowerCase() : "";
+      var route = known[last] ? last : "index";
+      if (known[last]) parts.pop();
+      var base = parts.length ? "/" + parts.join("/") + "/" : "/";
+      var search = window.location.search ? window.location.search.replace(/^\?/, "&") : "";
+      window.location.replace(base + "?p=" + encodeURIComponent(route) + search + window.location.hash);
+    })();
+  </script>
+</head>
+<body></body>
+</html>

@@ -149,7 +149,8 @@ function renderNoticesGrid(highlightId = "") {
     const isHighlighted = highlightId && safeId === highlightId;
     card.className = `t-surface border border-l-4 ${meta.borderClass} rounded-2xl p-5 flex flex-col justify-between gap-4${isHighlighted ? " ring-2 ring-saffron-500" : ""}`;
 
-    const shareUrl = `${window.location.origin}${window.location.pathname}#notice?n=${encodeURIComponent(safeId)}`;
+    const basePath = typeof getSiteBasePath === "function" ? getSiteBasePath() : "/";
+    const shareUrl = `${window.location.origin}${basePath}notice?n=${encodeURIComponent(safeId)}`;
     const waPayload = `📌 *${item.Notice_Title || ""}*\n🗓️ _${displayDate}_\n\n${item.Notice_Description || ""}\n\n🔗 *सीधा लिंक:* ${shareUrl}`;
     const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(waPayload)}`;
     const attachmentHref = safeUrl(item.Attachment_URL, "");

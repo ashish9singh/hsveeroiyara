@@ -7,11 +7,11 @@
  * strict Network-only bypass for sensitive API / Apps Script requests.
  */
 
-const CACHE_NAME = 'svn-dhanarua-shell-v3';
+const CACHE_NAME = 'svn-dhanarua-shell-v6';
 
 const PRECACHE_ASSETS = [
   '/',
-  '/index.html',
+  '/index',
   '/manifest.json',
   '/icon.svg',
   '/pwa-192x192.png',
@@ -35,6 +35,7 @@ const PRECACHE_ASSETS = [
   '/js/gallery.js',
   '/js/integrations.js',
   '/js/pwa.js',
+  '/js/chatbot.js',
   '/js/main.js'
 ];
 
@@ -86,7 +87,7 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() =>
           caches.match(req)
-            .then((cached) => cached || caches.match('/index.html') || caches.match('/'))
+            .then((cached) => cached || caches.match('/index') || caches.match('/'))
         )
     );
     return;

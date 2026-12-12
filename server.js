@@ -739,13 +739,55 @@ app.get('/sw.js', (req, res) => {
 });
 
 // ============================================================================
-// Static Website & Admin Portal Hosting
+// Static Website & Admin Portal Hosting (Clean Extensionless URLs)
 // ============================================================================
 app.use('/css', express.static(path.join(ROOT_DIR, 'css')));
 app.use('/js', express.static(path.join(ROOT_DIR, 'js')));
-app.use('/admin', express.static(path.join(ROOT_DIR, 'admin'), { index: 'login.html' }));
 
-app.get(['/', '/index.html'], (req, res) => {
+// Redirect legacy .html URLs to clean extensionless URLs
+app.get('/index.html', (req, res) => {
+  const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  res.redirect(301, `/index${qs}`);
+});
+app.get('/admin/login.html', (req, res) => {
+  const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  res.redirect(301, `/admin/login${qs}`);
+});
+app.get('/admin/dashboard.html', (req, res) => {
+  const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  res.redirect(301, `/admin/dashboard${qs}`);
+});
+
+// Clean extensionless Admin routes
+app.get(['/admin', '/admin/', '/admin/login'], (req, res) => {
+  res.sendFile(path.join(ROOT_DIR, 'admin', 'login.html'));
+});
+app.get('/admin/dashboard', (req, res) => {
+  res.sendFile(path.join(ROOT_DIR, 'admin', 'dashboard.html'));
+});
+app.use('/admin', express.static(path.join(ROOT_DIR, 'admin'), { index: false }));
+
+// Clean extensionless Public Portal routes (index, marksheet, notice, etc.)
+const PUBLIC_SPA_ROUTES = [
+  '/',
+  '/index',
+  '/home',
+  '/marksheet',
+  '/result',
+  '/notice',
+  '/legacy',
+  '/ncc',
+  '/gallery',
+  '/admission',
+  '/timetable',
+  '/portal',
+  '/syllabus',
+  '/calendar',
+  '/forms',
+  '/apaar',
+  '/filo'
+];
+app.get(PUBLIC_SPA_ROUTES, (req, res) => {
   res.sendFile(path.join(ROOT_DIR, 'index.html'));
 });
 

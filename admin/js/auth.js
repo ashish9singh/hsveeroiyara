@@ -146,8 +146,8 @@ async function adminApiRequest(payload) {
   if (!json.ok) {
     if (json.code === "UNAUTHORIZED" || json.code === "SESSION_EXPIRED") {
       clearAdminSession();
-      if (!window.location.pathname.endsWith("login.html")) {
-        window.location.href = "login.html?expired=1";
+      if (!/\/login(\.html)?$/i.test(window.location.pathname)) {
+        window.location.href = "login?expired=1";
       }
     }
     throw new Error(json.error || "अनुरोध अस्वीकृत कर दिया गया।");
@@ -155,12 +155,18 @@ async function adminApiRequest(payload) {
   return json;
 }
 
+if (typeof window !== "undefined" && /\.html$/i.test(window.location.pathname)) {
+  try {
+    history.replaceState(null, "", window.location.pathname.replace(/\.html$/i, "") + window.location.search + window.location.hash);
+  } catch (e) {}
+}
+
 function initLoginPage() {
   const form = document.getElementById("adminLoginForm");
   if (!form) return;
 
   if (getStoredAdminSession()) {
-    window.location.href = "dashboard.html";
+    window.location.href = "dashboard";
     return;
   }
 
@@ -198,7 +204,7 @@ function initLoginPage() {
         password
       });
       saveAdminSession(res.session);
-      window.location.href = "dashboard.html";
+      window.location.href = "dashboard";
     } catch (err) {
       msgBox.textContent = err.message || "लॉगिन विफल रहा। कृपया पुनः प्रयास करें।";
       msgBox.classList.remove("hidden");
@@ -213,7 +219,7 @@ async function handleAdminLogout() {
     await adminApiRequest({ action: "adminLogout" });
   } catch (e) {}
   clearAdminSession();
-  window.location.href = "login.html";
+  window.location.href = "login";
 }
 
 async function exportAdminDataToExcel(type, rows, defaultFilename) {

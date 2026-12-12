@@ -110,22 +110,117 @@ function updateActiveNavIndicators(viewId) {
   });
 }
 
+const VIEW_TO_SLUG = {
+  home: "index",
+  notice: "notice",
+  legacy: "legacy",
+  ncc: "ncc",
+  gallery: "gallery",
+  admission: "admission",
+  timetable: "timetable",
+  result: "marksheet",
+  portal: "portal",
+  syllabus: "syllabus",
+  calendar: "calendar",
+  forms: "forms",
+  apaar: "apaar",
+  filo: "filo"
+};
+
+const SLUG_TO_VIEW = {
+  index: "home",
+  home: "home",
+  notice: "notice",
+  legacy: "legacy",
+  ncc: "ncc",
+  gallery: "gallery",
+  admission: "admission",
+  timetable: "timetable",
+  marksheet: "result",
+  result: "result",
+  portal: "portal",
+  syllabus: "syllabus",
+  calendar: "calendar",
+  forms: "forms",
+  apaar: "apaar",
+  filo: "filo"
+};
+
+function getSiteBasePath() {
+  const rawPath = window.location.pathname || "/";
+  const parts = rawPath.split("/").filter(Boolean);
+  if (parts.length === 0) return "/";
+  const last = parts[parts.length - 1].replace(/\.html$/i, "").toLowerCase();
+  if (SLUG_TO_VIEW[last] || parts[parts.length - 1].toLowerCase() === "index.html") {
+    parts.pop();
+  }
+  return parts.length ? `/${parts.join("/")}/` : "/";
+}
+
+function resolveRouteFromLocation() {
+  const params = new URLSearchParams(window.location.search);
+  let targetSlug = "";
+  let noticeId = params.get("n") || "";
+
+  // 1. Support GitHub Pages 404.html SPA redirect (?p=marksheet)
+  const redirectedPath = params.get("p");
+  if (redirectedPath) {
+    targetSlug = redirectedPath.replace(/^\/+|\/+$/g, "").replace(/\.html$/i, "").toLowerCase();
+  }
+
+  // 2. Support legacy #hash bookmarks (e.g. #legacy, #result, #notice?n=123)
+  if (!targetSlug && window.location.hash) {
+    const rawHash = window.location.hash.replace(/^#/, "");
+    const [hashRoute, hashQuery] = rawHash.split("?");
+    if (hashRoute) {
+      targetSlug = hashRoute.replace(/\.html$/i, "").toLowerCase();
+    }
+    if (!noticeId && hashQuery && hashQuery.startsWith("n=")) {
+      noticeId = decodeURIComponent(hashQuery.slice(2));
+    }
+  }
+
+  // 3. Clean path segment (e.g. /marksheet, /index, /hsveeroiyara/marksheet)
+  if (!targetSlug) {
+    const parts = (window.location.pathname || "/").split("/").filter(Boolean);
+    if (parts.length > 0) {
+      const last = parts[parts.length - 1].replace(/\.html$/i, "").toLowerCase();
+      if (SLUG_TO_VIEW[last]) {
+        targetSlug = last;
+      }
+    }
+  }
+
+  const viewId = SLUG_TO_VIEW[targetSlug] || "home";
+  return { viewId, noticeId };
+}
+
 function navigateTo(viewId, options = {}) {
-  const { pushHistory = true } = options;
+  const { pushHistory = true, noticeId = "" } = options;
   closeAllDesktopDropdowns();
   closeAllMobileAccordions();
   const cleanViewId = String(viewId || "home").split("?")[0];
+  const resolvedViewId = document.getElementById(`view-${cleanViewId}`) ? cleanViewId : "home";
   document.querySelectorAll(".page-view").forEach((v) => v.classList.remove("active"));
-  const target = document.getElementById(`view-${cleanViewId}`);
+  const target = document.getElementById(`view-${resolvedViewId}`);
   if (target) {
-    activePage = cleanViewId;
+    activePage = resolvedViewId;
     target.classList.add("active");
-    updateActiveNavIndicators(cleanViewId);
+    updateActiveNavIndicators(resolvedViewId);
     window.scrollTo({ top: 0, behavior: "smooth" });
 
-    const nextHash = `#${cleanViewId}`;
-    if (pushHistory && window.location.hash !== nextHash && !window.location.hash.startsWith(`${nextHash}?`)) {
-      history.pushState({ viewId: cleanViewId }, "", nextHash);
+    const slug = VIEW_TO_SLUG[resolvedViewId] || "index";
+    const basePath = getSiteBasePath();
+    const querySuffix = resolvedViewId === "notice" && noticeId ? `?n=${encodeURIComponent(noticeId)}` : "";
+    const cleanUrl = `${basePath}${slug}${querySuffix}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+    if (currentUrl !== cleanUrl) {
+      if (pushHistory) {
+        history.pushState({ viewId: resolvedViewId }, "", cleanUrl);
+      } else {
+        history.replaceState({ viewId: resolvedViewId }, "", cleanUrl);
+      }
     }
     if (typeof syncHeroCanvasState === "function") {
       syncHeroCanvasState();
@@ -134,18 +229,10 @@ function navigateTo(viewId, options = {}) {
 }
 
 function handleLocationHashRoute() {
-  const rawHash = window.location.hash.replace("#", "");
-  if (!rawHash) {
-    navigateTo("home", { pushHistory: false });
-    return;
-  }
-  const [baseRoute, queryPart] = rawHash.split("?");
-  if (baseRoute && document.getElementById(`view-${baseRoute}`)) {
-    navigateTo(baseRoute, { pushHistory: false });
-    if (baseRoute === "notice" && queryPart && queryPart.startsWith("n=")) {
-      const targetId = decodeURIComponent(queryPart.slice(2));
-      setTimeout(() => renderNoticesGrid(targetId), 200);
-    }
+  const { viewId, noticeId } = resolveRouteFromLocation();
+  navigateTo(viewId, { pushHistory: false, noticeId });
+  if (viewId === "notice" && noticeId) {
+    setTimeout(() => renderNoticesGrid(noticeId), 200);
   }
 }
 
