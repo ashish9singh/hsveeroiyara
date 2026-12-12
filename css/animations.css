@@ -1,27 +1,38 @@
 /* ============================================================================
-   3D Perspective, Tilt Cards, Orbit Rings & Reduced Motion Support
+   Restrained Purposeful Motion, Hover Elevations & Reduced-Motion Support
 ============================================================================ */
 .perspective-1000 { perspective: 1100px; }
 .preserve-3d { transform-style: preserve-3d; }
 
 .tilt-card {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
   will-change: transform;
-  transform-style: preserve-3d;
 }
 .tilt-card:hover {
+  transform: translateY(-3px);
   box-shadow: var(--shadow-hover);
 }
 .tilt-inner-pop {
-  transform: translateZ(24px);
+  transform: translateZ(16px);
+}
+
+.media-zoom-wrap {
+  overflow: hidden;
+}
+.media-zoom-wrap img {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+.media-zoom-wrap:hover img {
+  transform: scale(1.035);
 }
 
 @keyframes float-3d {
-  0%, 100% { transform: translateY(0px) rotateY(-5deg) rotateX(3deg); }
-  50% { transform: translateY(-10px) rotateY(6deg) rotateX(-3deg); }
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
 }
 .animate-float-3d {
-  animation: float-3d 5.5s ease-in-out infinite;
+  animation: float-3d 5s ease-in-out infinite;
 }
 
 @keyframes spin-orbit {
@@ -29,13 +40,13 @@
   100% { transform: rotateX(68deg) rotateZ(360deg); }
 }
 .orbit-ring {
-  animation: spin-orbit 14s linear infinite;
+  animation: spin-orbit 18s linear infinite;
 }
 
 @keyframes diya-flicker {
-  0% { transform: scale(0.95) rotate(-3deg); opacity: 0.92; }
-  50% { transform: scale(1.08) rotate(2deg); opacity: 1; }
-  100% { transform: scale(0.98) rotate(-1deg); opacity: 0.95; }
+  0% { transform: scale(0.96) rotate(-2deg); opacity: 0.94; }
+  50% { transform: scale(1.06) rotate(2deg); opacity: 1; }
+  100% { transform: scale(0.98) rotate(-1deg); opacity: 0.96; }
 }
 
 @keyframes ticker-scroll {
@@ -53,8 +64,8 @@
 }
 
 @keyframes page-3d-enter {
-  from { opacity: 0; transform: perspective(1000px) translateY(12px) rotateX(-1.5deg); }
-  to { opacity: 1; transform: perspective(1000px) translateY(0) rotateX(0deg); }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Respect Reduced Motion & Low-Power Devices */
@@ -65,7 +76,8 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .tilt-card:hover {
+  .tilt-card:hover,
+  .media-zoom-wrap:hover img {
     transform: none !important;
   }
 }

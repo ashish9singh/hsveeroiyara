@@ -63,6 +63,20 @@ function applyWebsiteSettingsToDom(settingsMap) {
     }
   });
 
+  document.querySelectorAll("[data-setting-iframe]").forEach((frame) => {
+    const key = frame.getAttribute("data-setting-iframe");
+    const rawVal = s[key];
+    const hasVal = rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== "";
+    const fallbackUrl = (typeof OFFICIAL_PORTAL_URLS !== "undefined" && OFFICIAL_PORTAL_URLS[key])
+      ? OFFICIAL_PORTAL_URLS[key]
+      : "";
+    const cleaned = safeUrl(hasVal ? rawVal : fallbackUrl, "");
+    if (cleaned && frame.getAttribute("data-loaded-src") !== cleaned) {
+      frame.setAttribute("data-loaded-src", cleaned);
+      frame.src = cleaned;
+    }
+  });
+
   // Hide announcement ticker bar when no ticker text is configured in Admin Settings
   const tickerBar = document.getElementById("announcementTickerBar");
   if (tickerBar) {
@@ -332,4 +346,20 @@ function initApaarSearchForm() {
       submitBtn.innerHTML = '<i class="ph ph-magnifying-glass text-lg"></i> <span>APAAR ID खोजें</span>';
     }
   });
+}
+
+function handleFiloIframeLoaded() {
+  const loader = document.getElementById("filoIframeLoader");
+  if (loader) loader.classList.add("hidden");
+}
+
+function reloadFiloPortalIframe() {
+  const frame = document.getElementById("filoPortalIframe");
+  const loader = document.getElementById("filoIframeLoader");
+  if (!frame) return;
+  if (loader) loader.classList.remove("hidden");
+  const current = frame.getAttribute("data-loaded-src") || frame.src;
+  if (current) {
+    frame.src = current;
+  }
 }

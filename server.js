@@ -743,6 +743,7 @@ app.get('/sw.js', (req, res) => {
 // ============================================================================
 app.use('/css', express.static(path.join(ROOT_DIR, 'css')));
 app.use('/js', express.static(path.join(ROOT_DIR, 'js')));
+app.use('/src/assets/images', express.static(path.join(ROOT_DIR, 'src', 'assets', 'images')));
 
 // Redirect legacy .html URLs to clean extensionless URLs
 app.get('/index.html', (req, res) => {

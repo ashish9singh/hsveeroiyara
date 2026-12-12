@@ -1,18 +1,99 @@
 /* ============================================================================
    Admin Login & Content Management Dashboard Styles
 ============================================================================ */
+.admin-sidebar-sticky {
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .admin-sidebar-sticky {
+    position: sticky;
+    top: 5.25rem;
+    align-self: start;
+  }
+}
+
+.admin-sidebar-btn {
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.admin-sidebar-btn:hover:not(.active) {
+  border-color: rgba(255, 101, 0, 0.45);
+  transform: translateX(2px);
+}
+
 .admin-sidebar-btn.active {
   background: linear-gradient(135deg, #ff6500 0%, #ea580c 100%);
   color: #ffffff;
+  border-color: transparent;
   box-shadow: 0 8px 20px -6px rgba(255, 101, 0, 0.45);
+}
+
+.admin-sidebar-btn.active i {
+  color: #ffffff !important;
+}
+
+.admin-sidebar-count {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--text-secondary);
+  min-width: 24px;
+  text-align: center;
+}
+
+.admin-sidebar-btn.active .admin-sidebar-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.admin-kpi-card {
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  cursor: pointer;
+}
+
+.admin-kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 101, 0, 0.45);
+  box-shadow: var(--shadow-card);
 }
 
 .admin-module-panel {
   display: none;
 }
+
 .admin-module-panel.active {
   display: block;
-  animation: page-3d-enter 0.25s ease forwards;
+  animation: page-3d-enter 0.18s ease forwards;
+}
+
+.admin-form-editing {
+  border-color: rgba(255, 101, 0, 0.65) !important;
+  box-shadow: 0 0 0 3px rgba(255, 101, 0, 0.14);
+}
+
+.admin-data-table th {
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.admin-data-table td {
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-preset-btn {
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.admin-preset-btn:hover {
+  border-color: #ff6500;
+  color: #ea580c;
+  background: rgba(255, 101, 0, 0.08);
 }
 
 .role-badge-super { background: rgba(239, 68, 68, 0.15); color: #dc2626; }

@@ -11,13 +11,13 @@
   --gold-400: #facc15;
   --gold-500: #eab308;
 
-  --bg-page: #f5f7fa;
+  --bg-page: #f7f9fc;
   --bg-surface: #ffffff;
-  --bg-subtle: #eef2f6;
-  --bg-strip: #eff6ff;
-  --bg-nav: rgba(255, 255, 255, 0.96);
+  --bg-subtle: #f1f5f9;
+  --bg-strip: #f8fafc;
+  --bg-nav: rgba(255, 255, 255, 0.94);
   --bg-dropdown: #ffffff;
-  --bg-footer: #eef2f6;
+  --bg-footer: #f1f5f9;
 
   --text-primary: #0b192c;
   --text-secondary: #334155;
@@ -25,35 +25,35 @@
   --border-subtle: #cbd5e1;
   --border-light: #e2e8f0;
 
-  --shadow-card: 0 12px 30px -8px rgba(11, 25, 44, 0.10);
-  --shadow-hover: 0 22px 42px -10px rgba(255, 101, 0, 0.22);
+  --shadow-card: 0 1px 3px rgba(11, 25, 44, 0.05), 0 10px 26px -12px rgba(11, 25, 44, 0.08);
+  --shadow-hover: 0 16px 36px -12px rgba(11, 25, 44, 0.16);
 
-  --hero-bg: linear-gradient(135deg, #e0f2fe 0%, #f5f7fa 48%, #fefce8 100%);
-  --hero-glass: rgba(255, 255, 255, 0.88);
-  --hero-stat: rgba(255, 255, 255, 0.84);
+  --hero-bg: radial-gradient(circle at 85% 15%, rgba(255, 101, 0, 0.08) 0%, transparent 48%), linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%);
+  --hero-glass: rgba(255, 255, 255, 0.92);
+  --hero-stat: #ffffff;
   --hero-stat-val: #0b192c;
 }
 
 [data-theme="dark"] {
-  --bg-page: #050b16;
-  --bg-surface: #0f1c33;
-  --bg-subtle: #162a4c;
-  --bg-strip: #030711;
-  --bg-nav: rgba(11, 25, 44, 0.96);
-  --bg-dropdown: #0f1c33;
-  --bg-footer: #040914;
+  --bg-page: #060d1a;
+  --bg-surface: #0e1a30;
+  --bg-subtle: #152542;
+  --bg-strip: #040811;
+  --bg-nav: rgba(6, 13, 26, 0.94);
+  --bg-dropdown: #0e1a30;
+  --bg-footer: #040811;
 
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
   --border-subtle: rgba(255, 255, 255, 0.16);
-  --border-light: rgba(255, 255, 255, 0.10);
+  --border-light: rgba(255, 255, 255, 0.09);
 
-  --shadow-card: 0 14px 34px -10px rgba(0, 0, 0, 0.65);
-  --shadow-hover: 0 26px 50px -12px rgba(255, 101, 0, 0.28);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 14px 30px -12px rgba(0, 0, 0, 0.65);
+  --shadow-hover: 0 22px 44px -14px rgba(0, 0, 0, 0.78);
 
-  --hero-bg: linear-gradient(135deg, #040914 0%, #0b192c 55%, #162a4c 100%);
-  --hero-glass: rgba(15, 28, 51, 0.82);
-  --hero-stat: rgba(255, 255, 255, 0.08);
+  --hero-bg: radial-gradient(circle at 85% 15%, rgba(255, 101, 0, 0.14) 0%, transparent 48%), linear-gradient(180deg, #060d1a 0%, #0b192c 100%);
+  --hero-glass: rgba(14, 26, 48, 0.88);
+  --hero-stat: rgba(255, 255, 255, 0.04);
   --hero-stat-val: #facc15;
 }

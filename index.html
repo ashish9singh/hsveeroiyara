@@ -19,7 +19,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
 
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -321,59 +321,51 @@
     <!-- VIEW 1: HOME -->
     <div id="view-home" class="page-view active">
       <section class="hero-surface relative overflow-hidden border-b t-border">
-        <canvas id="hero-3d-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-70"></canvas>
-        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
-              <div class="t-surface inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs sm:text-sm font-extrabold">
-                <span class="text-saffron-500">★</span>
-                <span>स्थापना 1942 • बिहार बोर्ड (कक्षा 9–12) • डिजिटल एवं AI स्मार्ट शिक्षा</span>
+        <canvas id="hero-3d-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-40"></canvas>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 space-y-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+            <div class="lg:col-span-7 flex flex-col justify-center space-y-6 text-center lg:text-left">
+              <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs sm:text-sm font-bold t-text-muted">
+                <span class="text-saffron-600 font-extrabold">स्थापना 1942</span>
+                <span aria-hidden="true">·</span>
+                <span>बिहार विद्यालय परीक्षा समिति (BSEB)</span>
+                <span aria-hidden="true">·</span>
+                <span>कक्षा 9 से 12</span>
               </div>
-              <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight">
-                सरस्वती विद्या निकेतन, धनरुआ में आपका स्वागत है
+
+              <h2 class="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-bold leading-[1.16] tracking-tight">
+                सरस्वती विद्या निकेतन, धनरुआ — परंपरा और आधुनिक डिजिटल शिक्षा का संगम
               </h2>
-              <p class="t-text-sec text-sm sm:text-base lg:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed font-semibold">
-                <strong>वीर ओइयारा, धनरुआ (पटना)</strong> में स्थित एवं <strong>1942</strong> में स्थापित यह प्रतिष्ठित विद्यालय पारंपरिक कक्षा शिक्षण के साथ-साथ <strong>डिजिटलीकरण एवं आर्टिफिशियल इंटेलिजेंस (AI)</strong> आधारित स्मार्ट शिक्षा, अनुशासित एनसीसी प्रशिक्षण और बिहार विद्यालय परीक्षा समिति (BSEB) की उत्कृष्ट शिक्षा प्रदान कर रहा है।
+
+              <p class="t-text-sec text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed font-medium">
+                <strong>वीर ओइयारा, धनरुआ (पटना)</strong> में स्थित यह राजकीयकृत उच्च विद्यालय अनुभवी शिक्षकों, स्मार्ट कक्षाओं, कंप्यूटर विज्ञान, अनुशासित एनसीसी प्रशिक्षण तथा पारदर्शी डिजिटल छात्र सेवाओं के माध्यम से विद्यार्थियों का भविष्य संवार रहा है।
               </p>
 
-              <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
-                <button type="button" onclick="navigateTo('admission')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-saffron-500 to-amber-500 hover:from-saffron-600 hover:to-amber-600 text-white font-extrabold text-sm shadow-lg flex items-center gap-2 transition">
-                  <i class="ph ph-graduation-cap text-lg"></i><span>नामांकन 2026</span>
+              <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                <button type="button" onclick="navigateTo('admission')" class="px-6 py-3.5 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-white font-extrabold text-sm shadow-md flex items-center gap-2 transition whitespace-nowrap shrink-0">
+                  <i class="ph ph-graduation-cap text-lg"></i><span>ऑनलाइन नामांकन 2026</span>
                 </button>
-                <button type="button" onclick="navigateTo('result')" class="t-surface px-5 py-3 rounded-xl border font-extrabold text-sm flex items-center gap-2 transition">
-                  <i class="ph ph-exam text-lg text-saffron-500"></i><span>परीक्षा परिणाम देखें</span>
+                <button type="button" onclick="navigateTo('result')" class="t-surface px-5 py-3.5 rounded-xl border font-extrabold text-sm hover:border-saffron-500 flex items-center gap-2 transition whitespace-nowrap shrink-0">
+                  <i class="ph ph-exam text-lg text-saffron-500"></i><span>डिजिटल अंकपत्र देखें</span>
                 </button>
-                <a data-setting="whatsappChannelUrl" href="https://whatsapp.com/channel/0029Vb6pCEc72WU4Pax9CM35" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md flex items-center gap-2 transition">
+                <a data-setting="whatsappChannelUrl" href="https://whatsapp.com/channel/0029Vb6pCEc72WU4Pax9CM35" target="_blank" rel="noopener noreferrer" class="t-surface px-5 py-3.5 rounded-xl border border-emerald-600/35 text-emerald-700 hover:bg-emerald-600 hover:text-white font-extrabold text-sm flex items-center gap-2 transition whitespace-nowrap shrink-0">
                   <i class="ph ph-whatsapp-logo text-lg"></i><span>व्हाट्सएप चैनल से जुड़ें</span>
                 </a>
               </div>
-
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t t-border">
-                <div class="hero-stat border rounded-2xl p-3">
-                  <div class="hero-stat-val font-black text-xl sm:text-2xl">1942</div>
-                  <div class="t-text-muted text-xs font-bold">स्थापना वर्ष</div>
-                </div>
-                <div class="hero-stat border rounded-2xl p-3">
-                  <div id="heroTotalStudents" class="hero-stat-val font-black text-xl sm:text-2xl">—</div>
-                  <div class="t-text-muted text-xs font-bold">विद्यार्थी (कक्षा 9–12)</div>
-                </div>
-                <div class="hero-stat border rounded-2xl p-3">
-                  <div class="hero-stat-val font-black text-xl sm:text-2xl">अनुभवी</div>
-                  <div class="t-text-muted text-xs font-bold">समर्पित शिक्षकगण</div>
-                </div>
-                <div class="hero-stat border rounded-2xl p-3">
-                  <div class="hero-stat-val font-black text-xl sm:text-2xl">BSEB</div>
-                  <div class="t-text-muted text-xs font-bold">स्मार्ट एवं AI कक्षाएं</div>
-                </div>
-              </div>
             </div>
 
-            <div class="lg:col-span-5 perspective-1000 flex justify-center">
-              <div class="tilt-card hero-glass relative w-full max-w-md rounded-3xl border backdrop-blur-xl p-6 sm:p-7 shadow-2xl">
-                <div class="relative h-44 sm:h-48 flex items-center justify-center mb-4 preserve-3d">
-                  <div class="orbit-ring absolute w-40 h-40 sm:w-44 sm:h-44 rounded-full border-2 border-dashed border-saffron-500/60"></div>
-                  <div class="animate-float-3d relative z-10 scale-[1.68]">
-                    <div class="brand-logo-box">
+            <div class="lg:col-span-5 flex">
+              <div class="media-zoom-wrap relative w-full min-h-[300px] sm:min-h-[360px] lg:h-full rounded-3xl overflow-hidden border t-border shadow-xl bg-gradient-to-br from-navy-900 via-navy-800 to-slate-900">
+                <img
+                  src="src/assets/images/campus_hero_banner_1797118121805.jpg"
+                  alt="सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा परिसर"
+                  referrerpolicy="no-referrer"
+                  class="w-full h-full object-cover"
+                  onerror="this.style.display='none'"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/35 to-transparent flex flex-col justify-end p-6 sm:p-7 text-white">
+                  <div class="flex items-center gap-3.5 mb-3">
+                    <div class="brand-logo-box scale-90 origin-left">
                       <div class="brand-logo-inner">
                         <div class="emblem-diya-group"><div class="diya-flame"></div><div class="diya-bowl"></div></div>
                         <div class="emblem-book"><div class="book-page-left"></div><div class="book-page-right"></div><div class="book-spine"></div></div>
@@ -385,33 +377,45 @@
                         </div>
                       </div>
                     </div>
+                    <div>
+                      <p class="text-[11px] font-bold text-gold-400 tracking-wide">राजकीयकृत उच्च विद्यालय वीर ओइयारा</p>
+                      <h3 class="text-lg sm:text-xl font-black leading-snug">ज्ञान · अनुशासन · प्रगति</h3>
+                    </div>
                   </div>
-                  <div class="tilt-inner-pop absolute top-1 left-1 t-surface border px-2.5 py-1 rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 shadow">
-                    <i class="ph ph-medal-military text-saffron-500 text-sm"></i><span>11 BHR एनसीसी</span>
-                  </div>
-                  <div class="tilt-inner-pop absolute bottom-1 right-1 t-surface border px-2.5 py-1 rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 shadow">
-                    <i class="ph ph-cpu text-emerald-500 text-sm"></i><span>AI एवं डिजिटल शिक्षा</span>
-                  </div>
-                </div>
-
-                <div class="tilt-inner-pop text-center space-y-2">
-                  <h3 class="text-lg sm:text-xl font-black">ज्ञान • अनुशासन • प्रगति</h3>
-                  <p class="t-text-sec text-xs sm:text-sm font-medium">
-                    ऑनलाइन बोनाफाइड प्रमाण पत्र, APAAR आईडी, Filo AI अध्ययन सहायता, ई-शिक्षाकोश डेटा और परीक्षा परिणाम — सब कुछ एक ही डिजिटल परिसर में।
+                  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4">
+                    बोनाफाइड प्रमाण पत्र, APAAR आईडी, Filo AI सहायता, परीक्षा समय-सारणी और डिजिटल अंकपत्र — सभी छात्र सेवाएं एक ही पोर्टल पर।
                   </p>
-                  <div class="pt-2">
-                    <button type="button" onclick="navigateTo('portal')" class="w-full py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-saffron-500 text-white font-extrabold text-xs sm:text-sm transition shadow">
-                      छात्र वेब पोर्टल खोलें →
-                    </button>
-                  </div>
+                  <button type="button" onclick="navigateTo('portal')" class="w-full py-2.5 px-4 rounded-xl bg-white/15 hover:bg-saffron-500 backdrop-blur-md border border-white/25 text-white font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                    <span>छात्र वेब पोर्टल खोलें</span><i class="ph ph-arrow-right"></i>
+                  </button>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- Full-Width Institutional Proof Strip -->
+          <div class="t-surface border rounded-2xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x t-border overflow-hidden">
+            <div class="p-4 sm:p-5">
+              <div class="hero-stat-val font-black text-2xl sm:text-3xl tabular-nums">1942</div>
+              <div class="t-text-muted text-xs font-bold mt-0.5">स्थापना वर्ष · गौरवशाली विरासत</div>
+            </div>
+            <div class="p-4 sm:p-5">
+              <div id="heroTotalStudents" class="hero-stat-val font-black text-2xl sm:text-3xl tabular-nums">—</div>
+              <div class="t-text-muted text-xs font-bold mt-0.5">कुल नामांकित विद्यार्थी (कक्षा 9–12)</div>
+            </div>
+            <div class="p-4 sm:p-5">
+              <div class="hero-stat-val font-black text-2xl sm:text-3xl">विज्ञान · कला · वाणिज्य</div>
+              <div class="t-text-muted text-xs font-bold mt-0.5">उच्च माध्यमिक एवं कंप्यूटर विज्ञान</div>
+            </div>
+            <div class="p-4 sm:p-5">
+              <div class="hero-stat-val font-black text-2xl sm:text-3xl">डिजिटल + AI</div>
+              <div class="t-text-muted text-xs font-bold mt-0.5">Filo, APAAR व लाइव CMS पोर्टल</div>
             </div>
           </div>
         </div>
       </section>
 
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-14">
         <!-- Pinned Notices (CMS Synced) -->
         <section class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b t-border pb-2.5">
@@ -449,6 +453,73 @@
               <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow"><i class="ph ph-identification-card"></i></div>
               <span class="font-extrabold text-xs sm:text-sm">APAAR आईडी खोजें</span>
             </button>
+          </div>
+        </section>
+
+        <!-- Purposeful Visual Storytelling: Smart Education & Academic Heritage -->
+        <section class="space-y-5">
+          <div class="flex flex-wrap items-end justify-between gap-2 border-b t-border pb-3">
+            <div>
+              <p class="text-xs font-bold text-saffron-600">शैक्षणिक वातावरण एवं डिजिटल पहल</p>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">स्मार्ट कक्षाएं, पुस्तकालय एवं AI अध्ययन सहायता</h2>
+            </div>
+            <button type="button" onclick="navigateTo('filo')" class="text-xs sm:text-sm font-extrabold text-emerald-600 hover:underline flex items-center gap-1">
+              <span>Filo पोर्टल खोलें</span><i class="ph ph-arrow-right"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <article class="t-surface border rounded-3xl overflow-hidden flex flex-col">
+              <div class="media-zoom-wrap aspect-[4/3] bg-gradient-to-br from-navy-900 to-deep-blue-800 relative">
+                <img
+                  src="src/assets/images/smart_classroom_ai_1797118121797.jpg"
+                  alt="डिजिटल स्मार्ट क्लासरूम और इंटरैक्टिव बोर्ड शिक्षण"
+                  referrerpolicy="no-referrer"
+                  loading="lazy"
+                  class="w-full h-full object-cover"
+                  onerror="this.style.display='none'"
+                />
+              </div>
+              <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+                <div class="space-y-2">
+                  <p class="text-xs font-bold t-text-muted">डिजिटल शिक्षण · कक्षा 9–12</p>
+                  <h3 class="text-lg sm:text-xl font-black leading-snug">स्मार्ट क्लासरूम एवं Filo लाइव शंका समाधान</h3>
+                  <p class="t-text-sec text-sm leading-relaxed">
+                    इंटरैक्टिव स्मार्ट बोर्ड कक्षाओं के साथ-साथ विद्यार्थी सीधे विद्यालय वेबसाइट पर एकीकृत Filo पोर्टल से 60 सेकंड में विषय विशेषज्ञों से जुड़ सकते हैं।
+                  </p>
+                </div>
+                <div class="flex flex-wrap gap-2.5 pt-1">
+                  <button type="button" onclick="navigateTo('filo')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Filo पोर्टल खोलें →</button>
+                  <button type="button" onclick="navigateTo('syllabus')" class="t-subtle border px-4 py-2 rounded-xl text-xs font-extrabold hover:border-saffron-500 transition">कंप्यूटर विज्ञान व पाठ्यक्रम</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="t-surface border rounded-3xl overflow-hidden flex flex-col">
+              <div class="media-zoom-wrap aspect-[4/3] bg-gradient-to-br from-amber-900 to-navy-900 relative">
+                <img
+                  src="src/assets/images/school_library_heritage_1797118123267.jpg"
+                  alt="विद्यालय पुस्तकालय एवं विज्ञान प्रयोगशाला अध्ययन कक्ष"
+                  referrerpolicy="no-referrer"
+                  loading="lazy"
+                  class="w-full h-full object-cover"
+                  onerror="this.style.display='none'"
+                />
+              </div>
+              <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+                <div class="space-y-2">
+                  <p class="text-xs font-bold t-text-muted">1942 की विरासत · बिहार बोर्ड उत्कृष्टता</p>
+                  <h3 class="text-lg sm:text-xl font-black leading-snug">समृद्ध पुस्तकालय, प्रयोगशाला व डिजिटल अंकपत्र</h3>
+                  <p class="t-text-sec text-sm leading-relaxed">
+                    विज्ञान, कला एवं वाणिज्य संकाय के विद्यार्थियों हेतु व्यवस्थित अध्ययन संसाधन, पारदर्शी परीक्षा समय-सारणी तथा ऑनलाइन प्रिंट-योग्य प्रगति पत्र उपलब्ध हैं।
+                  </p>
+                </div>
+                <div class="flex flex-wrap gap-2.5 pt-1">
+                  <button type="button" onclick="navigateTo('result')" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-saffron-500 text-white text-xs font-extrabold transition">अंकपत्र पोर्टल →</button>
+                  <button type="button" onclick="navigateTo('legacy')" class="t-subtle border px-4 py-2 rounded-xl text-xs font-extrabold hover:border-saffron-500 transition">विद्यालय विरासत व शिक्षक</button>
+                </div>
+              </div>
+            </article>
           </div>
         </section>
 
@@ -1121,22 +1192,71 @@
       </div>
     </div>
 
-    <!-- VIEW 13: FILO APP -->
-    <div id="view-filo" class="page-view max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div class="t-surface border rounded-3xl p-6 sm:p-10 space-y-6">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-2xl"><i class="ph ph-device-mobile"></i></div>
-          <div>
-            <span class="text-xs font-extrabold text-emerald-600">डिजिटल एवं AI स्मार्ट शिक्षा पहल</span>
-            <h2 class="text-2xl sm:text-3xl font-black">Filo ऐप छात्र अध्ययन सहायता पोर्टल</h2>
+    <!-- VIEW 13: FILO APP (IN-PAGE INTEGRATED PORTAL LIKE APAAR) -->
+    <div id="view-filo" class="page-view max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+      <div class="t-surface border rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b t-border pb-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-2xl shrink-0">
+              <i class="ph ph-device-mobile"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-emerald-600">डिजिटल एवं AI स्मार्ट शिक्षा पहल · कक्षा 9–12 (BSEB)</p>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">Filo ऐप छात्र अध्ययन सहायता पोर्टल</h2>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start md:self-center">
+            <button type="button" onclick="reloadFiloPortalIframe()" class="t-subtle border px-3.5 py-2 rounded-xl text-xs font-extrabold hover:border-emerald-500 flex items-center gap-1.5 transition whitespace-nowrap shrink-0">
+              <i class="ph ph-arrows-clockwise text-emerald-600"></i><span>पोर्टल रीलोड करें</span>
+            </button>
+            <a data-setting="filoPortalUrl" href="https://script.google.com/macros/s/AKfycbx2KTS5nD3ZwNTVSJon7-YNguJlYHYsPzhJSGjJh6Rf8ZzAdUeVnFrssixdv71u3JUwjQ/exec" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap shrink-0">
+              <i class="ph ph-arrow-square-out"></i><span>नए टैब में खोलें</span>
+            </a>
           </div>
         </div>
-        <p class="t-text-sec text-sm leading-relaxed font-medium">
-          सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा के कक्षा 9वीं से 12वीं के विद्यार्थियों को डिजिटल एवं आर्टिफिशियल इंटेलिजेंस (AI) आधारित शिक्षा से जोड़ने हेतु <strong>Filo ऐप</strong> मात्र 60 सेकंड में लाइव विशेषज्ञ शिक्षकों से जुड़कर गृहकार्य एवं बिहार बोर्ड परीक्षा की शंकाओं का त्वरित समाधान प्रदान करता है।
+
+        <p class="t-text-sec text-sm leading-relaxed font-medium max-w-3xl">
+          सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा के कक्षा 9वीं से 12वीं के विद्यार्थी नीचे दिए गए एकीकृत <strong>Filo छात्र पोर्टल</strong> का उपयोग सीधे इसी पृष्ठ पर कर सकते हैं और मात्र 60 सेकंड में लाइव विषय विशेषज्ञ शिक्षकों से गृहकार्य एवं बिहार बोर्ड परीक्षा की शंकाओं का समाधान प्राप्त कर सकते हैं।
         </p>
-        <a data-setting="filoPortalUrl" href="https://script.google.com/macros/s/AKfycbx2KTS5nD3ZwNTVSJon7-YNguJlYHYsPzhJSGjJh6Rf8ZzAdUeVnFrssixdv71u3JUwjQ/exec" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-extrabold text-sm shadow-lg">
-          <i class="ph ph-rocket-launch text-lg"></i> Filo ऐप छात्र पोर्टल खोलें →
-        </a>
+
+        <!-- Embedded Live Filo Student Portal Frame -->
+        <div class="relative rounded-2xl overflow-hidden border t-border t-subtle min-h-[560px] sm:min-h-[640px]">
+          <div id="filoIframeLoader" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 p-6 text-center t-subtle">
+            <i class="ph ph-spinner animate-spin text-3xl text-emerald-600"></i>
+            <p class="text-sm font-extrabold">Filo छात्र पोर्टल लोड हो रहा है...</p>
+            <p class="text-xs t-text-muted max-w-sm">यदि आपके ब्राउज़र में एम्बेडेड पोर्टल दिखाई न दे, तो ऊपर दिए गए "नए टैब में खोलें" बटन पर क्लिक करें।</p>
+          </div>
+          <iframe
+            id="filoPortalIframe"
+            data-setting-iframe="filoPortalUrl"
+            src="https://script.google.com/macros/s/AKfycbx2KTS5nD3ZwNTVSJon7-YNguJlYHYsPzhJSGjJh6Rf8ZzAdUeVnFrssixdv71u3JUwjQ/exec"
+            title="Filo ऐप छात्र अध्ययन सहायता पोर्टल"
+            class="w-full h-[560px] sm:h-[640px] border-0 bg-white relative z-20"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allow="clipboard-read; clipboard-write"
+            onload="handleFiloIframeLoaded()"
+          ></iframe>
+        </div>
+
+        <!-- Scannable 3-Step Student Guide -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t t-border">
+          <div class="p-4 rounded-2xl t-subtle border space-y-1.5">
+            <span class="text-xs font-extrabold text-emerald-600 tabular-nums">01. प्रश्न दर्ज करें</span>
+            <h3 class="text-sm font-black">गृहकार्य या विषय का प्रश्न चुनें</h3>
+            <p class="t-text-sec text-xs leading-relaxed">गणित, विज्ञान, कंप्यूटर विज्ञान, कला या वाणिज्य के किसी भी कठिन प्रश्न की फ़ोटो लें या पोर्टल में विवरण भरें।</p>
+          </div>
+          <div class="p-4 rounded-2xl t-subtle border space-y-1.5">
+            <span class="text-xs font-extrabold text-emerald-600 tabular-nums">02. लाइव विशेषज्ञ से जुड़ें</span>
+            <h3 class="text-sm font-black">60 सेकंड में त्वरित सहायता</h3>
+            <p class="t-text-sec text-xs leading-relaxed">ऑनलाइन विषय विशेषज्ञ शिक्षक के साथ लाइव इंटरैक्टिव सत्र में चरण-दर-चरण स्पष्टीकरण प्राप्त करें।</p>
+          </div>
+          <div class="p-4 rounded-2xl t-subtle border space-y-1.5">
+            <span class="text-xs font-extrabold text-emerald-600 tabular-nums">03. परीक्षा तैयारी मजबूत करें</span>
+            <h3 class="text-sm font-black">बिहार बोर्ड (BSEB) अभ्यास</h3>
+            <p class="t-text-sec text-xs leading-relaxed">बोर्ड परीक्षा पैटर्न के अनुसार नोट्स, अभ्यास प्रश्न और शंका समाधान के साथ नियमित पुनरावृत्ति करें।</p>
+          </div>
+        </div>
       </div>
     </div>
   </main>

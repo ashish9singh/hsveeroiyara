@@ -126,6 +126,7 @@ function fillTeacherEdit(teacherId) {
   document.getElementById("teacherActiveInput").checked = isTruthyFlag(t.Is_Active, true);
   const heading = document.getElementById("teacherFormHeading");
   if (heading) heading.textContent = `शिक्षक प्रोफ़ाइल संपादित करें (${t.Teacher_ID})`;
+  if (typeof highlightAdminFormCard === "function") highlightAdminFormCard("adminTeacherForm", true);
   document.getElementById("adminTeacherForm")?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
@@ -137,6 +138,7 @@ function resetTeacherForm() {
   if (activeEl) activeEl.checked = true;
   const heading = document.getElementById("teacherFormHeading");
   if (heading) heading.textContent = "शिक्षक प्रोफ़ाइल जोड़ें / संपादित करें (Teachers Directory)";
+  if (typeof highlightAdminFormCard === "function") highlightAdminFormCard("adminTeacherForm", false);
 }
 
 async function saveTeacherRecord(e) {
@@ -218,12 +220,16 @@ function fillClassTeacherEdit(assignmentId) {
   if (!a) return;
   document.getElementById("ctEditId").value = a.Assignment_ID || "";
   document.getElementById("ctClassInput").value = a.Class || "IX";
+  if (typeof handleAdminCtClassChange === "function") handleAdminCtClassChange();
   document.getElementById("ctSectionInput").value = a.Section || "";
-  document.getElementById("ctStreamInput").value = a.Stream || "General";
+  if (a.Class === "XI" || a.Class === "XII") {
+    document.getElementById("ctStreamInput").value = String(a.Stream || "SCIENCE").toUpperCase();
+  }
   document.getElementById("ctTeacherNameInput").value = a.Class_Teacher_Name || "";
   document.getElementById("ctYearInput").value = a.Academic_Year || "2026-27";
   const heading = document.getElementById("ctFormHeading");
   if (heading) heading.textContent = `वर्ग शिक्षक आवंटन संपादित करें (${a.Assignment_ID})`;
+  if (typeof highlightAdminFormCard === "function") highlightAdminFormCard("adminClassTeacherForm", true);
   document.getElementById("adminClassTeacherForm")?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
@@ -235,6 +241,8 @@ function resetClassTeacherForm() {
   if (yearEl) yearEl.value = "2026-27";
   const heading = document.getElementById("ctFormHeading");
   if (heading) heading.textContent = "वर्ग शिक्षक आवंटन जोड़ें / बदलें (Class Teacher Assignment)";
+  if (typeof handleAdminCtClassChange === "function") handleAdminCtClassChange();
+  if (typeof highlightAdminFormCard === "function") highlightAdminFormCard("adminClassTeacherForm", false);
 }
 
 async function saveClassTeacherAssignment(e) {

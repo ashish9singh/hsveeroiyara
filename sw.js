@@ -7,7 +7,7 @@
  * strict Network-only bypass for sensitive API / Apps Script requests.
  */
 
-const CACHE_NAME = 'svn-dhanarua-shell-v6';
+const CACHE_NAME = 'svn-dhanarua-shell-v7';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -17,6 +17,9 @@ const PRECACHE_ASSETS = [
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/apple-touch-icon.png',
+  '/src/assets/images/campus_hero_banner_1797118121805.jpg',
+  '/src/assets/images/smart_classroom_ai_1797118121797.jpg',
+  '/src/assets/images/school_library_heritage_1797118123267.jpg',
   '/css/variables.css',
   '/css/base.css',
   '/css/layout.css',

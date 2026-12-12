@@ -15,8 +15,22 @@ body {
   background-color: var(--bg-page);
   color: var(--text-primary);
   overflow-x: hidden;
-  line-height: 1.55;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-display {
+  font-family: 'Tiro Devanagari Hindi', 'Plus Jakarta Sans', 'Noto Sans Devanagari', serif;
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="dark"] body {
+  letter-spacing: 0.008em;
 }
 
 /* Accessible keyboard focus ring */

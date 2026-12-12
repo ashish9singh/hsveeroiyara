@@ -309,6 +309,8 @@ function fillMarkEdit(resultId) {
   document.getElementById("markEnglishInput").value = r.English ?? 0;
   const heading = document.getElementById("markFormHeading");
   if (heading) heading.textContent = `छात्र अंकपत्र संपादित करें (${r.Result_ID})`;
+  if (typeof updateLiveMarkSummaryPreview === "function") updateLiveMarkSummaryPreview();
+  if (typeof highlightAdminFormCard === "function") highlightAdminFormCard("adminMarkForm", true);
   document.getElementById("adminMarkForm")?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
@@ -319,6 +321,8 @@ function resetMarkForm() {
   const heading = document.getElementById("markFormHeading");
   if (heading) heading.textContent = "एकल छात्र अंकपत्र जोड़ें / संपादित करें";
   handleMarkClassChange();
+  if (typeof updateLiveMarkSummaryPreview === "function") updateLiveMarkSummaryPreview();
+  if (typeof highlightAdminFormCard === "function") highlightAdminFormCard("adminMarkForm", false);
 }
 
 async function saveSingleMarkRecord(e) {
