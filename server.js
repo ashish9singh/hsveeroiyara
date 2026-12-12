@@ -81,97 +81,10 @@ const HEADER_ALIASES = {
   published: 'Is_Published'
 };
 
-// Local fallback store seeded with verified sample records so uploads & lookups
-// work seamlessly even before Google Apps Script Marks.gs is redeployed.
-const localMarksStore = new Map([
-  [
-    'MRK-01',
-    {
-      Result_ID: 'MRK-01',
-      Academic_Year: '2026-27',
-      Exam_Name: 'प्रथम त्रैमासिक परीक्षा प्रगति पत्र',
-      Student_Name_English: 'AARAV SHARMA',
-      Student_Name_Hindi: 'आरव शर्मा',
-      Verification_Code: '1001',
-      Roll_No: '05',
-      Class: 'IX',
-      Section: 'A',
-      Stream: 'General',
-      Father_Name_Hindi: 'श्री मोहन शर्मा',
-      DOB: '12-04-2011',
-      ESK_ID: 'ESK98765432',
-      PEN_Number: 'PEN12345678',
-      Hindi: 88,
-      Sanskrit: 89,
-      Maths: 95,
-      Social_Science: 84,
-      Science: 91,
-      English: 78,
-      Is_Published: true
-    }
-  ],
-  [
-    'MRK-02',
-    {
-      Result_ID: 'MRK-02',
-      Academic_Year: '2026-27',
-      Exam_Name: 'प्रथम त्रैमासिक परीक्षा प्रगति पत्र',
-      Student_Name_English: 'PRIYA PATEL',
-      Student_Name_Hindi: 'प्रिया पटेल',
-      Verification_Code: '1002',
-      Roll_No: '12',
-      Class: 'X',
-      Section: 'B',
-      Stream: 'General',
-      Father_Name_Hindi: 'श्री राजेश पटेल',
-      DOB: '25-08-2010',
-      ESK_ID: 'ESK98765499',
-      PEN_Number: 'PEN12345699',
-      Hindi: 92,
-      Sanskrit: 94,
-      Maths: 76,
-      Social_Science: 90,
-      Science: 85,
-      English: 88,
-      Is_Published: true
-    }
-  ],
-  [
-    'MRK-03',
-    {
-      Result_ID: 'MRK-03',
-      Academic_Year: '2026-27',
-      Exam_Name: 'इंटरमीडिएट त्रैमासिक परीक्षा प्रगति पत्र (2026)',
-      Student_Name_English: 'ROHIT KUMAR',
-      Student_Name_Hindi: 'रोहित कुमार',
-      Verification_Code: '1003',
-      Roll_No: '08',
-      Class: 'XI',
-      Section: 'A',
-      Stream: 'Science',
-      Father_Name_Hindi: 'श्री दिनेश प्रसाद',
-      DOB: '14-01-2009',
-      ESK_ID: 'ESK98765521',
-      PEN_Number: 'PEN12345721',
-      Hindi: 86,
-      Sanskrit: 84,
-      Maths: 91,
-      Social_Science: 88,
-      Science: 82,
-      English: 79,
-      Is_Published: true
-    }
-  ]
-]);
-
-const localGalleryStore = new Map([
-  ['GAL-01', { Image_ID: 'GAL-01', Title: 'विद्यालय मुख्य परिसर — वीर ओइयारा (1942)', Description: 'वर्ष 1942 से स्थापित सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा का ऐतिहासिक परिसर एवं मुख्य शैक्षणिक भवन।', Image_URL: '', Category: 'Campus', Display_Order: 1, Is_Active: true }],
-  ['GAL-02', { Image_ID: 'GAL-02', Title: '11 BHR बटालियन एनसीसी परेड एवं ड्रिल', Description: 'एएनओ डॉ. आशीष कुमार के नेतृत्व में एनसीसी कैडेट्स का अनुशासित परेड अभ्यास, राष्ट्रगान सलामी एवं कैंप प्रशिक्षण।', Image_URL: '', Category: 'NCC', Display_Order: 2, Is_Active: true }],
-  ['GAL-03', { Image_ID: 'GAL-03', Title: 'डिजिटल एवं AI स्मार्ट क्लासरूम सत्र', Description: 'कक्षा 9 से 12 के विद्यार्थियों के लिए इंटरैक्टिव डिजिटल बोर्ड, Filo AI अध्ययन सहायता एवं आधुनिक कंप्यूटर शिक्षण।', Image_URL: '', Category: 'Smart Class', Display_Order: 3, Is_Active: true }],
-  ['GAL-04', { Image_ID: 'GAL-04', Title: 'स्वतंत्रता दिवस एवं गणतंत्र दिवस समारोह', Description: 'ध्वजारोहण, सांस्कृतिक कार्यक्रम, भाषण प्रतियोगिता एवं मेधावी छात्र-छात्राओं का सम्मान समारोह।', Image_URL: '', Category: 'Events', Display_Order: 4, Is_Active: true }],
-  ['GAL-05', { Image_ID: 'GAL-05', Title: 'विज्ञान प्रयोगशाला एवं प्रायोगिक अभ्यास', Description: 'कक्षा 11वीं एवं 12वीं (I.Sc) के विद्यार्थियों हेतु भौतिकी, रसायनशास्त्र एवं जीवविज्ञान प्रयोगशाला सत्र।', Image_URL: '', Category: 'Smart Class', Display_Order: 5, Is_Active: true }],
-  ['GAL-06', { Image_ID: 'GAL-06', Title: 'मेगा अभिभावक-शिक्षक बैठक (PTM) एवं सम्मान', Description: 'त्रैमासिक परीक्षा परिणाम वितरण, छात्र प्रगति समीक्षा एवं अभिभावकों के साथ शैक्षणिक संवाद।', Image_URL: '', Category: 'Events', Display_Order: 6, Is_Active: true }]
-]);
+// In-memory authenticated Admin stores (start completely empty; populated
+// strictly through Admin Login uploads / CRUD actions).
+const localMarksStore = new Map();
+const localGalleryStore = new Map();
 
 function sanitizeHttpUrl(raw) {
   const s = String(raw ?? '').trim();
@@ -437,80 +350,6 @@ app.get('/api/templates/students-marks.xlsx', async (req, res) => {
     headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
     headerRow.height = 24;
 
-    const sampleRows = [
-      {
-        Result_ID: 'MRK-01',
-        Academic_Year: '2026-27',
-        Exam_Name: 'प्रथम त्रैमासिक परीक्षा प्रगति पत्र',
-        Student_Name_English: 'AARAV SHARMA',
-        Student_Name_Hindi: 'आरव शर्मा',
-        Verification_Code: '1001',
-        Roll_No: '05',
-        Class: 'IX',
-        Section: 'A',
-        Stream: 'General',
-        Father_Name_Hindi: 'श्री मोहन शर्मा',
-        DOB: '12-04-2011',
-        ESK_ID: 'ESK98765432',
-        PEN_Number: 'PEN12345678',
-        Hindi: 88,
-        Sanskrit: 89,
-        Maths: 95,
-        Social_Science: 84,
-        Science: 91,
-        English: 78,
-        Is_Published: 'TRUE'
-      },
-      {
-        Result_ID: 'MRK-02',
-        Academic_Year: '2026-27',
-        Exam_Name: 'प्रथम त्रैमासिक परीक्षा प्रगति पत्र',
-        Student_Name_English: 'PRIYA PATEL',
-        Student_Name_Hindi: 'प्रिया पटेल',
-        Verification_Code: '1002',
-        Roll_No: '12',
-        Class: 'X',
-        Section: 'B',
-        Stream: 'General',
-        Father_Name_Hindi: 'श्री राजेश पटेल',
-        DOB: '25-08-2010',
-        ESK_ID: 'ESK98765499',
-        PEN_Number: 'PEN12345699',
-        Hindi: 92,
-        Sanskrit: 94,
-        Maths: 76,
-        Social_Science: 90,
-        Science: 85,
-        English: 88,
-        Is_Published: 'TRUE'
-      },
-      {
-        Result_ID: 'MRK-03',
-        Academic_Year: '2026-27',
-        Exam_Name: 'इंटरमीडिएट त्रैमासिक परीक्षा प्रगति पत्र',
-        Student_Name_English: 'ROHIT KUMAR',
-        Student_Name_Hindi: 'रोहित कुमार',
-        Verification_Code: '1003',
-        Roll_No: '08',
-        Class: 'XI',
-        Section: 'A',
-        Stream: 'Science',
-        Father_Name_Hindi: 'श्री सुरेश कुमार',
-        DOB: '18-06-2009',
-        ESK_ID: 'ESK98765511',
-        PEN_Number: 'PEN12345711',
-        Hindi: 82,
-        Sanskrit: 80,
-        Maths: 91,
-        Social_Science: 79,
-        Science: 89,
-        English: 84,
-        Is_Published: 'TRUE'
-      }
-    ];
-
-    sampleRows.forEach((row) => sheet.addRow(row));
-
     const guide = workbook.addWorksheet('Instructions');
     guide.columns = [
       { header: 'Field / Column', key: 'col', width: 24 },
@@ -521,8 +360,8 @@ app.get('/api/templates/students-marks.xlsx', async (req, res) => {
 
     [
       { col: 'Result_ID', desc: 'अद्वितीय ID (जैसे MRK-01, MRK-02)। खाली छोड़ने पर सिस्टम स्वतः नया ID बना देगा।' },
-      { col: 'Student_Name_English', desc: 'अनिवार्य — छात्र का नाम अंग्रेजी CAPITAL अक्षरों में लिखें (जैसे AARAV SHARMA)।' },
-      { col: 'Verification_Code', desc: 'अनिवार्य — ठीक 4 अंकों का सत्यापन पिन या आधार के अंतिम 4 अंक (जैसे 1001)।' },
+      { col: 'Student_Name_English', desc: 'अनिवार्य — छात्र का पूरा नाम अंग्रेजी CAPITAL अक्षरों में लिखें।' },
+      { col: 'Verification_Code', desc: 'अनिवार्य — ठीक 4 अंकों का सत्यापन पिन या आधार के अंतिम 4 अंक लिखें।' },
       { col: 'Class', desc: 'IX, X, XI या XII (अथवा 9, 10, 11, 12) लिखें।' },
       { col: 'Stream', desc: 'कक्षा IX एवं X के लिए General लिखें; कक्षा XI एवं XII के लिए Science, Arts या Commerce लिखें।' },
       { col: 'Subject Marks (IX-X)', desc: 'कक्षा 9वीं–10वीं: Hindi, Sanskrit, Maths, Social_Science, Science, English में 0 से 100 के बीच अंक भरें।' },

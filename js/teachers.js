@@ -2,9 +2,11 @@
  * ============================================================================
  * Teachers & Class Teacher Finder Module (js/teachers.js)
  * ============================================================================
+ * Populates classes, streams, sections, class teachers, and faculty profiles
+ * exclusively from live Admin CMS records (zero hardcoded teachers/classes).
  */
-let classTeacherList = [...DEFAULT_TEACHERS_AND_CLASSES];
-let teacherProfilesList = typeof DEFAULT_TEACHER_PROFILES !== "undefined" ? [...DEFAULT_TEACHER_PROFILES] : [];
+let classTeacherList = [];
+let teacherProfilesList = [];
 let currentFinderMatches = [];
 
 function normalizeClassCode(raw) {
@@ -16,6 +18,15 @@ function normalizeClassCode(raw) {
   return val;
 }
 
+function getClassDisplayLabelHindi(classCode) {
+  const norm = normalizeClassCode(classCode);
+  if (norm === "IX") return "कक्षा 9वीं (Class IX)";
+  if (norm === "X") return "कक्षा 10वीं (Class X)";
+  if (norm === "XI") return "कक्षा 11वीं (Class XI)";
+  if (norm === "XII") return "कक्षा 12वीं (Class XII)";
+  return norm ? `कक्षा ${norm}` : "--";
+}
+
 function getStreamDisplayHindi(record) {
   if (record.Stream_Hi && String(record.Stream_Hi).trim()) {
     return String(record.Stream_Hi).trim();
@@ -25,6 +36,98 @@ function getStreamDisplayHindi(record) {
   if (st === "ARTS") return "कला (Arts)";
   if (st === "COMMERCE") return "वाणिज्य (Commerce)";
   return "सामान्य (General)";
+}
+
+function sortClassCodes(codes) {
+  const order = { IX: 1, X: 2, XI: 3, XII: 4 };
+  return [...codes].sort((a, b) => {
+    const oa = order[a] || 99;
+    const ob = order[b] || 99;
+    if (oa !== ob) return oa - ob;
+    return String(a).localeCompare(String(b));
+  });
+}
+
+function populateDynamicClassSelectors() {
+  const activeRows = (Array.isArray(classTeacherList) ? classTeacherList : []).filter(
+    (item) => isTruthyFlag(item.Is_Active, true) && String(item.Class || "").trim()
+  );
+
+  const uniqueClasses = sortClassCodes(
+    Array.from(new Set(activeRows.map((item) => normalizeClassCode(item.Class)).filter(Boolean)))
+  );
+  const uniqueStreams = Array.from(
+    new Set(activeRows.map((item) => String(item.Stream || "General").trim().toUpperCase()).filter(Boolean))
+  );
+
+  // 1. Populate Class Teacher Finder class dropdown
+  const finderClassEl = document.getElementById("finderClass");
+  const finderSectionEl = document.getElementById("finderSection");
+  if (finderClassEl) {
+    const prevVal = finderClassEl.value;
+    finderClassEl.innerHTML = "";
+
+    if (uniqueClasses.length === 0) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.selected = true;
+      opt.disabled = true;
+      opt.textContent = "-- अभी कोई कक्षा डेटा उपलब्ध नहीं है (एडमिन से जोड़ें) --";
+      finderClassEl.appendChild(opt);
+      finderClassEl.disabled = true;
+
+      if (finderSectionEl) {
+        finderSectionEl.innerHTML = '<option value="" selected disabled>-- कोई सेक्शन उपलब्ध नहीं है --</option>';
+        finderSectionEl.disabled = true;
+      }
+      currentFinderMatches = [];
+    } else {
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.disabled = true;
+      placeholder.selected = !uniqueClasses.includes(prevVal);
+      placeholder.textContent = "-- कक्षा चुनें --";
+      finderClassEl.appendChild(placeholder);
+
+      uniqueClasses.forEach((cls) => {
+        const opt = document.createElement("option");
+        opt.value = cls;
+        opt.textContent = getClassDisplayLabelHindi(cls);
+        if (cls === prevVal) opt.selected = true;
+        finderClassEl.appendChild(opt);
+      });
+      finderClassEl.disabled = false;
+      finderClassEl.removeAttribute("disabled");
+    }
+  }
+
+  // 2. Populate Directory Class filter
+  const dirClassEl = document.getElementById("dirClassFilter");
+  if (dirClassEl) {
+    const prevDirCls = dirClassEl.value || "ALL";
+    dirClassEl.innerHTML = '<option value="ALL">सभी कक्षाएं</option>';
+    uniqueClasses.forEach((cls) => {
+      const opt = document.createElement("option");
+      opt.value = cls;
+      opt.textContent = getClassDisplayLabelHindi(cls);
+      dirClassEl.appendChild(opt);
+    });
+    dirClassEl.value = uniqueClasses.includes(prevDirCls) ? prevDirCls : "ALL";
+  }
+
+  // 3. Populate Directory Stream filter dynamically from active records
+  const dirStreamEl = document.getElementById("dirStreamFilter");
+  if (dirStreamEl) {
+    const prevDirStream = dirStreamEl.value || "ALL";
+    dirStreamEl.innerHTML = '<option value="ALL">सभी संकाय</option>';
+    uniqueStreams.forEach((st) => {
+      const opt = document.createElement("option");
+      opt.value = st;
+      opt.textContent = getStreamDisplayHindi({ Stream: st });
+      dirStreamEl.appendChild(opt);
+    });
+    dirStreamEl.value = uniqueStreams.includes(prevDirStream) ? prevDirStream : "ALL";
+  }
 }
 
 function handleClassDropdownChange() {
@@ -41,9 +144,7 @@ function handleClassDropdownChange() {
     return;
   }
 
-  const sourceList = (Array.isArray(classTeacherList) && classTeacherList.length > 0)
-    ? classTeacherList
-    : DEFAULT_TEACHERS_AND_CLASSES;
+  const sourceList = Array.isArray(classTeacherList) ? classTeacherList : [];
 
   currentFinderMatches = sourceList.filter(
     (item) => normalizeClassCode(item.Class) === selectedClass && isTruthyFlag(item.Is_Active, true)
@@ -114,7 +215,9 @@ function renderDirectoryTable() {
   const keyword = (document.getElementById("dirSearchInput")?.value || "").trim().toLowerCase();
   tbody.innerHTML = "";
 
-  const activeRows = classTeacherList.filter((r) => isTruthyFlag(r.Is_Active, true));
+  const activeRows = (Array.isArray(classTeacherList) ? classTeacherList : []).filter(
+    (r) => isTruthyFlag(r.Is_Active, true)
+  );
   const filtered = activeRows.filter((row) => {
     const matchCls = clsVal === "ALL" || normalizeClassCode(row.Class) === clsVal;
     const matchStr = streamVal === "ALL" || String(row.Stream || "General").trim().toUpperCase() === streamVal.toUpperCase();
@@ -128,6 +231,11 @@ function renderDirectoryTable() {
   const countBadge = document.getElementById("dirVisibleCount");
   if (countBadge) {
     countBadge.textContent = `कुल प्रदर्शित: ${filtered.length}`;
+  }
+
+  if (activeRows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center t-text-muted">अभी कोई वर्ग शिक्षक डेटा दर्ज नहीं है। कृपया प्रशासक लॉगिन (Admin) के माध्यम से डेटा जोड़ें।</td></tr>';
+    return;
   }
 
   if (filtered.length === 0) {
@@ -170,7 +278,7 @@ function renderFacultyProfilesGrid() {
 
   grid.innerHTML = "";
   if (activeTeachers.length === 0) {
-    grid.innerHTML = '<div class="col-span-full t-subtle border rounded-2xl p-6 text-center t-text-muted text-xs font-bold">शिक्षक प्रोफ़ाइल उपलब्ध नहीं है।</div>';
+    grid.innerHTML = '<div class="col-span-full t-subtle border rounded-2xl p-6 text-center t-text-muted text-xs font-bold">अभी कोई शिक्षक प्रोफ़ाइल दर्ज नहीं है। प्रशासक लॉगिन (Admin) से शिक्षक जोड़ें।</div>';
     return;
   }
 

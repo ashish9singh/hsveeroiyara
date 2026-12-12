@@ -602,15 +602,15 @@
             <input type="hidden" id="markEditId" />
             <div class="sm:col-span-2">
               <label for="markNameEnInput" class="block text-[11px] font-extrabold mb-1">विद्यार्थी का नाम (ENGLISH CAPITAL) *</label>
-              <input type="text" id="markNameEnInput" required placeholder="उदाहरण: AARAV SHARMA" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold uppercase" />
+              <input type="text" id="markNameEnInput" required placeholder="अंग्रेजी CAPITAL अक्षरों में नाम दर्ज करें" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold uppercase" />
             </div>
             <div>
               <label for="markNameHiInput" class="block text-[11px] font-extrabold mb-1">नाम (हिन्दी में)</label>
-              <input type="text" id="markNameHiInput" placeholder="उदाहरण: आरव शर्मा" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+              <input type="text" id="markNameHiInput" placeholder="हिन्दी में नाम दर्ज करें" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
             </div>
             <div>
               <label for="markPinInput" class="block text-[11px] font-extrabold mb-1">4-अंकीय सत्यापन पिन *</label>
-              <input type="text" id="markPinInput" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="1001" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+              <input type="text" id="markPinInput" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="XXXX" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
             </div>
             <div>
               <label for="markClassInput" class="block text-[11px] font-extrabold mb-1">कक्षा *</label>
@@ -632,19 +632,19 @@
             </div>
             <div>
               <label for="markSectionInput" class="block text-[11px] font-extrabold mb-1">सेक्शन</label>
-              <input type="text" id="markSectionInput" value="A" placeholder="A" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+              <input type="text" id="markSectionInput" value="A" placeholder="सेक्शन" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
             </div>
             <div>
               <label for="markRollInput" class="block text-[11px] font-extrabold mb-1">अनुक्रमांक (Roll No)</label>
-              <input type="text" id="markRollInput" placeholder="05" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+              <input type="text" id="markRollInput" placeholder="रोल नंबर" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
             </div>
             <div>
               <label for="markFatherInput" class="block text-[11px] font-extrabold mb-1">पिता का नाम</label>
-              <input type="text" id="markFatherInput" placeholder="श्री ..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+              <input type="text" id="markFatherInput" placeholder="पिता का नाम दर्ज करें" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
             </div>
             <div>
               <label for="markDobInput" class="block text-[11px] font-extrabold mb-1">जन्म तिथि (DD-MM-YYYY)</label>
-              <input type="text" id="markDobInput" placeholder="12-04-2011" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+              <input type="text" id="markDobInput" placeholder="DD-MM-YYYY" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
             </div>
             <div>
               <label for="markEskInput" class="block text-[11px] font-extrabold mb-1">ई-शिक्षाकोश ID</label>
@@ -768,7 +768,24 @@
   </div>
 
   <!-- In-App Toast Notification (No browser alert popups) -->
-  <div id="adminToast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-2xl border text-xs font-extrabold flex items-center gap-2.5"></div>
+  <div id="adminToast" class="hidden fixed bottom-20 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-2xl border text-xs font-extrabold flex items-center gap-2.5"></div>
+
+  <!-- Floating AI Chatbot Button -->
+  <a
+    id="floatingChatbotBtn"
+    href="https://aistudio.instagram.com/ai/1244770131091958/?utm_source=share"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="floating-chatbot-btn no-print"
+    aria-label="विद्यालय AI चैटबॉट खोलें"
+    title="विद्यालय AI चैटबॉट से बात करें"
+  >
+    <span class="floating-chatbot-icon" aria-hidden="true">
+      <i class="ph-fill ph-chats-circle text-xl"></i>
+      <span class="floating-chatbot-dot"></span>
+    </span>
+    <span class="floating-chatbot-label">AI चैटबॉट</span>
+  </a>
 
   <!-- In-App Delete Confirmation Modal (No browser confirm popups) -->
   <div id="adminConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">

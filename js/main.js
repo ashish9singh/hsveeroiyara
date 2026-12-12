@@ -111,9 +111,10 @@ window.addEventListener("DOMContentLoaded", () => {
   initReportCardPortal();
   if (typeof initPwaFeatures === "function") initPwaFeatures();
 
-  applyWebsiteSettingsToDom(DEFAULT_SCHOOL_SETTINGS);
+  applyWebsiteSettingsToDom({});
   renderHomepagePinnedNotices();
   renderNoticesGrid();
+  if (typeof populateDynamicClassSelectors === "function") populateDynamicClassSelectors();
   if (typeof renderFacultyProfilesGrid === "function") renderFacultyProfilesGrid();
   renderDirectoryTable();
   if (typeof renderGalleryGrid === "function") renderGalleryGrid();

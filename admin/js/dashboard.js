@@ -53,7 +53,7 @@ async function loadAdminDashboardData() {
     const activeClassesCount = (d.classTeachers || []).filter((c) => isTruthyFlag(c.Is_Active, true)).length;
 
     document.getElementById("statPublishedNotices").textContent = String(activeNoticesCount);
-    document.getElementById("statActiveTeachers").textContent = String(activeTeachersCount || activeClassesCount);
+    document.getElementById("statActiveTeachers").textContent = String(activeTeachersCount);
     document.getElementById("statTotalClasses").textContent = String(activeClassesCount);
     document.getElementById("statUpcomingEvents").textContent = String((d.calendarEvents || []).length);
 

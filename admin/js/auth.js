@@ -53,7 +53,7 @@ function showAdminToast(message, type = "success") {
     info: "ph-info"
   };
 
-  toast.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-2xl border text-xs font-extrabold flex items-center gap-2.5 ${styles[type] || styles.info}`;
+  toast.className = `fixed bottom-20 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-2xl border text-xs font-extrabold flex items-center gap-2.5 ${styles[type] || styles.info}`;
   toast.innerHTML = `<i class="ph ${icons[type] || icons.info} text-base shrink-0"></i><span>${escapeHtml(message)}</span>`;
   toast.classList.remove("hidden");
 

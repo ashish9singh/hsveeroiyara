@@ -5,7 +5,7 @@
  * Renders pinned homepage notices & full searchable notice board with
  * category filtering, formatted Hindi dates, and direct WhatsApp share links.
  */
-let noticeList = [...DEFAULT_NOTICES];
+let noticeList = [];
 let activeNoticeCategory = "all";
 
 function filterNotices(category, btnEl) {

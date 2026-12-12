@@ -1,9 +1,10 @@
 /**
  * ============================================================================
- * Google Apps Script CMS Sync, Cache/Fallback & APAAR Lookup (js/integrations.js)
+ * Google Apps Script CMS Sync & APAAR Lookup (js/integrations.js)
  * ============================================================================
- * Communicates with Google Apps Script Web App for central CMS content and
- * transparently indicates Live vs Cached vs Fallback status to users.
+ * Communicates with Google Apps Script Web App for central CMS content.
+ * Zero hardcoded school records: all public content comes exclusively from
+ * Admin Login (Google Sheets CMS & authenticated Admin stores).
  */
 let isCmsLoading = false;
 let currentMatchedApaarId = "";
@@ -18,19 +19,29 @@ function updateSyncStatusBadge(state, message) {
 }
 
 function applyWebsiteSettingsToDom(settingsMap) {
-  if (!settingsMap || typeof settingsMap !== "object") return;
-  const s = { ...DEFAULT_SCHOOL_SETTINGS, ...settingsMap };
+  const s = (settingsMap && typeof settingsMap === "object") ? settingsMap : {};
 
   document.querySelectorAll("[data-setting]").forEach((el) => {
     const key = el.getAttribute("data-setting");
-    const val = s[key];
-    if (val === undefined || val === null || val === "") return;
+    const rawVal = s[key];
+    const hasVal = rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== "";
 
     if (el.tagName === "A" && key.endsWith("Url")) {
-      const cleaned = safeUrl(val, "");
-      if (cleaned) el.href = cleaned;
+      const cleaned = hasVal ? safeUrl(rawVal, "") : "";
+      if (cleaned) {
+        el.href = cleaned;
+        el.classList.remove("opacity-55", "pointer-events-none");
+        el.removeAttribute("aria-disabled");
+      } else {
+        el.setAttribute("href", "#");
+        el.classList.add("opacity-55", "pointer-events-none");
+        el.setAttribute("aria-disabled", "true");
+      }
+    } else if (hasVal) {
+      el.textContent = String(rawVal).trim();
     } else {
-      el.textContent = String(val);
+      const emptyPlaceholder = el.getAttribute("data-empty") || "—";
+      el.textContent = emptyPlaceholder;
     }
   });
 
@@ -39,90 +50,104 @@ function applyWebsiteSettingsToDom(settingsMap) {
     const email = String(s[key] || "").trim();
     if (email && email.includes("@")) {
       el.href = `mailto:${email}`;
+      el.classList.remove("opacity-55", "pointer-events-none");
+      el.removeAttribute("aria-disabled");
+    } else {
+      el.setAttribute("href", "#");
+      el.classList.add("opacity-55", "pointer-events-none");
+      el.setAttribute("aria-disabled", "true");
     }
   });
 
-  // Auto-calculate class-wise and grand enrollment totals from Website_Settings
-  const n = (k, fallback) => {
-    const parsed = parseInt(s[k], 10);
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+  // Hide announcement ticker bar when no ticker text is configured in Admin Settings
+  const tickerBar = document.getElementById("announcementTickerBar");
+  if (tickerBar) {
+    const hasTicker = String(s.tickerText || "").trim().length > 0;
+    tickerBar.classList.toggle("hidden", !hasTicker);
+  }
+
+  // Auto-calculate class-wise and grand enrollment totals strictly from Admin Website_Settings
+  const parseOptionalInt = (k) => {
+    const raw = s[k];
+    if (raw === undefined || raw === null || String(raw).trim() === "") return null;
+    const parsed = parseInt(String(raw).trim(), 10);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
   };
-  const b9 = n("enr9Boys", 176), g9 = n("enr9Girls", 198);
-  const b10 = n("enr10Boys", 169), g10 = n("enr10Girls", 161);
-  const b11 = n("enr11Boys", 129), g11 = n("enr11Girls", 144);
-  const b12 = n("enr12Boys", 174), g12 = n("enr12Girls", 133);
 
-  const t9 = b9 + g9;
-  const t10 = b10 + g10;
-  const t11 = b11 + g11;
-  const t12 = b12 + g12;
-  const totalBoys = b9 + b10 + b11 + b12;
-  const totalGirls = g9 + g10 + g11 + g12;
-  const grandTotal = totalBoys + totalGirls;
+  const b9 = parseOptionalInt("enr9Boys"), g9 = parseOptionalInt("enr9Girls");
+  const b10 = parseOptionalInt("enr10Boys"), g10 = parseOptionalInt("enr10Girls");
+  const b11 = parseOptionalInt("enr11Boys"), g11 = parseOptionalInt("enr11Girls");
+  const b12 = parseOptionalInt("enr12Boys"), g12 = parseOptionalInt("enr12Girls");
+
+  const anyEnrollmentSet = [b9, g9, b10, g10, b11, g11, b12, g12].some((v) => v !== null);
   const fmt = (v) => Number(v).toLocaleString("en-IN");
-
   const setTxt = (id, text) => {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
   };
-  setTxt("enr9Total", fmt(t9));
-  setTxt("enr10Total", fmt(t10));
-  setTxt("enr11Total", fmt(t11));
-  setTxt("enr12Total", fmt(t12));
+
+  if (!anyEnrollmentSet) {
+    setTxt("enr9Total", "—");
+    setTxt("enr10Total", "—");
+    setTxt("enr11Total", "—");
+    setTxt("enr12Total", "—");
+    setTxt("enrBoysTotal", "—");
+    setTxt("enrGirlsTotal", "—");
+    setTxt("enrGrandTotal", "—");
+    setTxt("enrCardBoys", "—");
+    setTxt("enrCardGirls", "—");
+    setTxt("enrCardTotal", "—");
+    setTxt("heroTotalStudents", "—");
+    return;
+  }
+
+  const t9 = (b9 || 0) + (g9 || 0);
+  const t10 = (b10 || 0) + (g10 || 0);
+  const t11 = (b11 || 0) + (g11 || 0);
+  const t12 = (b12 || 0) + (g12 || 0);
+  const totalBoys = (b9 || 0) + (b10 || 0) + (b11 || 0) + (b12 || 0);
+  const totalGirls = (g9 || 0) + (g10 || 0) + (g11 || 0) + (g12 || 0);
+  const grandTotal = totalBoys + totalGirls;
+
+  setTxt("enr9Total", b9 !== null || g9 !== null ? fmt(t9) : "—");
+  setTxt("enr10Total", b10 !== null || g10 !== null ? fmt(t10) : "—");
+  setTxt("enr11Total", b11 !== null || g11 !== null ? fmt(t11) : "—");
+  setTxt("enr12Total", b12 !== null || g12 !== null ? fmt(t12) : "—");
   setTxt("enrBoysTotal", fmt(totalBoys));
   setTxt("enrGirlsTotal", fmt(totalGirls));
   setTxt("enrGrandTotal", fmt(grandTotal));
   setTxt("enrCardBoys", fmt(totalBoys));
   setTxt("enrCardGirls", fmt(totalGirls));
   setTxt("enrCardTotal", fmt(grandTotal));
-  setTxt("heroTotalStudents", `${fmt(grandTotal)}+`);
+  setTxt("heroTotalStudents", grandTotal > 0 ? `${fmt(grandTotal)}+` : "—");
 }
 
 function applyCmsPayload(payload) {
   if (!payload || typeof payload !== "object") return;
 
-  noticeList = (Array.isArray(payload.notices) && payload.notices.length > 0)
-    ? payload.notices
-    : [...DEFAULT_NOTICES];
-
-  classTeacherList = (Array.isArray(payload.classTeachers) && payload.classTeachers.length > 0)
-    ? payload.classTeachers
-    : [...DEFAULT_TEACHERS_AND_CLASSES];
+  noticeList = Array.isArray(payload.notices) ? payload.notices : [];
+  classTeacherList = Array.isArray(payload.classTeachers) ? payload.classTeachers : [];
 
   if (typeof teacherProfilesList !== "undefined") {
-    teacherProfilesList = (Array.isArray(payload.teachers) && payload.teachers.length > 0)
-      ? payload.teachers
-      : [...DEFAULT_TEACHER_PROFILES];
+    teacherProfilesList = Array.isArray(payload.teachers) ? payload.teachers : [];
   }
 
   if (typeof galleryList !== "undefined") {
-    galleryList = (Array.isArray(payload.gallery) && payload.gallery.length > 0)
-      ? payload.gallery
-      : [...DEFAULT_GALLERY];
+    galleryList = Array.isArray(payload.gallery) ? payload.gallery : [];
   }
 
-  timetableList = (Array.isArray(payload.timetable) && payload.timetable.length > 0)
-    ? payload.timetable
-    : [...DEFAULT_TIMETABLE];
-
-  formsList = (Array.isArray(payload.forms) && payload.forms.length > 0)
-    ? payload.forms
-    : [...DEFAULT_FORMS];
-
-  quickLinksList = (Array.isArray(payload.quickLinks) && payload.quickLinks.length > 0)
-    ? payload.quickLinks
-    : [...DEFAULT_QUICK_LINKS];
+  timetableList = Array.isArray(payload.timetable) ? payload.timetable : [];
+  formsList = Array.isArray(payload.forms) ? payload.forms : [];
+  quickLinksList = Array.isArray(payload.quickLinks) ? payload.quickLinks : [];
 
   applyDynamicCalendarEvents(Array.isArray(payload.calendarEvents) ? payload.calendarEvents : []);
-
-  if (payload.settings && typeof payload.settings === "object") {
-    applyWebsiteSettingsToDom(payload.settings);
-  } else {
-    applyWebsiteSettingsToDom(DEFAULT_SCHOOL_SETTINGS);
-  }
+  applyWebsiteSettingsToDom(payload.settings && typeof payload.settings === "object" ? payload.settings : {});
 
   renderHomepagePinnedNotices();
   renderNoticesGrid();
+  if (typeof populateDynamicClassSelectors === "function") {
+    populateDynamicClassSelectors();
+  }
   renderDirectoryTable();
   if (typeof renderFacultyProfilesGrid === "function") {
     renderFacultyProfilesGrid();
@@ -172,13 +197,15 @@ async function syncPublicCmsData(forceRefresh = false) {
   }
 
   if (!isConfigured) {
-    updateSyncStatusBadge("cached", "स्थानीय विद्यालय डेटा सक्रिय");
+    updateSyncStatusBadge("error", "एडमिन CMS सर्वर कॉन्फ़िगर नहीं है");
     syncLocalGalleryFallback();
     return;
   }
 
   if (!forceRefresh && cachedRaw && (Date.now() - cachedTs) < APP_CONFIG.cacheTtlMs) {
-    syncLocalGalleryFallback();
+    if (!Array.isArray(galleryList) || galleryList.length === 0) {
+      syncLocalGalleryFallback();
+    }
     return;
   }
 
@@ -211,7 +238,7 @@ async function syncPublicCmsData(forceRefresh = false) {
       "error",
       cachedRaw
         ? "लाइव सर्वर अनुपलब्ध — कैश्ड डेटा सक्रिय"
-        : "स्थानीय विद्यालय डेटा प्रदर्शित हो रहा है"
+        : "लाइव सर्वर से कनेक्ट नहीं हो सका"
     );
   } finally {
     isCmsLoading = false;
@@ -253,7 +280,7 @@ function initApaarSearchForm() {
     try {
       const apiUrl = APP_CONFIG.googleAppsScriptUrl;
       if (!apiUrl || apiUrl.includes("REPLACE_WITH_DEPLOYED")) {
-        throw new Error("कृपया पहले config.js में Google Apps Script Web App URL सेट करें या ऊपर दिए गए आधिकारिक Apps Script पोर्टल का उपयोग करें।");
+        throw new Error("कृपया पहले config.js में Google Apps Script Web App URL सेट करें।");
       }
 
       const res = await fetch(apiUrl, {

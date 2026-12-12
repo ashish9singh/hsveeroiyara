@@ -2,11 +2,12 @@
  * ============================================================================
  * Examination Timetable Module (js/timetable.js)
  * ============================================================================
+ * Renders classes, streams, and exam rows exclusively from Admin CMS data.
  * Supports Stream (Science / Arts / Commerce) strictly for Class XI & XII;
  * Class IX & X do not have streams.
  */
-let timetableList = [...DEFAULT_TIMETABLE];
-let activeTimetableClass = "IX";
+let timetableList = [];
+let activeTimetableClass = "";
 let activeTimetableStream = "ALL";
 
 function isSeniorSecondaryTimetableClass(classCode) {
@@ -30,8 +31,61 @@ function getTimetableStreamLabel(streamCode) {
   return "सभी संकाय";
 }
 
+function getTimetableClassButtonLabel(classCode) {
+  if (classCode === "IX") return "कक्षा 9वीं (Class 9)";
+  if (classCode === "X") return "कक्षा 10वीं (Class 10)";
+  if (classCode === "XI") return "कक्षा 11वीं (Class 11)";
+  if (classCode === "XII") return "कक्षा 12वीं (Class 12)";
+  return `कक्षा ${classCode}`;
+}
+
 function getTimetableRowStream(row) {
   return normalizeTimetableStream(row.Stream || row.Section || "ALL");
+}
+
+function getAvailableTimetableClasses() {
+  const order = { IX: 1, X: 2, XI: 3, XII: 4 };
+  const activeRows = (Array.isArray(timetableList) ? timetableList : []).filter(
+    (r) => isTruthyFlag(r.Is_Active, true)
+  );
+  const classes = Array.from(
+    new Set(
+      activeRows
+        .map((r) => (typeof normalizeClassCode === "function" ? normalizeClassCode(r.Class) : String(r.Class || "").trim().toUpperCase()))
+        .filter(Boolean)
+    )
+  );
+  return classes.sort((a, b) => (order[a] || 99) - (order[b] || 99) || a.localeCompare(b));
+}
+
+function renderDynamicTimetableTabs() {
+  const tabsWrap = document.getElementById("ttClassTabs");
+  if (!tabsWrap) return;
+
+  const availableClasses = getAvailableTimetableClasses();
+  tabsWrap.innerHTML = "";
+
+  if (availableClasses.length === 0) {
+    activeTimetableClass = "";
+    return;
+  }
+
+  if (!activeTimetableClass || !availableClasses.includes(activeTimetableClass)) {
+    activeTimetableClass = availableClasses[0];
+  }
+
+  availableClasses.forEach((cls) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("data-tt-class", cls);
+    const isMatch = cls === activeTimetableClass;
+    btn.className = isMatch
+      ? "tt-tab-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-saffron-500 text-white shadow transition"
+      : "tt-tab-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm t-surface border hover:border-saffron-500 transition";
+    btn.textContent = getTimetableClassButtonLabel(cls);
+    btn.addEventListener("click", () => renderTimetableByClass(cls));
+    tabsWrap.appendChild(btn);
+  });
 }
 
 function setTimetableStream(streamCode) {
@@ -40,9 +94,10 @@ function setTimetableStream(streamCode) {
 }
 
 function getFilteredTimetableRows(classCode, streamCode) {
+  if (!classCode) return [];
   const isSenior = isSeniorSecondaryTimetableClass(classCode);
   const targetStream = isSenior ? normalizeTimetableStream(streamCode) : "ALL";
-  return timetableList.filter((r) => {
+  return (Array.isArray(timetableList) ? timetableList : []).filter((r) => {
     const rowCls = typeof normalizeClassCode === "function" ? normalizeClassCode(r.Class) : r.Class;
     if (rowCls !== classCode || !isTruthyFlag(r.Is_Active, true)) return false;
     if (!isSenior || targetStream === "ALL") return true;
@@ -52,19 +107,38 @@ function getFilteredTimetableRows(classCode, streamCode) {
 }
 
 function renderTimetableByClass(classCode) {
-  const normalizedTarget = typeof normalizeClassCode === "function" ? normalizeClassCode(classCode) : classCode;
-  const isSenior = isSeniorSecondaryTimetableClass(normalizedTarget);
-
-  if (!isSenior) {
-    activeTimetableStream = "ALL";
-  }
-  activeTimetableClass = normalizedTarget;
-
+  const availableClasses = getAvailableTimetableClasses();
   const tbody = document.getElementById("timetableTableBody");
   const subtitle = document.getElementById("ttActiveSubtitle");
   const streamBar = document.getElementById("ttStreamFilterBar");
   const streamColHeader = document.getElementById("ttStreamColHeader");
   if (!tbody) return;
+
+  if (availableClasses.length === 0) {
+    activeTimetableClass = "";
+    renderDynamicTimetableTabs();
+    if (streamBar) streamBar.classList.add("hidden");
+    if (streamColHeader) streamColHeader.classList.add("hidden");
+    if (subtitle) {
+      subtitle.textContent = "अभी कोई परीक्षा समय-सारणी प्रकाशित नहीं की गई है।";
+    }
+    tbody.innerHTML = '<tr><td colspan="3" class="p-6 text-center t-text-muted">अभी कोई परीक्षा समय-सारणी उपलब्ध नहीं है। प्रशासक लॉगिन (Admin) से समय-सारणी जोड़ें।</td></tr>';
+    return;
+  }
+
+  let normalizedTarget = classCode
+    ? (typeof normalizeClassCode === "function" ? normalizeClassCode(classCode) : classCode)
+    : activeTimetableClass;
+  if (!availableClasses.includes(normalizedTarget)) {
+    normalizedTarget = availableClasses[0];
+  }
+
+  const isSenior = isSeniorSecondaryTimetableClass(normalizedTarget);
+  if (!isSenior) {
+    activeTimetableStream = "ALL";
+  }
+  activeTimetableClass = normalizedTarget;
+  renderDynamicTimetableTabs();
 
   if (streamBar) {
     streamBar.classList.toggle("hidden", !isSenior);
@@ -73,26 +147,12 @@ function renderTimetableByClass(classCode) {
     streamColHeader.classList.toggle("hidden", !isSenior);
   }
 
-  const classTitles = {
-    IX: "कक्षा 9वीं परीक्षा कार्यक्रम (सितम्बर 2026)",
-    X: "कक्षा 10वीं मैट्रिक सावधिक परीक्षा कार्यक्रम (सितम्बर 2026)",
-    XI: "कक्षा 11वीं त्रैमासिक परीक्षा कार्यक्रम (सितम्बर 2026)",
-    XII: "कक्षा 12वीं अर्द्धवार्षिक परीक्षा कार्यक्रम (सितम्बर 2026)"
-  };
-
   if (subtitle) {
     const streamSuffix = isSenior && activeTimetableStream !== "ALL"
       ? ` — ${getTimetableStreamLabel(activeTimetableStream)}`
       : "";
-    subtitle.textContent = `${classTitles[normalizedTarget] || `कक्षा ${normalizedTarget} परीक्षा कार्यक्रम`}${streamSuffix} • प्रथम पाली: 09:30 AM | द्वितीय पाली: 02:00 PM`;
+    subtitle.textContent = `${getTimetableClassButtonLabel(normalizedTarget)} परीक्षा कार्यक्रम${streamSuffix}`;
   }
-
-  document.querySelectorAll("#view-timetable .tt-tab-btn").forEach((btn) => {
-    const isMatch = btn.getAttribute("data-tt-class") === normalizedTarget;
-    btn.className = isMatch
-      ? "tt-tab-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-saffron-500 text-white shadow transition"
-      : "tt-tab-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm t-surface border hover:border-saffron-500 transition";
-  });
 
   if (isSenior) {
     document.querySelectorAll("#ttStreamFilterBar .tt-stream-btn").forEach((btn) => {
@@ -128,13 +188,7 @@ function renderTimetableByClass(classCode) {
 }
 
 function initTimeTableTabs() {
-  document.querySelectorAll("#view-timetable .tt-tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const cls = btn.getAttribute("data-tt-class");
-      if (cls) renderTimetableByClass(cls);
-    });
-  });
-  renderTimetableByClass("IX");
+  renderTimetableByClass(activeTimetableClass);
 }
 
 function printCurrentTimeTable() {
@@ -144,7 +198,7 @@ function printCurrentTimeTable() {
 }
 
 function downloadTimeTableFile() {
-  const title = document.getElementById("ttActiveSubtitle")?.textContent || "परीक्षा समय-सारणी 2026";
+  const title = document.getElementById("ttActiveSubtitle")?.textContent || "परीक्षा समय-सारणी";
   const isSenior = isSeniorSecondaryTimetableClass(activeTimetableClass);
   const rows = getFilteredTimetableRows(activeTimetableClass, activeTimetableStream);
   const streamTh = isSenior ? "<th>संकाय (Stream)</th>" : "";
@@ -152,13 +206,13 @@ function downloadTimeTableFile() {
     const streamTd = isSenior ? `<td>${escapeHtml(getTimetableStreamLabel(getTimetableRowStream(r)))}</td>` : "";
     return `<tr><td><strong>${escapeHtml(r.Date_Or_Day || r.Day || "")}</strong></td>${streamTd}<td>${escapeHtml(r.First_Sitting || r.Subject || "")}</td><td>${escapeHtml(r.Second_Sitting || "—")}</td></tr>`;
   }).join("");
-  const docContent = `<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>body{font-family:sans-serif;padding:24px;color:#0f172a}h1{color:#0b192c;font-size:20px;margin-bottom:4px}p{color:#475569;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left}th{background:#f1f5f9}</style></head><body><h1>सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)</h1><p><strong>${escapeHtml(title)}</strong></p><table><thead><tr><th>परीक्षा की तिथि / दिन</th>${streamTh}<th>प्रथम पाली (09:30 AM – 12:45 PM)</th><th>द्वितीय पाली (02:00 PM – 05:15 PM)</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+  const docContent = `<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>body{font-family:sans-serif;padding:24px;color:#0f172a}h1{color:#0b192c;font-size:20px;margin-bottom:4px}p{color:#475569;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left}th{background:#f1f5f9}</style></head><body><h1>सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)</h1><p><strong>${escapeHtml(title)}</strong></p><table><thead><tr><th>परीक्षा की तिथि / दिन</th>${streamTh}<th>प्रथम पाली</th><th>द्वितीय पाली</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
   const blob = new Blob([docContent], { type: "text/html;charset=utf-8" });
   const objectUrl = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = objectUrl;
   const streamSlug = isSenior && activeTimetableStream !== "ALL" ? `_${activeTimetableStream}` : "";
-  link.download = `TimeTable_Class_${activeTimetableClass}${streamSlug}_2026.html`;
+  link.download = `TimeTable_Class_${activeTimetableClass || "All"}${streamSlug}.html`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

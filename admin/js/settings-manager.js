@@ -7,16 +7,14 @@ let adminFormsCache = [];
 let adminQuickLinksCache = [];
 let adminUsersCache = [];
 
-function getDefaultScalarSettings() {
-  const defaults = {};
-  if (typeof DEFAULT_SCHOOL_SETTINGS !== "undefined" && DEFAULT_SCHOOL_SETTINGS) {
-    Object.entries(DEFAULT_SCHOOL_SETTINGS).forEach(([k, v]) => {
-      if (typeof v === "string" || typeof v === "number") {
-        defaults[k] = String(v);
-      }
+function getSettingSchemaKeys() {
+  const schema = {};
+  if (typeof CMS_SETTINGS_SCHEMA !== "undefined" && CMS_SETTINGS_SCHEMA) {
+    Object.keys(CMS_SETTINGS_SCHEMA).forEach((k) => {
+      schema[k] = "";
     });
   }
-  return defaults;
+  return schema;
 }
 
 function renderAdminSettingsAndUsers(data, session) {
@@ -24,11 +22,11 @@ function renderAdminSettingsAndUsers(data, session) {
   const canEditSettings = role === "Super Admin" || role === "Administrator";
   const isSuperAdmin = role === "Super Admin";
 
-  // 1. Website Settings (merge defaults with live sheet values so table is never empty)
+  // 1. Website Settings (empty schema keys + live Google Sheets values — zero hardcoded defaults)
   const settingsTbody = document.getElementById("adminSettingsTbody");
   if (settingsTbody) {
     settingsTbody.innerHTML = "";
-    const mergedSettings = { ...getDefaultScalarSettings(), ...(data.settings || {}) };
+    const mergedSettings = { ...getSettingSchemaKeys(), ...(data.settings || {}) };
     const liveKeys = new Set(Object.keys(data.settings || {}));
 
     Object.entries(mergedSettings).forEach(([k, v]) => {
@@ -37,7 +35,7 @@ function renderAdminSettingsAndUsers(data, session) {
       tr.innerHTML = `
         <td class="px-3 py-2 font-mono text-xs font-bold">
           <div>${escapeHtml(k)}</div>
-          ${liveKeys.has(k) ? '<span class="text-[10px] text-emerald-600 font-extrabold">शीट में सहेजा गया</span>' : '<span class="text-[10px] t-text-muted">डिफ़ॉल्ट मान</span>'}
+          ${liveKeys.has(k) ? '<span class="text-[10px] text-emerald-600 font-extrabold">शीट में सहेजा गया</span>' : '<span class="text-[10px] t-text-muted">सेट नहीं है</span>'}
         </td>
         <td class="px-3 py-2">
           <input type="text" data-setting-key="${escapeHtml(k)}" value="${escapeHtml(v || "")}" ${canEditSettings ? "" : "disabled"} class="t-subtle border rounded-lg px-2.5 py-1.5 text-xs w-full" />
@@ -299,7 +297,7 @@ async function saveSingleSetting(key, btnEl) {
 async function deleteSettingRecord(key) {
   const confirmed = await showAdminConfirmModal(
     "सेटिंग हटाएं?",
-    `क्या आप वाकई "${key}" सेटिंग को Google Sheet से हटाना चाहते हैं? (डिफ़ॉल्ट मान लागू रहेगा)`
+    `क्या आप वाकई "${key}" सेटिंग को Google Sheet से हटाना चाहते हैं?`
   );
   if (!confirmed) return;
 

@@ -3,8 +3,8 @@
  * Academics Module: Syllabus, Portals, Forms, Calendar & Report Card (js/academics.js)
  * ============================================================================
  */
-let formsList = [...DEFAULT_FORMS];
-let quickLinksList = [...DEFAULT_QUICK_LINKS];
+let formsList = [];
+let quickLinksList = [];
 let activeSyllabusStream = "9-10";
 
 function renderFormsSection() {
@@ -21,6 +21,10 @@ function renderFormsSection() {
   ];
 
   const activeForms = formsList.filter((f) => isTruthyFlag(f.Is_Active, true));
+  if (activeForms.length === 0) {
+    grid.innerHTML = '<div class="md:col-span-2 t-surface border rounded-2xl p-8 text-center t-text-muted text-sm font-bold">अभी कोई डाउनलोड प्रपत्र उपलब्ध नहीं है। प्रशासक लॉगिन (Admin) से प्रपत्र जोड़ें।</div>';
+    return;
+  }
   const renderedKeys = new Set();
 
   categories.forEach((cat) => {
@@ -156,7 +160,10 @@ function renderWebPortals() {
   });
 
   if (renderedCount === 0) {
-    container.innerHTML = '<div class="t-surface border rounded-2xl p-8 text-center t-text-muted text-sm font-bold">खोज से मेल खाने वाला कोई पोर्टल नहीं मिला।</div>';
+    const emptyText = query
+      ? "खोज से मेल खाने वाला कोई पोर्टल नहीं मिला।"
+      : "अभी कोई वेब पोर्टल लिंक दर्ज नहीं है। प्रशासक लॉगिन (Admin) से पोर्टल लिंक जोड़ें।";
+    container.innerHTML = `<div class="t-surface border rounded-2xl p-8 text-center t-text-muted text-sm font-bold">${escapeHtml(emptyText)}</div>`;
   }
 }
 
@@ -192,53 +199,13 @@ function renderSyllabusCards() {
     });
 }
 
-/* 2026 Bihar School Academic & Holiday Calendar */
+/* Academic Calendar (Driven exclusively by Admin CMS Academic_Calendar sheet) */
 function buildBaseCalendarMaps() {
-  const holidays = {
-    "2026-01-14": "मकर संक्रांति", "2026-01-23": "बसंत पंचमी", "2026-01-26": "गणतंत्र दिवस",
-    "2026-02-01": "संत रविदास जयंती", "2026-02-04": "शब-ए-बरात", "2026-02-15": "महाशिवरात्रि",
-    "2026-03-03": "होली", "2026-03-04": "होली", "2026-03-13": "रमज़ान अंतिम जुम्मा",
-    "2026-03-21": "ईद-उल-फितर", "2026-03-22": "बिहार दिवस", "2026-03-27": "राम नवमी",
-    "2026-03-31": "महावीर जयंती", "2026-04-03": "गुड फ्राइडे", "2026-04-14": "डॉ. भीमराव अम्बेडकर जयंती",
-    "2026-04-23": "वीर कुंवर सिंह जयंती", "2026-04-25": "जानकी नवमी", "2026-05-01": "मई दिवस / बुद्ध पूर्णिमा",
-    "2026-05-28": "बकरीद / ईद-उल-अजहा", "2026-06-26": "मुहर्रम", "2026-06-29": "कबीर जयंती",
-    "2026-08-04": "चेहल्लुम", "2026-08-15": "स्वतंत्रता दिवस", "2026-08-24": "श्रावणी सोमवार",
-    "2026-08-26": "हज़रत मोहम्मद साहब जन्मदिवस", "2026-08-28": "रक्षा बंधन", "2026-09-04": "श्रीकृष्ण जन्माष्टमी",
-    "2026-09-14": "हरितालिका तीज व्रत", "2026-09-25": "अनंत चतुर्दशी", "2026-10-02": "महात्मा गांधी जयंती",
-    "2026-10-05": "जितिया व्रत", "2026-10-11": "दुर्गा पूजा (कलश स्थापना)", "2026-11-24": "गुरु नानक जयंती"
-  };
-
-  // Explicit local year/month/day to avoid UTC timezone off-by-one shifts
-  const addRange = (sy, sm, sd, ey, em, ed, label) => {
-    const cur = new Date(sy, sm - 1, sd);
-    const end = new Date(ey, em - 1, ed);
-    while (cur <= end) {
-      const k = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
-      holidays[k] = label;
-      cur.setDate(cur.getDate() + 1);
-    }
-  };
-  addRange(2026, 6, 1, 2026, 6, 20, "ग्रीष्मावकाश (Summer Vacation)");
-  addRange(2026, 10, 17, 2026, 10, 21, "दुर्गा पूजा अवकाश");
-  addRange(2026, 11, 7, 2026, 11, 17, "दीपावली एवं छठ महापर्व अवकाश");
-  addRange(2026, 12, 25, 2026, 12, 31, "शीतकालीन अवकाश / क्रिसमस");
-
   return {
-    holidays,
-    exams: {
-      "2026-05-11": "यूनिट टेस्ट 1 प्रारंभ",
-      "2026-05-15": "यूनिट टेस्ट 1 समापन",
-      "2026-09-18": "त्रैमासिक / अर्द्धवार्षिक परीक्षा प्रारंभ",
-      "2026-09-21": "कक्षा 9वीं व 10वीं परीक्षा प्रारंभ"
-    },
-    results: {
-      "2026-05-25": "यूनिट टेस्ट 1 प्रगति पत्र वितरण",
-      "2026-10-10": "अर्द्धवार्षिक परीक्षा परिणाम घोषणा"
-    },
-    ptms: {
-      "2026-05-30": "अभिभावक-शिक्षक बैठक (PTM - 10:00 AM)",
-      "2026-10-15": "मेगा PTM एवं परिणाम समीक्षा"
-    }
+    holidays: {},
+    exams: {},
+    results: {},
+    ptms: {}
   };
 }
 
@@ -386,14 +353,6 @@ function renderAcademicCalendar() {
 }
 
 /* Report Card Generator (Official BSEB Subject Codes + Live Students_Marks Sync) */
-function fillDemoResult(studentName, pin) {
-  const nameEl = document.getElementById("resStudentName");
-  const pinEl = document.getElementById("resVerificationCode");
-  if (nameEl) nameEl.value = studentName;
-  if (pinEl) pinEl.value = pin;
-  const form = document.getElementById("resultSearchForm");
-  if (form) form.requestSubmit();
-}
 
 function getReportCardSubjectSchema(classCode, stream) {
   const cls = String(classCode || "").trim().toUpperCase();
@@ -580,11 +539,7 @@ async function lookupStudentMarkServerSide(nameInput, pinInput) {
     }
   } catch (e) {}
 
-  // 3. Fallback to verified demo records
-  const localMatch = STUDENT_DEMO_RESULTS.find(
-    (s) => s.nameEnglish === nameInput && s.verificationCode === pinInput
-  );
-  return normalizeStudentMarkRecord(localMatch);
+  return null;
 }
 
 function initReportCardPortal() {
@@ -626,7 +581,7 @@ function initReportCardPortal() {
     }
 
     if (!match) {
-      errBox.textContent = "विवरण मेल नहीं खाता। कृपया अंग्रेजी CAPITAL अक्षरों में छात्र का नाम एवं सही 4-अंकीय सत्यापन पिन जांचें। (डेमो: AARAV SHARMA / 1001, PRIYA PATEL / 1002 या ROHIT KUMAR / 1003)";
+      errBox.textContent = "विवरण मेल नहीं खाता। कृपया अंग्रेजी CAPITAL अक्षरों में छात्र का नाम एवं सही 4-अंकीय सत्यापन पिन जांचें।";
       errBox.classList.remove("hidden");
       return;
     }

@@ -63,17 +63,17 @@
           <span class="text-saffron-500 font-black">#</span>
           <span class="hidden sm:inline">माध्यमिक (BSEB):</span>
           <span class="sm:hidden">BSEB:</span>
-          <strong class="text-saffron-600" data-setting="bsebSecondaryCode">71109</strong>
+          <strong class="text-saffron-600" data-setting="bsebSecondaryCode" data-empty="—">—</strong>
         </span>
         <span class="hidden md:inline-flex items-center gap-1">
           <span class="text-saffron-500 font-black">#</span>
           <span>उच्च माध्यमिक:</span>
-          <strong class="text-saffron-600" data-setting="bsebHigherSecondaryCode">17194</strong>
+          <strong class="text-saffron-600" data-setting="bsebHigherSecondaryCode" data-empty="—">—</strong>
         </span>
         <span class="hidden lg:inline-flex items-center gap-1">
           <span class="text-saffron-500 font-black">#</span>
           <span>यू-डाइस (UDISE):</span>
-          <strong class="text-saffron-600" data-setting="udiseCode">10281301505</strong>
+          <strong class="text-saffron-600" data-setting="udiseCode" data-empty="—">—</strong>
         </span>
         <span class="cms-sync-badge sync-pill cached" aria-live="polite">
           <span class="w-2 h-2 rounded-full bg-amber-500"></span>
@@ -101,7 +101,7 @@
   <!-- =========================================================================
        2. ANNOUNCEMENT TICKER
   ========================================================================== -->
-  <div class="bg-gradient-to-r from-saffron-500 via-amber-500 to-saffron-500 text-white py-1.5 px-3 sm:px-6 overflow-hidden select-none shadow-sm">
+  <div id="announcementTickerBar" class="hidden bg-gradient-to-r from-saffron-500 via-amber-500 to-saffron-500 text-white py-1.5 px-3 sm:px-6 overflow-hidden select-none shadow-sm">
     <div class="max-w-7xl mx-auto flex items-center gap-3">
       <button type="button" onclick="navigateTo('notice')" class="bg-navy-900 text-white text-[11px] font-extrabold tracking-wide px-2.5 py-0.5 rounded-md shrink-0 flex items-center gap-1 shadow">
         <i class="ph ph-megaphone-simple"></i>
@@ -109,7 +109,7 @@
       </button>
       <div class="overflow-hidden flex-1">
         <div class="ticker-track text-xs sm:text-sm font-bold">
-          <span data-setting="tickerText">★ कक्षा 9वीं एवं 11वीं (सत्र 2026–27) का बोर्ड पंजीकरण प्रारंभ हो चुका है • परीक्षा फल एवं नामांकन संबंधी सभी अद्यतन "सूचना" पृष्ठ पर देखें • सितम्बर 2026 परीक्षा की समय-सारणी हेतु "शैक्षिक → समय-सारणी" पर जाएं।</span>
+          <span data-setting="tickerText" data-empty=""></span>
         </div>
       </div>
     </div>
@@ -134,11 +134,11 @@
           </div>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg lg:text-xl font-extrabold tracking-tight leading-tight truncate group-hover:text-saffron-500 transition-colors" data-setting="schoolNameHi">
+          <h1 class="text-base sm:text-lg lg:text-xl font-extrabold tracking-tight leading-tight truncate group-hover:text-saffron-500 transition-colors" data-setting="schoolNameHi" data-empty="सरस्वती विद्या निकेतन, धनरुआ">
             सरस्वती विद्या निकेतन, धनरुआ
           </h1>
           <p class="t-text-muted text-[11px] sm:text-xs font-bold truncate">
-            <span data-setting="schoolOfficialNameHi">राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)</span> • स्थापना <span data-setting="establishedYear">1942</span>
+            <span data-setting="schoolOfficialNameHi" data-empty="राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)">राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)</span> • स्थापना <span data-setting="establishedYear" data-empty="1942">1942</span>
           </p>
         </div>
       </a>
@@ -343,7 +343,7 @@
                 <button type="button" onclick="navigateTo('result')" class="t-surface px-5 py-3 rounded-xl border font-extrabold text-sm flex items-center gap-2 transition">
                   <i class="ph ph-exam text-lg text-saffron-500"></i><span>परीक्षा परिणाम देखें</span>
                 </button>
-                <a data-setting="whatsappChannelUrl" href="https://whatsapp.com/channel/0029Vb6pCEc72WU4Pax9CM35" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md flex items-center gap-2 transition">
+                <a data-setting="whatsappChannelUrl" href="#" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md flex items-center gap-2 transition">
                   <i class="ph ph-whatsapp-logo text-lg"></i><span>व्हाट्सएप चैनल से जुड़ें</span>
                 </a>
               </div>
@@ -354,7 +354,7 @@
                   <div class="t-text-muted text-xs font-bold">स्थापना वर्ष</div>
                 </div>
                 <div class="hero-stat border rounded-2xl p-3">
-                  <div id="heroTotalStudents" class="hero-stat-val font-black text-xl sm:text-2xl">1,284+</div>
+                  <div id="heroTotalStudents" class="hero-stat-val font-black text-xl sm:text-2xl">—</div>
                   <div class="t-text-muted text-xs font-bold">विद्यार्थी (कक्षा 9–12)</div>
                 </div>
                 <div class="hero-stat border rounded-2xl p-3">
@@ -437,7 +437,7 @@
               <div class="w-11 h-11 rounded-xl bg-navy-900 text-white flex items-center justify-center text-xl shadow"><i class="ph ph-bell-ringing"></i></div>
               <span class="font-extrabold text-xs sm:text-sm">महत्वपूर्ण सूचना</span>
             </button>
-            <a data-setting="bonafidePortalUrl" href="https://ashish9singh.github.io/bseb/" target="_blank" rel="noopener" class="tilt-card t-surface border rounded-2xl p-4 text-center flex flex-col items-center justify-center gap-2 hover:border-amber-500 transition">
+            <a data-setting="bonafidePortalUrl" href="#" target="_blank" rel="noopener" class="tilt-card t-surface border rounded-2xl p-4 text-center flex flex-col items-center justify-center gap-2 hover:border-amber-500 transition">
               <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl shadow"><i class="ph ph-certificate"></i></div>
               <span class="font-extrabold text-xs sm:text-sm">बोनाफाइड प्रमाण पत्र</span>
             </a>
@@ -467,12 +467,8 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-1.5">
               <label for="finderClass" class="block text-xs font-extrabold t-text-sec">1. कक्षा चुनें (Class)</label>
-              <select id="finderClass" onchange="handleClassDropdownChange()" class="t-subtle border w-full rounded-xl p-3 text-sm font-bold outline-none focus:border-saffron-500">
-                <option value="" selected disabled>-- कक्षा चुनें --</option>
-                <option value="IX">कक्षा 9वीं (Class IX)</option>
-                <option value="X">कक्षा 10वीं (Class X)</option>
-                <option value="XI">कक्षा 11वीं (विज्ञान / कला)</option>
-                <option value="XII">कक्षा 12वीं (विज्ञान / कला)</option>
+              <select id="finderClass" disabled onchange="handleClassDropdownChange()" class="t-subtle border w-full rounded-xl p-3 text-sm font-bold outline-none focus:border-saffron-500 disabled:opacity-60">
+                <option value="" selected disabled>-- कक्षा डेटा लोड हो रहा है... --</option>
               </select>
             </div>
             <div class="space-y-1.5">
@@ -493,22 +489,22 @@
                 <h2 class="text-lg sm:text-xl font-black">हमारे विद्यालय के बारे में (स्थापना 1942)</h2>
               </div>
               <p class="t-text-sec text-xs sm:text-sm leading-relaxed font-medium">
-                <strong>सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)</strong> की स्थापना वर्ष <strong>1942</strong> में ग्रामीण क्षेत्र के विद्यार्थियों को गुणवत्तापूर्ण माध्यमिक एवं उच्च माध्यमिक शिक्षा प्रदान करने के उद्देश्य से की गई थी। प्राचीन बुढ़वा महादेव मंदिर एवं ऐतिहासिक वीर मेला परिसर के समीप स्थित यह विद्यालय आज <strong>कक्षा 9 से 12 (BSEB)</strong> के <strong>1,284 से अधिक विद्यार्थियों</strong> को अनुशासित कक्षा शिक्षण, <strong>11 BHR बटालियन एनसीसी</strong> प्रशिक्षण तथा आधुनिक <strong>डिजिटल एवं आर्टिफिशियल इंटेलिजेंस (AI)</strong> स्मार्ट शिक्षा प्रदान कर रहा है।
+                <strong>सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)</strong> की स्थापना वर्ष <strong>1942</strong> में ग्रामीण क्षेत्र के विद्यार्थियों को गुणवत्तापूर्ण माध्यमिक एवं उच्च माध्यमिक शिक्षा प्रदान करने के उद्देश्य से की गई थी। प्राचीन बुढ़वा महादेव मंदिर एवं ऐतिहासिक वीर मेला परिसर के समीप स्थित यह विद्यालय <strong>कक्षा 9 से 12 (BSEB)</strong> के विद्यार्थियों को अनुशासित कक्षा शिक्षण, <strong>11 BHR बटालियन एनसीसी</strong> प्रशिक्षण तथा आधुनिक <strong>डिजिटल एवं आर्टिफिशियल इंटेलिजेंस (AI)</strong> स्मार्ट शिक्षा प्रदान कर रहा है।
               </p>
             </div>
 
             <div class="lg:col-span-5 grid grid-cols-3 gap-2.5 text-center">
               <div class="rounded-2xl p-3 bg-sky-500/10 border border-sky-500/25">
                 <span class="text-[11px] font-extrabold text-sky-600 block">कुल छात्र (लड़के)</span>
-                <span id="enrCardBoys" class="text-xl sm:text-2xl font-black text-sky-700">648</span>
+                <span id="enrCardBoys" class="text-xl sm:text-2xl font-black text-sky-700">—</span>
               </div>
               <div class="rounded-2xl p-3 bg-pink-500/10 border border-pink-500/25">
                 <span class="text-[11px] font-extrabold text-pink-600 block">कुल छात्राएं (लड़कियां)</span>
-                <span id="enrCardGirls" class="text-xl sm:text-2xl font-black text-pink-700">636</span>
+                <span id="enrCardGirls" class="text-xl sm:text-2xl font-black text-pink-700">—</span>
               </div>
               <div class="rounded-2xl p-3 bg-emerald-500/10 border border-emerald-500/25">
                 <span class="text-[11px] font-extrabold text-emerald-600 block">कुल विद्यार्थी</span>
-                <span id="enrCardTotal" class="text-xl sm:text-2xl font-black text-emerald-700">1,284</span>
+                <span id="enrCardTotal" class="text-xl sm:text-2xl font-black text-emerald-700">—</span>
               </div>
             </div>
           </div>
@@ -518,7 +514,7 @@
               <h3 class="text-sm sm:text-base font-black flex items-center gap-2">
                 <i class="ph ph-chart-bar text-emerald-500"></i><span>कक्षावार छात्र नामांकन विवरण</span>
               </h3>
-              <span class="t-text-muted text-[11px] font-bold">स्रोत: ई-शिक्षाकोश (e-Shikshakosh)</span>
+              <span class="t-text-muted text-[11px] font-bold">स्रोत: ई-शिक्षाकोश / एडमिन CMS</span>
             </div>
             <div class="overflow-x-auto rounded-2xl border t-border">
               <table class="w-full text-xs sm:text-sm text-left">
@@ -531,11 +527,11 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y t-border font-bold">
-                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 9वीं</td><td class="px-4 py-2.5 text-center" data-setting="enr9Boys">176</td><td class="px-4 py-2.5 text-center" data-setting="enr9Girls">198</td><td id="enr9Total" class="px-4 py-2.5 text-center font-black text-emerald-600">374</td></tr>
-                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 10वीं</td><td class="px-4 py-2.5 text-center" data-setting="enr10Boys">169</td><td class="px-4 py-2.5 text-center" data-setting="enr10Girls">161</td><td id="enr10Total" class="px-4 py-2.5 text-center font-black text-emerald-600">330</td></tr>
-                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 11वीं</td><td class="px-4 py-2.5 text-center" data-setting="enr11Boys">129</td><td class="px-4 py-2.5 text-center" data-setting="enr11Girls">144</td><td id="enr11Total" class="px-4 py-2.5 text-center font-black text-emerald-600">273</td></tr>
-                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 12वीं</td><td class="px-4 py-2.5 text-center" data-setting="enr12Boys">174</td><td class="px-4 py-2.5 text-center" data-setting="enr12Girls">133</td><td id="enr12Total" class="px-4 py-2.5 text-center font-black text-emerald-600">307</td></tr>
-                  <tr class="t-subtle font-black"><td class="px-4 py-3">महायोग (कुल)</td><td id="enrBoysTotal" class="px-4 py-3 text-center text-sky-600">648</td><td id="enrGirlsTotal" class="px-4 py-3 text-center text-pink-600">636</td><td id="enrGrandTotal" class="px-4 py-3 text-center text-emerald-600">1,284</td></tr>
+                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 9वीं</td><td class="px-4 py-2.5 text-center" data-setting="enr9Boys" data-empty="—">—</td><td class="px-4 py-2.5 text-center" data-setting="enr9Girls" data-empty="—">—</td><td id="enr9Total" class="px-4 py-2.5 text-center font-black text-emerald-600">—</td></tr>
+                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 10वीं</td><td class="px-4 py-2.5 text-center" data-setting="enr10Boys" data-empty="—">—</td><td class="px-4 py-2.5 text-center" data-setting="enr10Girls" data-empty="—">—</td><td id="enr10Total" class="px-4 py-2.5 text-center font-black text-emerald-600">—</td></tr>
+                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 11वीं</td><td class="px-4 py-2.5 text-center" data-setting="enr11Boys" data-empty="—">—</td><td class="px-4 py-2.5 text-center" data-setting="enr11Girls" data-empty="—">—</td><td id="enr11Total" class="px-4 py-2.5 text-center font-black text-emerald-600">—</td></tr>
+                  <tr><td class="px-4 py-2.5 font-extrabold">कक्षा 12वीं</td><td class="px-4 py-2.5 text-center" data-setting="enr12Boys" data-empty="—">—</td><td class="px-4 py-2.5 text-center" data-setting="enr12Girls" data-empty="—">—</td><td id="enr12Total" class="px-4 py-2.5 text-center font-black text-emerald-600">—</td></tr>
+                  <tr class="t-subtle font-black"><td class="px-4 py-3">महायोग (कुल)</td><td id="enrBoysTotal" class="px-4 py-3 text-center text-sky-600">—</td><td id="enrGirlsTotal" class="px-4 py-3 text-center text-pink-600">—</td><td id="enrGrandTotal" class="px-4 py-3 text-center text-emerald-600">—</td></tr>
                 </tbody>
               </table>
             </div>
@@ -549,16 +545,16 @@
               <i class="ph ph-user-circle-gear"></i>
             </div>
             <div>
-              <h3 class="font-black text-sm sm:text-base" data-setting="principalNameHi">प्रधानाध्यापक / प्राचार्य</h3>
-              <p class="t-text-muted text-[11px] font-bold" data-setting="principalTitleHi">राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)</p>
+              <h3 class="font-black text-sm sm:text-base" data-setting="principalNameHi" data-empty="प्रधानाध्यापक / प्राचार्य">प्रधानाध्यापक / प्राचार्य</h3>
+              <p class="t-text-muted text-[11px] font-bold" data-setting="principalTitleHi" data-empty="विद्यालय प्रशासन">विद्यालय प्रशासन</p>
             </div>
           </div>
           <div class="md:col-span-9 space-y-2">
             <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-saffron-600">
               <i class="ph ph-quotes text-base"></i> प्राचार्य का संदेश (Principal's Desk)
             </span>
-            <p class="t-text-sec text-xs sm:text-sm leading-relaxed font-semibold" data-setting="principalMessageHi">
-              प्रिय विद्यार्थियों एवं अभिभावकों, वर्ष 1942 से स्थापित हमारा विद्यालय केवल पाठ्यपुस्तकों तक सीमित नहीं है, बल्कि संस्कार, अनुशासन, 11 BHR एनसीसी एवं आधुनिक डिजिटल-AI शिक्षा के माध्यम से विद्यार्थियों के सर्वांगीण विकास हेतु संकल्पित है। आइए हम सभी मिलकर उज्ज्वल एवं सशक्त भविष्य का निर्माण करें।
+            <p class="t-text-sec text-xs sm:text-sm leading-relaxed font-semibold" data-setting="principalMessageHi" data-empty="प्राचार्य का संदेश प्रशासक लॉगिन (Website Settings) से सेट किया जाएगा।">
+              प्राचार्य का संदेश प्रशासक लॉगिन (Website Settings) से सेट किया जाएगा।
             </p>
             <div class="pt-1 flex flex-wrap gap-2">
               <button type="button" onclick="navigateTo('gallery')" class="t-subtle border px-3 py-1.5 rounded-xl text-xs font-extrabold hover:border-saffron-500 transition flex items-center gap-1.5">
@@ -583,14 +579,14 @@
                 <i class="ph ph-map-pin text-lg text-saffron-500 shrink-0 mt-0.5"></i>
                 <div>
                   <strong class="block t-text">पता (Address):</strong>
-                  <span data-setting="addressHi">वीर ओइयारा, धनरुआ, पटना (बिहार) — 804451</span>
+                  <span data-setting="addressHi" data-empty="—">—</span>
                 </div>
               </div>
               <div class="flex items-start gap-2.5">
                 <i class="ph ph-clock text-lg text-emerald-500 shrink-0 mt-0.5"></i>
                 <div>
                   <strong class="block t-text">विद्यालय एवं कार्यालय समय:</strong>
-                  <span data-setting="schoolTimingHi">सोमवार – शनिवार: प्रातः 09:30 AM – अपराह्न 04:00 PM (रविवार व राजपत्रित अवकाश बंद)</span>
+                  <span data-setting="schoolTimingHi" data-empty="—">—</span>
                 </div>
               </div>
             </div>
@@ -615,17 +611,17 @@
 
         <!-- Quick Contact Cards -->
         <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <a data-setting="enquiryFormUrl" href="https://forms.gle/EeJWVP8NGAUwygtr7" target="_blank" rel="noopener" class="tilt-card t-surface border rounded-2xl p-4 flex items-center gap-3.5 hover:border-saffron-500 transition">
+          <a data-setting="enquiryFormUrl" href="#" target="_blank" rel="noopener" class="tilt-card t-surface border rounded-2xl p-4 flex items-center gap-3.5 hover:border-saffron-500 transition">
             <div class="w-11 h-11 rounded-xl bg-saffron-500/15 text-saffron-600 flex items-center justify-center text-xl shrink-0"><i class="ph ph-chat-circle-dots"></i></div>
             <div><h3 class="font-extrabold text-sm">प्रश्न पूछना है?</h3><p class="t-text-muted text-xs font-medium">सहायता एवं पूछताछ फ़ॉर्म भरें</p></div>
           </a>
-          <a data-setting="whatsappDirectUrl" href="https://api.whatsapp.com/send/?phone=917257805724&text=Hii" target="_blank" rel="noopener" class="tilt-card t-surface border rounded-2xl p-4 flex items-center gap-3.5 hover:border-emerald-500 transition">
+          <a data-setting="whatsappDirectUrl" href="#" target="_blank" rel="noopener" class="tilt-card t-surface border rounded-2xl p-4 flex items-center gap-3.5 hover:border-emerald-500 transition">
             <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-xl shrink-0"><i class="ph ph-whatsapp-logo"></i></div>
-            <div><h3 class="font-extrabold text-sm">व्हाट्सएप करें</h3><p class="text-emerald-600 text-xs font-extrabold" data-setting="phoneWhatsApp">+91 7257805724</p></div>
+            <div><h3 class="font-extrabold text-sm">व्हाट्सएप करें</h3><p class="text-emerald-600 text-xs font-extrabold" data-setting="phoneWhatsApp" data-empty="—">—</p></div>
           </a>
-          <a data-setting-mailto="schoolEmail" href="mailto:hsveer1942@gmail.com" class="tilt-card t-surface border rounded-2xl p-4 flex items-center gap-3.5 hover:border-sky-500 transition">
+          <a data-setting-mailto="schoolEmail" href="#" class="tilt-card t-surface border rounded-2xl p-4 flex items-center gap-3.5 hover:border-sky-500 transition">
             <div class="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-600 flex items-center justify-center text-xl shrink-0"><i class="ph ph-envelope-simple"></i></div>
-            <div class="min-w-0"><h3 class="font-extrabold text-sm">ईमेल भेजें</h3><p class="t-text-muted text-xs font-medium truncate" data-setting="schoolEmail">hsveer1942@gmail.com</p></div>
+            <div class="min-w-0"><h3 class="font-extrabold text-sm">ईमेल भेजें</h3><p class="t-text-muted text-xs font-medium truncate" data-setting="schoolEmail" data-empty="—">—</p></div>
           </a>
         </section>
       </div>
@@ -695,17 +691,9 @@
           <div class="flex flex-wrap gap-2.5">
             <select id="dirClassFilter" onchange="renderDirectoryTable()" class="t-subtle border rounded-xl px-3 py-2 text-xs sm:text-sm font-bold">
               <option value="ALL">सभी कक्षाएं</option>
-              <option value="IX">कक्षा 9वीं (IX)</option>
-              <option value="X">कक्षा 10वीं (X)</option>
-              <option value="XI">कक्षा 11वीं (XI)</option>
-              <option value="XII">कक्षा 12वीं (XII)</option>
             </select>
             <select id="dirStreamFilter" onchange="renderDirectoryTable()" class="t-subtle border rounded-xl px-3 py-2 text-xs sm:text-sm font-bold">
               <option value="ALL">सभी संकाय</option>
-              <option value="SCIENCE">विज्ञान (Science)</option>
-              <option value="ARTS">कला (Arts)</option>
-              <option value="COMMERCE">वाणिज्य (Commerce)</option>
-              <option value="General">सामान्य</option>
             </select>
             <input type="text" id="dirSearchInput" oninput="renderDirectoryTable()" placeholder="शिक्षक का नाम खोजें..." class="t-subtle border rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium" />
           </div>
@@ -759,13 +747,13 @@
               <h2 class="text-2xl sm:text-3xl font-black">राष्ट्रीय कैडेट कोर (NCC विंग)</h2>
             </div>
           </div>
-          <span class="px-4 py-1.5 rounded-full bg-navy-900 text-white text-xs font-extrabold">ANO: डॉ. आशीष कुमार</span>
+          <span class="px-4 py-1.5 rounded-full bg-navy-900 text-white text-xs font-extrabold" data-setting="nccUnitInfo" data-empty="11 BHR बटालियन एनसीसी">11 BHR बटालियन एनसीसी</span>
         </div>
         <div class="space-y-4 t-text-sec text-xs sm:text-sm leading-relaxed font-medium">
           <p>राष्ट्रीय कैडेट कोर (एनसीसी) भारतीय सशस्त्र बलों की युवा शाखा है जिसका मुख्यालय नई दिल्ली में है। भारत में एनसीसी का गठन <strong>1948</strong> में हुआ था तथा <strong>12 अक्टूबर 1980</strong> को <strong>"एकता और अनुशासन"</strong> को इसका आदर्श वाक्य घोषित किया गया।</p>
           <div class="t-subtle border-l-4 border-l-emerald-500 rounded-2xl p-5 space-y-2">
             <h3 class="font-black text-base t-text">वीर ओइयारा इकाई — 11 BHR बटालियन एनसीसी</h3>
-            <p>वीर ओइयारा स्थित <strong>11 बीएचआर बटालियन एनसीसी</strong> में <strong>एएनओ डॉ. आशीष कुमार</strong> के मार्गदर्शन में कैडेट्स ड्रिल, एनसीसी कैंपों, परेड तथा सामाजिक जागरूकता कार्यक्रमों में उत्कृष्ट प्रदर्शन कर रहे हैं।</p>
+            <p>वीर ओइयारा स्थित <strong>11 बीएचआर बटालियन एनसीसी</strong> में अनुभवी एनसीसी अधिकारी (ANO) के मार्गदर्शन में कैडेट्स ड्रिल, एनसीसी कैंपों, परेड तथा सामाजिक जागरूकता कार्यक्रमों में उत्कृष्ट प्रदर्शन कर रहे हैं।</p>
           </div>
         </div>
       </div>
@@ -778,7 +766,7 @@
           <span class="text-xs font-extrabold text-indigo-600">सत्र 2026–27 • कक्षा 9वीं एवं 11वीं नामांकन</span>
           <h2 class="text-2xl sm:text-3xl font-black mt-1">नामांकन प्रक्रिया, पात्रता एवं आवश्यक दस्तावेज़</h2>
         </div>
-        <a data-setting="onlineAdmissionUrl" href="https://script.google.com/macros/s/AKfycbxWiRSEJ3GYQxPRqf_Ca-E2i36vOgaYuS_9zLR3HJcKxAYiAk5KTZmbdkNNI5_VHLW2/exec" target="_blank" rel="noopener" class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-700 text-white font-extrabold text-xs sm:text-sm shadow-lg flex items-center gap-2 shrink-0">
+        <a data-setting="onlineAdmissionUrl" href="#" target="_blank" rel="noopener" class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-700 text-white font-extrabold text-xs sm:text-sm shadow-lg flex items-center gap-2 shrink-0">
           <i class="ph ph-rocket-launch text-lg"></i><span>ऑनलाइन नामांकन आवेदन करें →</span>
         </a>
       </div>
@@ -826,12 +814,7 @@
           </div>
         </div>
 
-        <div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <button type="button" data-tt-class="IX" class="tt-tab-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-saffron-500 text-white shadow">कक्षा 9वीं (Class 9)</button>
-          <button type="button" data-tt-class="X" class="tt-tab-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm t-surface border">कक्षा 10वीं (Class 10)</button>
-          <button type="button" data-tt-class="XI" class="tt-tab-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm t-surface border">कक्षा 11वीं (Class 11)</button>
-          <button type="button" data-tt-class="XII" class="tt-tab-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm t-surface border">कक्षा 12वीं (Class 12)</button>
-        </div>
+        <div id="ttClassTabs" class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
 
         <!-- Stream filter bar (Visible ONLY for Class 11 & 12) -->
         <div id="ttStreamFilterBar" class="no-print hidden flex flex-wrap items-center gap-2 t-subtle border rounded-2xl p-3">
@@ -866,17 +849,11 @@
             <span class="text-xs font-extrabold text-emerald-600">डिजिटल अंकपत्र पोर्टल</span>
             <h2 class="text-2xl font-black mt-1">छात्र परीक्षा परिणाम एवं प्रगति पत्र</h2>
             <p class="t-text-muted text-xs font-semibold mt-1">अंग्रेजी CAPITAL अक्षरों में छात्र का नाम एवं 4-अंकीय सत्यापन पिन दर्ज करें</p>
-            <div class="flex flex-wrap items-center gap-2 mt-2">
-              <span class="text-[11px] font-bold t-text-muted">डेमो परीक्षण:</span>
-              <button type="button" onclick="fillDemoResult('AARAV SHARMA', '1001')" class="t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-extrabold hover:border-saffron-500 transition">AARAV SHARMA (1001)</button>
-              <button type="button" onclick="fillDemoResult('PRIYA PATEL', '1002')" class="t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-extrabold hover:border-saffron-500 transition">PRIYA PATEL (1002)</button>
-              <button type="button" onclick="fillDemoResult('ROHIT KUMAR', '1003')" class="t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-extrabold hover:border-saffron-500 transition">ROHIT KUMAR (1003 • XI Sci)</button>
-            </div>
           </div>
           <form id="resultSearchForm" class="space-y-4">
             <div class="space-y-1.5">
               <label for="resStudentName" class="block text-xs font-extrabold">विद्यार्थी का नाम (CAPITAL Letters में) *</label>
-              <input type="text" id="resStudentName" required placeholder="उदाहरण: AARAV SHARMA" class="t-subtle border w-full rounded-xl px-4 py-3 text-sm font-bold uppercase" />
+              <input type="text" id="resStudentName" required placeholder="अंग्रेजी CAPITAL अक्षरों में पूरा नाम लिखें" class="t-subtle border w-full rounded-xl px-4 py-3 text-sm font-bold uppercase" />
             </div>
             <div class="space-y-1.5">
               <label for="resVerificationCode" class="block text-xs font-extrabold">सत्यापन पिन / आधार के अंतिम 4 अंक *</label>
@@ -968,7 +945,7 @@
           </div>
           <div class="text-[10px] text-slate-500 pt-2 border-t border-slate-200 flex flex-wrap justify-between gap-2">
             <span>सत्यापन समय: <span id="rcTimestamp"></span></span>
-            <span>BSEB कोड: 71109 / 17194 • यू-डाइस: 10281301505</span>
+            <span>BSEB कोड: <span data-setting="bsebSecondaryCode" data-empty="—">—</span> / <span data-setting="bsebHigherSecondaryCode" data-empty="—">—</span> • यू-डाइस: <span data-setting="udiseCode" data-empty="—">—</span></span>
           </div>
         </div>
       </div>
@@ -1079,7 +1056,7 @@
           <span class="text-xs font-extrabold text-amber-600">आधिकारिक प्रपत्र एवं ऑनलाइन प्रमाण पत्र</span>
           <h2 class="text-2xl sm:text-3xl font-black mt-1">प्रपत्र डाउनलोड एवं बोनाफाइड पोर्टल</h2>
         </div>
-        <a data-setting="bonafidePortalUrl" href="https://ashish9singh.github.io/bseb/" target="_blank" rel="noopener" class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-saffron-600 text-white font-extrabold text-xs sm:text-sm shadow-lg flex items-center gap-2 shrink-0">
+        <a data-setting="bonafidePortalUrl" href="#" target="_blank" rel="noopener" class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-saffron-600 text-white font-extrabold text-xs sm:text-sm shadow-lg flex items-center gap-2 shrink-0">
           <i class="ph ph-certificate text-lg"></i><span>ऑनलाइन बोनाफाइड प्रमाण पत्र बनाएं →</span>
         </a>
       </div>
@@ -1097,7 +1074,7 @@
               <h2 class="text-xl sm:text-3xl font-black">APAAR आईडी खोज एवं सत्यापन पोर्टल</h2>
             </div>
           </div>
-          <a data-setting="apaarScriptUrl" href="https://script.google.com/macros/s/AKfycbwBgDlMWpbThHqSBKw-tmp9B16S9qonrNb-y3Vd_r-Bo6N6deD9ckwD5So6-S1T-IEP/exec" target="_blank" rel="noopener" class="t-subtle border px-4 py-2 rounded-xl text-xs font-extrabold hover:border-sky-500 flex items-center gap-1.5 self-start md:self-center">
+          <a data-setting="apaarScriptUrl" href="#" target="_blank" rel="noopener" class="t-subtle border px-4 py-2 rounded-xl text-xs font-extrabold hover:border-sky-500 flex items-center gap-1.5 self-start md:self-center">
             <i class="ph ph-arrow-square-out text-sky-600"></i><span>आधिकारिक Apps Script पोर्टल</span>
           </a>
         </div>
@@ -1109,7 +1086,7 @@
         <form id="apaarSearchForm" class="t-subtle border rounded-2xl p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
           <div class="md:col-span-5 space-y-1.5">
             <label for="apaarStudentName" class="block text-xs font-extrabold">1. आधार के अनुसार विद्यार्थी का नाम *</label>
-            <input type="text" id="apaarStudentName" required placeholder="उदाहरण: AARAV KUMAR" class="t-surface border w-full rounded-xl px-4 py-3 text-sm font-bold uppercase" />
+            <input type="text" id="apaarStudentName" required placeholder="आधार के अनुसार पूरा नाम दर्ज करें" class="t-surface border w-full rounded-xl px-4 py-3 text-sm font-bold uppercase" />
           </div>
           <div class="md:col-span-4 space-y-1.5">
             <label for="apaarLast4Aadhaar" class="block text-xs font-extrabold">2. आधार के अंतिम 4 अंक *</label>
@@ -1157,7 +1134,7 @@
         <p class="t-text-sec text-sm leading-relaxed font-medium">
           सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा के कक्षा 9वीं से 12वीं के विद्यार्थियों को डिजिटल एवं आर्टिफिशियल इंटेलिजेंस (AI) आधारित शिक्षा से जोड़ने हेतु <strong>Filo ऐप</strong> मात्र 60 सेकंड में लाइव विशेषज्ञ शिक्षकों से जुड़कर गृहकार्य एवं बिहार बोर्ड परीक्षा की शंकाओं का त्वरित समाधान प्रदान करता है।
         </p>
-        <a data-setting="filoPortalUrl" href="https://script.google.com/macros/s/AKfycbx2KTS5nD3ZwNTVSJon7-YNguJlYHYsPzhJSGjJh6Rf8ZzAdUeVnFrssixdv71u3JUwjQ/exec" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-extrabold text-sm shadow-lg">
+        <a data-setting="filoPortalUrl" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-extrabold text-sm shadow-lg">
           <i class="ph ph-rocket-launch text-lg"></i> Filo ऐप छात्र पोर्टल खोलें →
         </a>
       </div>
@@ -1180,19 +1157,19 @@
               </div>
             </div>
             <div>
-              <h3 class="font-black text-base sm:text-lg" data-setting="schoolNameHi">सरस्वती विद्या निकेतन, धनरुआ</h3>
-              <p class="t-text-muted text-xs font-bold" data-setting="addressHi">वीर ओइयारा, धनरुआ, पटना (बिहार) — 804451</p>
+              <h3 class="font-black text-base sm:text-lg" data-setting="schoolNameHi" data-empty="सरस्वती विद्या निकेतन, धनरुआ">सरस्वती विद्या निकेतन, धनरुआ</h3>
+              <p class="t-text-muted text-xs font-bold" data-setting="addressHi" data-empty="—">—</p>
             </div>
           </div>
           <p class="t-text-muted text-xs leading-relaxed font-medium">
-            स्थापना <span data-setting="establishedYear">1942</span> • बिहार विद्यालय परीक्षा समिति (BSEB) से संबद्ध • माध्यमिक कोड: <span data-setting="bsebSecondaryCode">71109</span> | उच्च माध्यमिक कोड: <span data-setting="bsebHigherSecondaryCode">17194</span> | यू-डाइस: <span data-setting="udiseCode">10281301505</span>
+            स्थापना <span data-setting="establishedYear" data-empty="1942">1942</span> • बिहार विद्यालय परीक्षा समिति (BSEB) से संबद्ध • माध्यमिक कोड: <span data-setting="bsebSecondaryCode" data-empty="—">—</span> | उच्च माध्यमिक कोड: <span data-setting="bsebHigherSecondaryCode" data-empty="—">—</span> | यू-डाइस: <span data-setting="udiseCode" data-empty="—">—</span>
           </p>
           <div class="flex flex-wrap gap-2 pt-1">
-            <a data-setting="whatsappChannelUrl" href="https://whatsapp.com/channel/0029Vb6pCEc72WU4Pax9CM35" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5">
+            <a data-setting="whatsappChannelUrl" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5">
               <i class="ph ph-whatsapp-logo"></i> आधिकारिक व्हाट्सएप चैनल
             </a>
-            <a data-setting-mailto="schoolEmail" href="mailto:hsveer1942@gmail.com" class="t-surface border px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
-              <i class="ph ph-envelope-simple text-saffron-500"></i> <span data-setting="schoolEmail">hsveer1942@gmail.com</span>
+            <a data-setting-mailto="schoolEmail" href="#" class="t-surface border px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+              <i class="ph ph-envelope-simple text-saffron-500"></i> <span data-setting="schoolEmail" data-empty="—">—</span>
             </a>
           </div>
         </div>
@@ -1289,10 +1266,27 @@
   </div>
 
   <!-- Offline Connectivity Indicator Banner -->
-  <div id="offlineStatusBanner" class="no-print hidden fixed bottom-4 left-4 right-4 sm:right-auto z-50 bg-amber-600 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-extrabold">
+  <div id="offlineStatusBanner" class="no-print hidden fixed bottom-4 left-4 right-20 sm:right-auto z-50 bg-amber-600 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-extrabold">
     <i class="ph ph-wifi-slash text-lg shrink-0"></i>
     <span>आप ऑफ़लाइन हैं — कैश्ड विद्यालय डेटा प्रदर्शित हो रहा है।</span>
   </div>
+
+  <!-- Floating AI Chatbot Button -->
+  <a
+    id="floatingChatbotBtn"
+    href="https://aistudio.instagram.com/ai/1244770131091958/?utm_source=share"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="floating-chatbot-btn no-print"
+    aria-label="विद्यालय AI चैटबॉट खोलें"
+    title="विद्यालय AI चैटबॉट से बात करें"
+  >
+    <span class="floating-chatbot-icon" aria-hidden="true">
+      <i class="ph-fill ph-chats-circle text-xl"></i>
+      <span class="floating-chatbot-dot"></span>
+    </span>
+    <span class="floating-chatbot-label">AI चैटबॉट</span>
+  </a>
 
   <!-- Modular JS Scripts -->
   <script src="js/config.js"></script>

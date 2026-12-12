@@ -5,7 +5,7 @@
  * Syncs with Google Sheets "Gallery" tab (or local Express gallery store) and
  * provides category filtering + accessible Lightbox modal.
  */
-let galleryList = typeof DEFAULT_GALLERY !== "undefined" ? [...DEFAULT_GALLERY] : [];
+let galleryList = [];
 let activeGalleryCategory = "ALL";
 
 function getGalleryCategoryMeta(catRaw) {
