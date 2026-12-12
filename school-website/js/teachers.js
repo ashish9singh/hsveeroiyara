@@ -1,0 +1,93 @@
+/**
+ * ============================================================================
+ * Teachers & Class Teacher Finder Module (js/teachers.js)
+ * ============================================================================
+ */
+let classTeacherList = [...DEFAULT_TEACHERS_AND_CLASSES];
+
+function handleClassDropdownChange() {
+  const selectedClass = document.getElementById("finderClass").value;
+  const sectionDropdown = document.getElementById("finderSection");
+  sectionDropdown.innerHTML = '<option value="" selected disabled>-- सेक्शन चुनें --</option>';
+
+  classTeacherList
+    .filter((item) => item.Class === selectedClass && item.Is_Active !== false && item.Is_Active !== "FALSE")
+    .forEach((record) => {
+      const opt = document.createElement("option");
+      opt.value = record.Section;
+      const streamSuffix = record.Stream && record.Stream !== "General" ? ` (${record.Stream_Hi || record.Stream})` : "";
+      opt.textContent = `सेक्शन ${record.Section}${streamSuffix}`;
+      sectionDropdown.appendChild(opt);
+    });
+
+  sectionDropdown.disabled = false;
+}
+
+function triggerTeacherModalLaunch() {
+  const cls = document.getElementById("finderClass").value;
+  const sec = document.getElementById("finderSection").value;
+  const match = classTeacherList.find((item) => item.Class === cls && item.Section === sec);
+  if (!match) return;
+
+  document.getElementById("modalTeacherName").textContent = match.Class_Teacher_Name;
+  document.getElementById("modalMetaClass").textContent = match.Class;
+  document.getElementById("modalMetaSection").textContent = match.Section;
+  document.getElementById("modalMetaStream").textContent = match.Stream_Hi || match.Stream || "सामान्य";
+  document.getElementById("teacherModalOverlay").classList.remove("hidden");
+}
+
+function closeTeacherModal() {
+  const modal = document.getElementById("teacherModalOverlay");
+  if (modal) modal.classList.add("hidden");
+  const sec = document.getElementById("finderSection");
+  if (sec) sec.value = "";
+}
+
+function renderDirectoryTable() {
+  const clsSelect = document.getElementById("dirClassFilter");
+  const streamSelect = document.getElementById("dirStreamFilter");
+  const tbody = document.getElementById("directoryTableBody");
+  if (!clsSelect || !streamSelect || !tbody) return;
+
+  const clsVal = clsSelect.value;
+  let streamVal = streamSelect.value;
+
+  if (clsVal === "IX" || clsVal === "X") {
+    streamSelect.disabled = true;
+    streamSelect.value = "ALL";
+    streamVal = "ALL";
+  } else {
+    streamSelect.disabled = false;
+  }
+
+  const keyword = (document.getElementById("dirSearchInput")?.value || "").trim().toLowerCase();
+  tbody.innerHTML = "";
+
+  const activeRows = classTeacherList.filter((r) => r.Is_Active !== false && r.Is_Active !== "FALSE");
+  const filtered = activeRows.filter((row) => {
+    const matchCls = clsVal === "ALL" || row.Class === clsVal;
+    const matchStr = streamVal === "ALL" || String(row.Stream || "").toUpperCase() === streamVal.toUpperCase();
+    const matchKey = !keyword ||
+      String(row.Class_Teacher_Name || "").toLowerCase().includes(keyword) ||
+      String(row.Section || "").toLowerCase().includes(keyword);
+    return matchCls && matchStr && matchKey;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center t-text-muted">चयनित विकल्पों के लिए कोई शिक्षक नहीं मिला।</td></tr>';
+    return;
+  }
+
+  filtered.forEach((row, idx) => {
+    const tr = document.createElement("tr");
+    tr.className = "hover:bg-saffron-500/5 transition-colors";
+    tr.innerHTML = `
+      <td class="px-4 py-3 text-center">${idx + 1}</td>
+      <td class="px-4 py-3">${row.Stream_Hi || row.Stream || "सामान्य"}</td>
+      <td class="px-4 py-3 text-center font-extrabold">${row.Class}</td>
+      <td class="px-4 py-3 text-center">${row.Section}</td>
+      <td class="px-4 py-3 font-black text-saffron-600">${row.Class_Teacher_Name}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
