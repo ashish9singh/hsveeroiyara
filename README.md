@@ -10,15 +10,15 @@ school-website/
 │   └── js/                     # Admin auth & module managers
 ├── css/                        # Modular CSS (variables, base, layout, components, animations, responsive, admin, print)
 ├── js/                         # Modular frontend JS (config, data, theme, navigation, notices, teachers, timetable, academics, integrations, main)
-├── google-apps-script/         # Backend API (Code.gs, Auth.gs, Notices.gs, Teachers.gs, Timetable.gs, Settings.gs, Utilities.gs)
-├── sheets-template/            # Ready-to-import CSV templates for all 12 Google Sheet tabs
+├── google-apps-script/         # Backend API (Code.gs, Auth.gs, Notices.gs, Teachers.gs, Timetable.gs, Marks.gs, Settings.gs, Utilities.gs)
+├── sheets-template/            # Ready-to-import CSV templates for all 13 Google Sheet tabs (including Students_Marks)
 └── README.md                   # Complete setup, security & deployment manual
 ```
 
 ## 2. Step-by-Step Google Sheets & Apps Script Setup
 1. **Create Google Spreadsheet**:
    - Create a new Google Sheet named `SVN_Dhanarua_Website_CMS`.
-   - Create these exact 12 tabs and import the corresponding CSV headers from `sheets-template/`:
+   - Create these exact 13 tabs and import the corresponding CSV headers from `sheets-template/`:
      1. `Notices`
      2. `Teachers`
      3. `Class_Teachers`
@@ -31,11 +31,12 @@ school-website/
      10. `Quick_Links`
      11. `Admin_Users`
      12. `Activity_Log`
+     13. `Students_Marks`
    - Copy the Spreadsheet ID from the URL (`https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>/edit`).
 
 2. **Deploy Google Apps Script Backend**:
    - In your Google Sheet, open **Extensions → Apps Script**.
-   - Create script files matching `google-apps-script/` (`Code.gs`, `Auth.gs`, `Notices.gs`, `Teachers.gs`, `Timetable.gs`, `Settings.gs`, `Utilities.gs`) and paste their contents.
+   - Create script files matching `google-apps-script/` (`Code.gs`, `Auth.gs`, `Notices.gs`, `Teachers.gs`, `Timetable.gs`, `Marks.gs`, `Settings.gs`, `Utilities.gs`) and paste their contents.
    - In `Utilities.gs`, set `SPREADSHEET_ID` to your new Spreadsheet ID.
    - Select `bootstrapInitialSuperAdmin` in the Apps Script toolbar and click **Run** once to initialize the `superadmin` account with salted SHA-256 credentials inside `ScriptProperties` (never stored in the sheet).
    - Click **Deploy → New deployment → Web app**:

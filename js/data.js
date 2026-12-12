@@ -27,8 +27,7 @@ const DEFAULT_SCHOOL_SETTINGS = {
   enrollmentStats: {
     boys: 648,
     girls: 636,
-    total: 1284,
-    teachers: 24
+    total: 1284
   }
 };
 
@@ -142,27 +141,27 @@ const DEFAULT_TEACHERS_AND_CLASSES = [
 ];
 
 const DEFAULT_TIMETABLE = [
-  { Timetable_ID: "TT-01", Class: "IX", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "मातृभाषा: 101-हिन्दी, 102-बांग्ला, 103-उर्दू, 104-मैथिली", Second_Sitting: "द्वितीय भारतीय भाषा: 105-संस्कृत, 106-हिन्दी, 107-अरबी, 108-फारसी, 109-भोजपुरी", Is_Active: true },
-  { Timetable_ID: "TT-02", Class: "IX", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "112-विज्ञान (09:30 AM – 12:15 PM)", Second_Sitting: "111-सामाजिक विज्ञान (02:00 PM – 04:45 PM)", Is_Active: true },
-  { Timetable_ID: "TT-03", Class: "IX", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "110-गणित (09:30 AM – 12:45 PM)", Second_Sitting: "113-अंग्रेजी सामान्य (02:00 PM – 05:15 PM)", Is_Active: true },
+  { Timetable_ID: "TT-01", Class: "IX", Stream: "General", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "मातृभाषा: 101-हिन्दी, 102-बांग्ला, 103-उर्दू, 104-मैथिली", Second_Sitting: "द्वितीय भारतीय भाषा: 105-संस्कृत, 106-हिन्दी, 107-अरबी, 108-फारसी, 109-भोजपुरी", Is_Active: true },
+  { Timetable_ID: "TT-02", Class: "IX", Stream: "General", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "112-विज्ञान (09:30 AM – 12:15 PM)", Second_Sitting: "111-सामाजिक विज्ञान (02:00 PM – 04:45 PM)", Is_Active: true },
+  { Timetable_ID: "TT-03", Class: "IX", Stream: "General", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "110-गणित (09:30 AM – 12:45 PM)", Second_Sitting: "113-अंग्रेजी सामान्य (02:00 PM – 05:15 PM)", Is_Active: true },
 
-  { Timetable_ID: "TT-04", Class: "X", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "मातृभाषा: 101-हिन्दी, 102-बांग्ला, 103-उर्दू एवं 104-मैथिली", Second_Sitting: "द्वितीय भारतीय भाषा: 105-संस्कृत, 106-हिन्दी, 107-अरबी, 108-फारसी", Is_Active: true },
-  { Timetable_ID: "TT-05", Class: "X", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "112-विज्ञान एवं 125-संगीत (दृष्टिबाधित परीक्षार्थियों हेतु)", Second_Sitting: "111-सामाजिक विज्ञान (02:00 PM – 04:45 PM)", Is_Active: true },
-  { Timetable_ID: "TT-06", Class: "X", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "110-गणित एवं 126-गृह विज्ञान (दृष्टिबाधित परीक्षार्थियों हेतु)", Second_Sitting: "113-अंग्रेजी सामान्य (02:00 PM – 05:15 PM)", Is_Active: true },
+  { Timetable_ID: "TT-04", Class: "X", Stream: "General", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "मातृभाषा: 101-हिन्दी, 102-बांग्ला, 103-उर्दू एवं 104-मैथिली", Second_Sitting: "द्वितीय भारतीय भाषा: 105-संस्कृत, 106-हिन्दी, 107-अरबी, 108-फारसी", Is_Active: true },
+  { Timetable_ID: "TT-05", Class: "X", Stream: "General", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "112-विज्ञान एवं 125-संगीत (दृष्टिबाधित परीक्षार्थियों हेतु)", Second_Sitting: "111-सामाजिक विज्ञान (02:00 PM – 04:45 PM)", Is_Active: true },
+  { Timetable_ID: "TT-06", Class: "X", Stream: "General", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "110-गणित एवं 126-गृह विज्ञान (दृष्टिबाधित परीक्षार्थियों हेतु)", Second_Sitting: "113-अंग्रेजी सामान्य (02:00 PM – 05:15 PM)", Is_Active: true },
 
-  { Timetable_ID: "TT-07", Class: "XI", Date_Or_Day: "18.09.2026 (शुक्रवार)", First_Sitting: "I.Sc: Physics | I.Com: Entrepreneurship | I.A: Philosophy", Second_Sitting: "I.Sc: Chemistry | I.Com: Accountancy | I.A: Political Science", Is_Active: true },
-  { Timetable_ID: "TT-08", Class: "XI", Date_Or_Day: "19.09.2026 (शनिवार)", First_Sitting: "I.Sc: Mathematics | I.A: Mathematics", Second_Sitting: "I.Sc: Biology | I.Com: Business Studies | I.A: Geography", Is_Active: true },
-  { Timetable_ID: "TT-09", Class: "XI", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "अनिवार्य भाषा: English (I.Sc / I.Com / I.A)", Second_Sitting: "अनिवार्य भाषा: Hindi (I.Sc / I.Com / I.A)", Is_Active: true },
-  { Timetable_ID: "TT-10", Class: "XI", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "चयनित भाषा समूह: Urdu, Maithili, Sanskrit, Pali, Bangla आदि", Second_Sitting: "I.A: Psychology", Is_Active: true },
-  { Timetable_ID: "TT-11", Class: "XI", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "I.Sc: Agriculture | I.Com: Economics | I.A: Economics", Second_Sitting: "I.A: Sociology", Is_Active: true },
+  { Timetable_ID: "TT-07", Class: "XI", Stream: "All", Date_Or_Day: "18.09.2026 (शुक्रवार)", First_Sitting: "I.Sc: Physics | I.Com: Entrepreneurship | I.A: Philosophy", Second_Sitting: "I.Sc: Chemistry | I.Com: Accountancy | I.A: Political Science", Is_Active: true },
+  { Timetable_ID: "TT-08", Class: "XI", Stream: "All", Date_Or_Day: "19.09.2026 (शनिवार)", First_Sitting: "I.Sc: Mathematics | I.A: Mathematics", Second_Sitting: "I.Sc: Biology | I.Com: Business Studies | I.A: Geography", Is_Active: true },
+  { Timetable_ID: "TT-09", Class: "XI", Stream: "All", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "अनिवार्य भाषा: English (I.Sc / I.Com / I.A)", Second_Sitting: "अनिवार्य भाषा: Hindi (I.Sc / I.Com / I.A)", Is_Active: true },
+  { Timetable_ID: "TT-10", Class: "XI", Stream: "All", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "चयनित भाषा समूह: Urdu, Maithili, Sanskrit, Pali, Bangla आदि", Second_Sitting: "I.A: Psychology", Is_Active: true },
+  { Timetable_ID: "TT-11", Class: "XI", Stream: "All", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "I.Sc: Agriculture | I.Com: Economics | I.A: Economics", Second_Sitting: "I.A: Sociology", Is_Active: true },
 
-  { Timetable_ID: "TT-12", Class: "XII", Date_Or_Day: "18.09.2026 (शुक्रवार)", First_Sitting: "I.Sc: Physics | I.Com: Entrepreneurship | I.A: Philosophy", Second_Sitting: "I.Sc: Chemistry | I.Com: Accountancy | I.A: Political Science", Is_Active: true },
-  { Timetable_ID: "TT-13", Class: "XII", Date_Or_Day: "19.09.2026 (शनिवार)", First_Sitting: "I.Sc: Mathematics | I.A: Mathematics", Second_Sitting: "I.Sc: Biology | I.Com: Business Studies | I.A: Geography", Is_Active: true },
-  { Timetable_ID: "TT-14", Class: "XII", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "अनिवार्य भाषा: English (I.Sc / I.Com / I.A)", Second_Sitting: "अनिवार्य भाषा: Hindi (I.Sc / I.Com / I.A)", Is_Active: true },
-  { Timetable_ID: "TT-15", Class: "XII", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "चयनित भाषा समूह: Urdu, Maithili, Sanskrit, Magahi, Bhojpuri", Second_Sitting: "I.A: Psychology", Is_Active: true },
-  { Timetable_ID: "TT-16", Class: "XII", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "I.Sc: Agriculture | I.Com: Economics | I.A: Economics", Second_Sitting: "I.A: Sociology", Is_Active: true },
-  { Timetable_ID: "TT-17", Class: "XII", Date_Or_Day: "24.09.2026 (गुरुवार)", First_Sitting: "I.A: History", Second_Sitting: "I.A: Music", Is_Active: true },
-  { Timetable_ID: "TT-18", Class: "XII", Date_Or_Day: "26.09.2026 (शनिवार)", First_Sitting: "I.A: Home Science", Second_Sitting: "— द्वितीय पाली में कोई परीक्षा नहीं —", Is_Active: true }
+  { Timetable_ID: "TT-12", Class: "XII", Stream: "All", Date_Or_Day: "18.09.2026 (शुक्रवार)", First_Sitting: "I.Sc: Physics | I.Com: Entrepreneurship | I.A: Philosophy", Second_Sitting: "I.Sc: Chemistry | I.Com: Accountancy | I.A: Political Science", Is_Active: true },
+  { Timetable_ID: "TT-13", Class: "XII", Stream: "All", Date_Or_Day: "19.09.2026 (शनिवार)", First_Sitting: "I.Sc: Mathematics | I.A: Mathematics", Second_Sitting: "I.Sc: Biology | I.Com: Business Studies | I.A: Geography", Is_Active: true },
+  { Timetable_ID: "TT-14", Class: "XII", Stream: "All", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "अनिवार्य भाषा: English (I.Sc / I.Com / I.A)", Second_Sitting: "अनिवार्य भाषा: Hindi (I.Sc / I.Com / I.A)", Is_Active: true },
+  { Timetable_ID: "TT-15", Class: "XII", Stream: "All", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "चयनित भाषा समूह: Urdu, Maithili, Sanskrit, Magahi, Bhojpuri", Second_Sitting: "I.A: Psychology", Is_Active: true },
+  { Timetable_ID: "TT-16", Class: "XII", Stream: "All", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "I.Sc: Agriculture | I.Com: Economics | I.A: Economics", Second_Sitting: "I.A: Sociology", Is_Active: true },
+  { Timetable_ID: "TT-17", Class: "XII", Stream: "Arts", Date_Or_Day: "24.09.2026 (गुरुवार)", First_Sitting: "I.A: History", Second_Sitting: "I.A: Music", Is_Active: true },
+  { Timetable_ID: "TT-18", Class: "XII", Stream: "Arts", Date_Or_Day: "26.09.2026 (शनिवार)", First_Sitting: "I.A: Home Science", Second_Sitting: "— द्वितीय पाली में कोई परीक्षा नहीं —", Is_Active: true }
 ];
 
 const DEFAULT_FORMS = [

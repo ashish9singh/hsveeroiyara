@@ -3,9 +3,49 @@
  * Timetable & Academic Calendar Management Module (admin/js/timetable-manager.js)
  * ============================================================================
  * Full Add, Edit, Reset, and Delete controls for Timetable & Academic Calendar.
+ * Supports Arts / Science / Commerce streams strictly for Class XI & XII.
  */
 let adminTimetableCache = [];
 let adminCalendarCache = [];
+
+function isAdminSeniorClass(cls) {
+  return cls === "XI" || cls === "XII";
+}
+
+function formatAdminStreamBadge(cls, rawStream) {
+  if (!isAdminSeniorClass(cls)) {
+    return '<span class="t-text-muted text-[11px]">—</span>';
+  }
+  const s = String(rawStream || "").trim().toUpperCase();
+  if (s.includes("SCI")) return '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-700 text-[11px] font-extrabold">Science</span>';
+  if (s.includes("ART")) return '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 text-[11px] font-extrabold">Arts</span>';
+  if (s.includes("COM")) return '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 text-[11px] font-extrabold">Commerce</span>';
+  return '<span class="px-2 py-0.5 rounded bg-slate-500/15 text-slate-600 text-[11px] font-extrabold">All Streams</span>';
+}
+
+function handleAdminTimetableClassChange() {
+  const clsEl = document.getElementById("ttClassInput");
+  const streamEl = document.getElementById("ttStreamInput");
+  const helperEl = document.getElementById("ttStreamHelper");
+  if (!clsEl || !streamEl) return;
+
+  const isSenior = isAdminSeniorClass(clsEl.value);
+  const generalOpt = streamEl.querySelector('option[value="General"]');
+
+  if (!isSenior) {
+    if (generalOpt) generalOpt.disabled = false;
+    streamEl.value = "General";
+    streamEl.disabled = true;
+    if (helperEl) helperEl.textContent = "कक्षा 9वीं–10वीं में कोई संकाय नहीं होता।";
+  } else {
+    streamEl.disabled = false;
+    if (generalOpt) generalOpt.disabled = true;
+    if (streamEl.value === "General" || !streamEl.value) {
+      streamEl.value = "Science";
+    }
+    if (helperEl) helperEl.textContent = "कक्षा 11वीं–12वीं हेतु विज्ञान, कला, वाणिज्य या सभी संकाय चुनें।";
+  }
+}
 
 function renderAdminTimetableAndCalendar(timetables, events, canWrite, canDelete) {
   adminTimetableCache = Array.isArray(timetables) ? timetables : [];
@@ -15,13 +55,15 @@ function renderAdminTimetableAndCalendar(timetables, events, canWrite, canDelete
   if (ttBody) {
     ttBody.innerHTML = "";
     if (adminTimetableCache.length === 0) {
-      ttBody.innerHTML = '<tr><td colspan="5" class="p-5 text-center t-text-muted">अभी कोई समय-सारणी पंक्ति दर्ज नहीं है। ऊपर से नई पंक्ति जोड़ें।</td></tr>';
+      ttBody.innerHTML = '<tr><td colspan="6" class="p-5 text-center t-text-muted">अभी कोई समय-सारणी पंक्ति दर्ज नहीं है। ऊपर से नई पंक्ति जोड़ें।</td></tr>';
     } else {
       adminTimetableCache.forEach((r) => {
         const tr = document.createElement("tr");
         tr.className = "hover:bg-saffron-500/5";
+        const rowStream = r.Stream || r.Section || "";
         tr.innerHTML = `
           <td class="px-3 py-2 font-extrabold">${escapeHtml(r.Class || "")}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${formatAdminStreamBadge(r.Class, rowStream)}</td>
           <td class="px-3 py-2 text-xs font-bold">${escapeHtml(r.Date_Or_Day || r.Day || "")}</td>
           <td class="px-3 py-2 text-xs">${escapeHtml(r.First_Sitting || r.Subject || "")}</td>
           <td class="px-3 py-2 text-xs">${escapeHtml(r.Second_Sitting || "—")}</td>
@@ -99,6 +141,17 @@ function fillTimetableEdit(timetableId) {
   if (!row) return;
   document.getElementById("ttEditId").value = row.Timetable_ID || "";
   document.getElementById("ttClassInput").value = row.Class || "IX";
+  handleAdminTimetableClassChange();
+
+  const streamEl = document.getElementById("ttStreamInput");
+  if (streamEl && isAdminSeniorClass(row.Class)) {
+    const raw = String(row.Stream || row.Section || "All").trim().toUpperCase();
+    if (raw.includes("SCI")) streamEl.value = "Science";
+    else if (raw.includes("ART")) streamEl.value = "Arts";
+    else if (raw.includes("COM")) streamEl.value = "Commerce";
+    else streamEl.value = "All";
+  }
+
   document.getElementById("ttDayInput").value = row.Date_Or_Day || row.Day || "";
   document.getElementById("ttFirstInput").value = row.First_Sitting || row.Subject || "";
   document.getElementById("ttSecondInput").value = row.Second_Sitting || "";
@@ -113,6 +166,7 @@ function resetTimetableForm() {
   if (editEl) editEl.value = "";
   const heading = document.getElementById("ttFormHeading");
   if (heading) heading.textContent = "परीक्षा समय-सारणी प्रबंधन (Timetable)";
+  handleAdminTimetableClassChange();
 }
 
 async function saveTimetableEntry(e) {
@@ -125,11 +179,18 @@ async function saveTimetableEntry(e) {
   }
 
   try {
+    const cls = document.getElementById("ttClassInput").value;
+    const streamVal = isAdminSeniorClass(cls)
+      ? (document.getElementById("ttStreamInput")?.value || "All")
+      : "General";
+
     await adminApiRequest({
       action: "upsertTimetable",
       record: {
         Timetable_ID: document.getElementById("ttEditId").value.trim(),
-        Class: document.getElementById("ttClassInput").value,
+        Class: cls,
+        Stream: streamVal,
+        Section: isAdminSeniorClass(cls) ? streamVal : "All",
         Date_Or_Day: document.getElementById("ttDayInput").value.trim(),
         First_Sitting: document.getElementById("ttFirstInput").value.trim(),
         Second_Sitting: document.getElementById("ttSecondInput").value.trim(),

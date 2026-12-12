@@ -154,7 +154,7 @@
               <i class="ph ph-scroll text-lg text-saffron-500 mt-0.5"></i>
               <div>
                 <div class="font-extrabold text-sm">विद्यालय की विरासत एवं शिक्षक</div>
-                <div class="t-text-muted text-[11px] font-medium">1942 का इतिहास एवं 24 शिक्षक सूची</div>
+                <div class="t-text-muted text-[11px] font-medium">1942 का इतिहास एवं शिक्षक सूची</div>
               </div>
             </button>
             <button type="button" onclick="navigateTo('ncc')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-saffron-500/10 hover:text-saffron-500 transition flex items-start gap-2.5">
@@ -334,7 +334,7 @@
                   <div class="t-text-muted text-xs font-bold">विद्यार्थी (कक्षा 9–12)</div>
                 </div>
                 <div class="hero-stat border rounded-2xl p-3">
-                  <div class="hero-stat-val font-black text-xl sm:text-2xl">24</div>
+                  <div class="hero-stat-val font-black text-xl sm:text-2xl">अनुभवी</div>
                   <div class="t-text-muted text-xs font-bold">समर्पित शिक्षकगण</div>
                 </div>
                 <div class="hero-stat border rounded-2xl p-3">
@@ -565,14 +565,14 @@
       <div id="noticeEmptyMsg" class="hidden t-surface border rounded-2xl p-8 text-center t-text-muted text-sm font-bold">कोई सूचना उपलब्ध नहीं है।</div>
     </div>
 
-    <!-- VIEW 3: LEGACY & 24 TEACHERS -->
+    <!-- VIEW 3: LEGACY & TEACHERS -->
     <div id="view-legacy" class="page-view max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div class="t-surface border rounded-3xl p-6 sm:p-8 space-y-4">
         <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-saffron-500/10 text-saffron-600 text-xs font-extrabold">1942 – 2026 • वीर ओइयारा, धनरुआ (पटना)</span>
         <h2 class="text-2xl sm:text-3xl font-black">विद्यालय की विरासत एवं शिक्षक परिवार</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 t-text-sec text-xs sm:text-sm leading-relaxed font-medium">
           <p><strong>सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा</strong> शिक्षा, संस्कार और समर्पण का एक प्रतिष्ठित केंद्र है, जो वर्ष <strong>1942</strong> से क्षेत्र के विद्यार्थियों को गुणवत्तापूर्ण शिक्षा प्रदान करते हुए उनके उज्ज्वल भविष्य का निर्माण कर रहा है।</p>
-          <p>हमारे विद्यालय की वास्तविक शक्ति यहाँ कार्यरत <strong>24 अत्यंत योग्य, अनुभवी, कर्मठ एवं समर्पित शिक्षकगण</strong> हैं जो आधुनिक शिक्षण पद्धतियों तथा डिजिटल एवं AI उपकरणों के माध्यम से विद्यार्थियों का मार्गदर्शन करते हैं।</p>
+          <p>हमारे विद्यालय की वास्तविक शक्ति यहाँ कार्यरत <strong>अत्यंत योग्य, अनुभवी, कर्मठ एवं समर्पित शिक्षकगण</strong> हैं जो आधुनिक शिक्षण पद्धतियों तथा डिजिटल एवं AI उपकरणों के माध्यम से विद्यार्थियों का मार्गदर्शन करते हैं।</p>
         </div>
       </div>
 
@@ -581,7 +581,7 @@
           <div>
             <div class="flex items-center gap-2.5">
               <h3 class="text-lg sm:text-xl font-black">वर्ग शिक्षक निर्देशिका (Class Teachers)</h3>
-              <span id="dirVisibleCount" class="px-2.5 py-0.5 rounded-full bg-saffron-500/15 text-saffron-600 text-[11px] font-extrabold">कुल प्रदर्शित: 24</span>
+              <span id="dirVisibleCount" class="px-2.5 py-0.5 rounded-full bg-saffron-500/15 text-saffron-600 text-[11px] font-extrabold">कुल प्रदर्शित: --</span>
             </div>
             <p class="t-text-muted text-xs mt-0.5 font-semibold">लाइव विद्यालय डेटाबेस से अद्यतन योग्य शिक्षक सूची</p>
           </div>
@@ -704,11 +704,21 @@
           <button type="button" data-tt-class="XII" class="tt-tab-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm t-surface border">कक्षा 12वीं (Class 12)</button>
         </div>
 
+        <!-- Stream filter bar (Visible ONLY for Class 11 & 12) -->
+        <div id="ttStreamFilterBar" class="no-print hidden flex flex-wrap items-center gap-2 t-subtle border rounded-2xl p-3">
+          <span class="text-xs font-extrabold t-text-sec mr-1">संकाय चुनें (Stream):</span>
+          <button type="button" data-tt-stream="ALL" onclick="setTimetableStream('ALL')" class="tt-stream-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-navy-900 text-white transition">सभी संकाय (All)</button>
+          <button type="button" data-tt-stream="SCIENCE" onclick="setTimetableStream('SCIENCE')" class="tt-stream-btn px-3 py-1.5 rounded-xl text-xs font-extrabold t-surface border hover:border-saffron-500 transition">विज्ञान (Science)</button>
+          <button type="button" data-tt-stream="ARTS" onclick="setTimetableStream('ARTS')" class="tt-stream-btn px-3 py-1.5 rounded-xl text-xs font-extrabold t-surface border hover:border-saffron-500 transition">कला (Arts)</button>
+          <button type="button" data-tt-stream="COMMERCE" onclick="setTimetableStream('COMMERCE')" class="tt-stream-btn px-3 py-1.5 rounded-xl text-xs font-extrabold t-surface border hover:border-saffron-500 transition">वाणिज्य (Commerce)</button>
+        </div>
+
         <div id="timetableTableWrapper" class="overflow-x-auto rounded-2xl border t-border">
           <table class="w-full text-xs sm:text-sm text-left">
             <thead class="t-subtle border-b t-border font-extrabold">
               <tr>
                 <th class="px-4 py-3">परीक्षा की तिथि / दिन</th>
+                <th id="ttStreamColHeader" class="hidden px-4 py-3">संकाय (Stream)</th>
                 <th class="px-4 py-3">प्रथम पाली (09:30 AM – 12:45 PM)</th>
                 <th class="px-4 py-3">द्वितीय पाली (02:00 PM – 05:15 PM)</th>
               </tr>
@@ -742,7 +752,7 @@
               <label for="resVerificationCode" class="block text-xs font-extrabold">सत्यापन पिन / आधार के अंतिम 4 अंक *</label>
               <input type="text" id="resVerificationCode" maxlength="4" pattern="\d{4}" inputmode="numeric" required placeholder="XXXX" class="t-subtle border w-full rounded-xl px-4 py-3 text-sm font-bold text-center tracking-[0.45em]" />
             </div>
-            <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-saffron-500 to-amber-500 text-white font-extrabold text-sm shadow-lg">
+            <button type="submit" id="resSubmitBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-saffron-500 to-amber-500 text-white font-extrabold text-sm shadow-lg">
               प्रगति पत्र देखें (View Progress Report)
             </button>
           </form>
@@ -780,7 +790,7 @@
         <div id="reportCardArea" class="report-card-print border-4 border-double border-red-800 p-6 space-y-4">
           <div class="text-center border-b-2 border-red-800 pb-3">
             <h3 class="text-xl font-black text-red-800">सरस्वती विद्या निकेतन, धनरुआ, पटना</h3>
-            <p class="text-xs font-bold text-slate-700">राजकीयकृत उच्च विद्यालय वीर ओइयारा • प्रथम त्रैमासिक परीक्षा प्रगति पत्र</p>
+            <p class="text-xs font-bold text-slate-700">राजकीयकृत उच्च विद्यालय वीर ओइयारा • <span id="rcExamTitle">प्रथम त्रैमासिक परीक्षा प्रगति पत्र</span></p>
           </div>
           <div class="grid grid-cols-2 gap-2 text-xs border-b border-slate-300 pb-3">
             <div><strong>विद्यार्थी का नाम:</strong> <span id="rcName"></span></div>
@@ -1058,7 +1068,7 @@
             <li><button type="button" onclick="navigateTo('forms')" class="hover:text-saffron-500">प्रपत्र एवं बोनाफाइड प्रमाण पत्र</button></li>
             <li><button type="button" onclick="navigateTo('apaar')" class="hover:text-saffron-500">APAAR आईडी पोर्टल</button></li>
             <li><button type="button" onclick="navigateTo('filo')" class="hover:text-saffron-500">Filo ऐप अध्ययन सहायता</button></li>
-            <li><button type="button" onclick="navigateTo('legacy')" class="hover:text-saffron-500">विद्यालय की विरासत एवं 24 शिक्षक सूची</button></li>
+            <li><button type="button" onclick="navigateTo('legacy')" class="hover:text-saffron-500">विद्यालय की विरासत एवं शिक्षक सूची</button></li>
             <li><a href="admin/login.html" class="inline-flex items-center gap-1.5 text-saffron-600 hover:underline pt-1"><i class="ph ph-lock-key"></i> प्रशासक लॉगिन (Admin Login)</a></li>
           </ul>
         </div>

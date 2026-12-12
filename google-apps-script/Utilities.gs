@@ -41,6 +41,19 @@ function getSheetObjects(sheetName) {
   });
 }
 
+function ensureSheetColumn(sheetName, columnName) {
+  const ss = getCmsSpreadsheet();
+  const sheet = ss.getSheetByName(sheetName);
+  if (!sheet) return;
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) {
+    return String(h).trim();
+  });
+  if (headers.indexOf(columnName) === -1) {
+    sheet.getRange(1, lastCol + 1).setValue(columnName);
+  }
+}
+
 function upsertSheetRowById(sheetName, idColumn, recordObj, idPrefix) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);

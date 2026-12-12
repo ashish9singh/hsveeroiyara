@@ -385,7 +385,7 @@ function renderAcademicCalendar() {
   }
 }
 
-/* Report Card Generator (Official BSEB Subject Codes) */
+/* Report Card Generator (Official BSEB Subject Codes + Live Students_Marks Sync) */
 function fillDemoResult(studentName, pin) {
   const nameEl = document.getElementById("resStudentName");
   const pinEl = document.getElementById("resVerificationCode");
@@ -395,30 +395,165 @@ function fillDemoResult(studentName, pin) {
   if (form) form.requestSubmit();
 }
 
+function normalizeStudentMarkRecord(raw) {
+  if (!raw) return null;
+  if (raw.marks && raw.nameEnglish) {
+    return {
+      examName: raw.examName || "प्रथम त्रैमासिक परीक्षा प्रगति पत्र",
+      nameHindi: raw.nameHindi || raw.nameEnglish,
+      nameEnglish: String(raw.nameEnglish || "").trim().toUpperCase(),
+      verificationCode: String(raw.verificationCode || "").trim(),
+      rollNo: String(raw.rollNo || "—"),
+      classNameHindi: raw.classNameHindi || "—",
+      fatherNameHindi: raw.fatherNameHindi || "—",
+      dob: raw.dob || "—",
+      eskId: raw.eskId || "—",
+      penNumber: raw.penNumber || "—",
+      marks: {
+        hindi: Number(raw.marks.hindi || 0),
+        sanskrit: Number(raw.marks.sanskrit || 0),
+        maths: Number(raw.marks.maths || 0),
+        social_science: Number(raw.marks.social_science || 0),
+        science: Number(raw.marks.science || 0),
+        english: Number(raw.marks.english || 0)
+      }
+    };
+  }
+
+  const cls = String(raw.Class || "").trim();
+  const sec = String(raw.Section || "").trim();
+  const stream = String(raw.Stream || "").trim();
+  const classParts = [];
+  if (cls) classParts.push(`कक्षा ${cls}`);
+  if (stream && stream.toLowerCase() !== "general" && stream.toLowerCase() !== "all") {
+    classParts.push(`(${stream})`);
+  }
+  if (sec) classParts.push(`सेक्शन - ${sec}`);
+
+  return {
+    examName: String(raw.Exam_Name || "प्रथम त्रैमासिक परीक्षा प्रगति पत्र").trim(),
+    nameHindi: String(raw.Student_Name_Hindi || raw.Student_Name_English || "").trim(),
+    nameEnglish: String(raw.Student_Name_English || "").trim().toUpperCase(),
+    verificationCode: String(raw.Verification_Code || "").trim(),
+    rollNo: String(raw.Roll_No || "—").trim(),
+    classNameHindi: classParts.join(" ") || "—",
+    fatherNameHindi: String(raw.Father_Name_Hindi || "—").trim(),
+    dob: String(raw.DOB || "—").trim(),
+    eskId: String(raw.ESK_ID || "—").trim(),
+    penNumber: String(raw.PEN_Number || "—").trim(),
+    marks: {
+      hindi: Number(raw.Hindi || 0),
+      sanskrit: Number(raw.Sanskrit || 0),
+      maths: Number(raw.Maths || 0),
+      social_science: Number(raw.Social_Science || 0),
+      science: Number(raw.Science || 0),
+      english: Number(raw.English || 0)
+    }
+  };
+}
+
+async function lookupStudentMarkServerSide(nameInput, pinInput) {
+  // 1. Try Google Apps Script live Students_Marks sheet lookup
+  if (
+    typeof APP_CONFIG !== "undefined" &&
+    APP_CONFIG.googleAppsScriptUrl &&
+    !APP_CONFIG.googleAppsScriptUrl.includes("REPLACE_WITH")
+  ) {
+    try {
+      const resp = await fetch(APP_CONFIG.googleAppsScriptUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "lookupStudentResult",
+          studentName: nameInput,
+          verificationCode: pinInput
+        })
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json && json.ok && json.record) {
+          return normalizeStudentMarkRecord(json.record);
+        }
+      }
+    } catch (e) {}
+  }
+
+  // 2. Try local Express backend store (synced via Admin Excel upload)
+  try {
+    const resp = await fetch("/api/marks/lookup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        studentName: nameInput,
+        verificationCode: pinInput
+      })
+    });
+    if (resp.ok) {
+      const json = await resp.json();
+      if (json && json.ok && json.record) {
+        return normalizeStudentMarkRecord(json.record);
+      }
+    }
+  } catch (e) {}
+
+  // 3. Fallback to verified demo records
+  const localMatch = STUDENT_DEMO_RESULTS.find(
+    (s) => s.nameEnglish === nameInput && s.verificationCode === pinInput
+  );
+  return normalizeStudentMarkRecord(localMatch);
+}
+
 function initReportCardPortal() {
   const form = document.getElementById("resultSearchForm");
   if (!form) return;
 
-  form.addEventListener("submit", function (e) {
+  form.addEventListener("submit", async function (e) {
     e.preventDefault();
     const nameInput = document.getElementById("resStudentName").value.trim().toUpperCase();
-    const pinInput = document.getElementById("resVerificationCode").value.trim();
+    const pinInput = document.getElementById("resVerificationCode").value.replace(/\D/g, "").slice(-4);
     const errBox = document.getElementById("resErrorMsg");
     const wrapper = document.getElementById("reportCardWrapper");
     const printBar = document.getElementById("rcPrintActionBar");
+    const submitBtn = document.getElementById("resSubmitBtn");
 
     errBox.classList.add("hidden");
     wrapper.classList.add("hidden");
     printBar.classList.add("hidden");
 
-    const match = STUDENT_DEMO_RESULTS.find((s) => s.nameEnglish === nameInput && s.verificationCode === pinInput);
+    if (!nameInput || pinInput.length !== 4) {
+      errBox.textContent = "कृपया अंग्रेजी CAPITAL अक्षरों में छात्र का नाम एवं सही 4-अंकीय सत्यापन पिन दर्ज करें।";
+      errBox.classList.remove("hidden");
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "प्रगति पत्र खोजा जा रहा है...";
+    }
+
+    let match = null;
+    try {
+      match = await lookupStudentMarkServerSide(nameInput, pinInput);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "प्रगति पत्र देखें (View Progress Report)";
+      }
+    }
+
     if (!match) {
       errBox.textContent = "विवरण मेल नहीं खाता। कृपया अंग्रेजी CAPITAL अक्षरों में छात्र का नाम एवं सही 4-अंकीय सत्यापन पिन जांचें। (डेमो: AARAV SHARMA / 1001 या PRIYA PATEL / 1002)";
       errBox.classList.remove("hidden");
       return;
     }
 
-    document.getElementById("rcName").textContent = `${match.nameHindi} (${match.nameEnglish})`;
+    const examTitleEl = document.getElementById("rcExamTitle");
+    if (examTitleEl) {
+      examTitleEl.textContent = match.examName || "प्रथम त्रैमासिक परीक्षा प्रगति पत्र";
+    }
+    document.getElementById("rcName").textContent = match.nameHindi && match.nameHindi !== match.nameEnglish
+      ? `${match.nameHindi} (${match.nameEnglish})`
+      : match.nameEnglish;
     document.getElementById("rcRoll").textContent = match.rollNo;
     document.getElementById("rcFather").textContent = match.fatherNameHindi;
     document.getElementById("rcClass").textContent = match.classNameHindi;
@@ -443,7 +578,7 @@ function initReportCardPortal() {
     let grandTotal = 0;
 
     Object.keys(labels).forEach((key) => {
-      const mark = match.marks[key];
+      const mark = Number(match.marks[key] || 0);
       const isEnglish = key === "english";
       if (!isEnglish) grandTotal += mark;
       const remark = mark >= 90 ? "उत्कृष्ट" : mark >= 75 ? "बहुत अच्छा" : mark >= 50 ? "अच्छा" : mark >= 30 ? "उत्तीर्ण" : "सुधार योग्य";
@@ -463,7 +598,7 @@ function initReportCardPortal() {
     document.getElementById("rcGrandTotal").textContent = `${grandTotal} / 500`;
     document.getElementById("rcPercentage").textContent = `${pct}%`;
 
-    const failed = ["hindi", "maths", "science", "social_science", "sanskrit"].some((k) => match.marks[k] < 30);
+    const failed = ["hindi", "maths", "science", "social_science", "sanskrit"].some((k) => Number(match.marks[k] || 0) < 30);
     const resEl = document.getElementById("rcResult");
     resEl.textContent = failed ? "अनुत्तीर्ण (FAIL)" : "उत्तीर्ण (PASS)";
     resEl.className = `ml-2 font-black ${failed ? "text-red-600" : "text-emerald-600"}`;

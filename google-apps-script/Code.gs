@@ -37,9 +37,12 @@ function doPost(e) {
     const body = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : "{}");
     const action = body.action || "";
 
-    // 1. Public APAAR Lookup (server-side matching + audit logging without exposing entire sheet)
+    // 1. Public APAAR & Digital Marksheet Lookups (server-side matching without exposing entire sheets)
     if (action === "lookupApaar") {
       return handleServerApaarLookup(body.studentName, body.last4Digits);
+    }
+    if (action === "lookupStudentResult") {
+      return handleServerResultLookup(body.studentName, body.verificationCode);
     }
 
     // 2. Admin Authentication
@@ -61,6 +64,7 @@ function doPost(e) {
         calendarEvents: getSheetObjects("Academic_Calendar"),
         forms: getSheetObjects("Downloads_Forms"),
         quickLinks: getSheetObjects("Quick_Links"),
+        studentMarks: getSheetObjects("Students_Marks"),
         settings: getPublicSettingsMap(),
         activityLogs: getSheetObjects("Activity_Log").reverse()
       };
@@ -134,6 +138,18 @@ function doPost(e) {
     if (action === "deleteQuickLink") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
       return handleDeleteQuickLink(session, body.linkId);
+    }
+    if (action === "bulkUpsertStudentMarks") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor"]);
+      return handleBulkUpsertStudentMarks(session, body.records);
+    }
+    if (action === "upsertStudentMark") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor"]);
+      return handleUpsertStudentMark(session, body.record);
+    }
+    if (action === "deleteStudentMark") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
+      return handleDeleteStudentMark(session, body.resultId);
     }
     if (action === "createAdminUser") {
       const session = requireAuthorizedRole(body.token, ["Super Admin"]);

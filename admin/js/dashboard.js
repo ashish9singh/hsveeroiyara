@@ -61,6 +61,14 @@ async function loadAdminDashboardData() {
     renderAdminTeachersAndClasses(d.teachers || [], d.classTeachers || [], canDelete, canDelete);
     renderAdminTimetableAndCalendar(d.timetable || [], d.calendarEvents || [], canWrite, canDelete);
     renderAdminSettingsAndUsers(d, session);
+
+    if (typeof renderAdminMarksTable === "function") {
+      let marksList = Array.isArray(d.studentMarks) ? d.studentMarks : null;
+      if (!marksList && typeof fetchAdminMarksFallback === "function") {
+        marksList = await fetchAdminMarksFallback();
+      }
+      renderAdminMarksTable(marksList || [], canWrite, canDelete);
+    }
   } catch (err) {
     showAdminErrorBanner(err.message || "डैशबोर्ड डेटा लोड करने में त्रुटि हुई।");
   }
@@ -70,6 +78,12 @@ window.addEventListener("DOMContentLoaded", () => {
   applyTheme(currentTheme);
   if (typeof resetNoticeForm === "function") {
     resetNoticeForm();
+  }
+  if (typeof handleAdminTimetableClassChange === "function") {
+    handleAdminTimetableClassChange();
+  }
+  if (typeof handleMarkClassChange === "function") {
+    handleMarkClassChange();
   }
   loadAdminDashboardData();
 });

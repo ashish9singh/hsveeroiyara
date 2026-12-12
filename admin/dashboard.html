@@ -68,6 +68,9 @@
       <button type="button" data-module="timetable" onclick="switchAdminModule('timetable', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
         <i class="ph ph-calendar-check text-lg text-emerald-500"></i><span>समय-सारणी एवं कैलेंडर</span>
       </button>
+      <button type="button" data-module="marks" onclick="switchAdminModule('marks', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
+        <i class="ph ph-file-xls text-lg text-amber-500"></i><span>डिजिटल अंकपत्र (Marks)</span>
+      </button>
       <button type="button" data-module="settings" onclick="switchAdminModule('settings', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
         <i class="ph ph-sliders text-lg text-sky-500"></i><span>सेटिंग्स, प्रपत्र एवं पोर्टल</span>
       </button>
@@ -111,6 +114,9 @@
             </button>
             <button type="button" onclick="openAdminModuleByName('timetable')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
               <i class="ph ph-plus-circle"></i><span>समय-सारणी व कैलेंडर</span>
+            </button>
+            <button type="button" onclick="openAdminModuleByName('marks')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i class="ph ph-file-xls"></i><span>डिजिटल अंकपत्र (Excel सिंक)</span>
             </button>
             <button type="button" onclick="openAdminModuleByName('settings')" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
               <i class="ph ph-sliders"></i><span>सेटिंग्स, प्रपत्र व लिंक</span>
@@ -288,19 +294,45 @@
       <!-- MODULE 4: TIMETABLE & CALENDAR -->
       <section id="mod-timetable" class="admin-module-panel space-y-6">
         <div class="t-surface border rounded-3xl p-6 space-y-4">
-          <h2 id="ttFormHeading" class="text-lg font-black">परीक्षा समय-सारणी प्रबंधन (Timetable)</h2>
-          <form id="adminTimetableForm" onsubmit="saveTimetableEntry(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <h2 id="ttFormHeading" class="text-lg font-black">परीक्षा समय-सारणी प्रबंधन (Timetable)</h2>
+            <p class="t-text-muted text-xs font-semibold mt-0.5">कक्षा 9वीं व 10वीं में कोई संकाय नहीं होता; कक्षा 11वीं एवं 12वीं के लिए कला (Arts), विज्ञान (Science) और वाणिज्य (Commerce) संकाय चुनें।</p>
+          </div>
+          <form id="adminTimetableForm" onsubmit="saveTimetableEntry(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3">
             <input type="hidden" id="ttEditId" />
-            <select id="ttClassInput" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold">
-              <option value="IX">कक्षा 9वीं (IX)</option>
-              <option value="X">कक्षा 10वीं (X)</option>
-              <option value="XI">कक्षा 11वीं (XI)</option>
-              <option value="XII">कक्षा 12वीं (XII)</option>
-            </select>
-            <input type="text" id="ttDayInput" required placeholder="तिथि एवं दिन (जैसे: 21.09.2026)" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
-            <input type="text" id="ttFirstInput" required placeholder="प्रथम पाली विषय" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
-            <input type="text" id="ttSecondInput" placeholder="द्वितीय पाली विषय" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
-            <div class="sm:col-span-4 flex flex-wrap gap-2">
+            <div class="sm:col-span-2">
+              <label for="ttClassInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">कक्षा (Class) *</label>
+              <select id="ttClassInput" onchange="handleAdminTimetableClassChange()" class="t-subtle border w-full rounded-xl px-3 py-2.5 text-xs font-bold">
+                <option value="IX">कक्षा 9वीं (IX)</option>
+                <option value="X">कक्षा 10वीं (X)</option>
+                <option value="XI">कक्षा 11वीं (XI)</option>
+                <option value="XII">कक्षा 12वीं (XII)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="ttStreamInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">संकाय (केवल कक्षा 11–12 हेतु)</label>
+              <select id="ttStreamInput" disabled class="t-subtle border w-full rounded-xl px-3 py-2.5 text-xs font-bold disabled:opacity-55">
+                <option value="General">लागू नहीं (कक्षा 9–10)</option>
+                <option value="All">सभी संकाय (All Streams)</option>
+                <option value="Science">विज्ञान (Science / I.Sc)</option>
+                <option value="Arts">कला (Arts / I.A)</option>
+                <option value="Commerce">वाणिज्य (Commerce / I.Com)</option>
+              </select>
+              <span id="ttStreamHelper" class="block text-[10px] t-text-muted font-semibold mt-1">कक्षा 9वीं–10वीं में कोई संकाय नहीं होता।</span>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="ttDayInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">तिथि एवं दिन *</label>
+              <input type="text" id="ttDayInput" required placeholder="जैसे: 21.09.2026 (सोमवार)" class="t-subtle border w-full rounded-xl px-3 py-2.5 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="ttFirstInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">प्रथम पाली विषय *</label>
+              <input type="text" id="ttFirstInput" required placeholder="प्रथम पाली विषय (09:30 AM – 12:45 PM)" class="t-subtle border w-full rounded-xl px-3 py-2.5 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="ttSecondInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">द्वितीय पाली विषय</label>
+              <input type="text" id="ttSecondInput" placeholder="द्वितीय पाली विषय (02:00 PM – 05:15 PM)" class="t-subtle border w-full rounded-xl px-3 py-2.5 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-6 flex flex-wrap gap-2">
               <button type="submit" id="ttSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">समय-सारणी सहेजें</button>
               <button type="button" onclick="resetTimetableForm()" class="t-subtle border px-4 py-2.5 rounded-xl text-xs font-extrabold">रीसेट</button>
             </div>
@@ -308,7 +340,7 @@
           <div class="overflow-x-auto rounded-2xl border t-border">
             <table class="w-full text-xs text-left">
               <thead class="t-subtle border-b t-border font-extrabold">
-                <tr><th class="px-3 py-2">कक्षा</th><th class="px-3 py-2">तिथि/दिन</th><th class="px-3 py-2">प्रथम पाली</th><th class="px-3 py-2">द्वितीय पाली</th><th class="px-3 py-2 text-right">कार्य</th></tr>
+                <tr><th class="px-3 py-2">कक्षा</th><th class="px-3 py-2">संकाय</th><th class="px-3 py-2">तिथि/दिन</th><th class="px-3 py-2">प्रथम पाली</th><th class="px-3 py-2">द्वितीय पाली</th><th class="px-3 py-2 text-right">कार्य</th></tr>
               </thead>
               <tbody id="adminTimetableTbody" class="divide-y t-border font-semibold"></tbody>
             </table>
@@ -452,6 +484,195 @@
           </div>
         </div>
       </section>
+
+      <!-- MODULE 7: DIGITAL MARKSHEET PORTAL & EXCEL BULK SYNC (Students_Marks) -->
+      <section id="mod-marks" class="admin-module-panel space-y-6">
+        <!-- Excel Template Download & Bulk Upload Card -->
+        <div class="t-surface border rounded-3xl p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b t-border pb-4">
+            <div>
+              <span class="text-xs font-extrabold text-amber-600">Google Sheets टैब: Students_Marks</span>
+              <h2 class="text-lg font-black mt-0.5">डिजिटल अंकपत्र — Excel टेम्पलेट एवं बल्क अपलोड सिंक</h2>
+              <p class="t-text-muted text-xs font-semibold mt-1">
+                नीचे से Excel (.xlsx) टेम्पलेट डाउनलोड करें, सभी छात्रों के अंक भरें और फ़ाइल अपलोड कर एक ही बार में पूरा डेटा सिंक करें।
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <a href="/api/templates/students-marks.xlsx" download="Students_Marks_Template.xlsx" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow transition">
+                <i class="ph ph-file-xls text-base"></i><span>Excel टेम्पलेट (.xlsx) डाउनलोड</span>
+              </a>
+              <a href="/api/templates/students-marks.csv" download="Students_Marks.csv" class="t-subtle border px-3.5 py-2.5 rounded-xl text-xs font-extrabold hover:border-saffron-500 flex items-center gap-1.5 transition">
+                <i class="ph ph-file-csv text-base text-saffron-500"></i><span>CSV टेम्पलेट</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="t-subtle border border-dashed border-amber-500/50 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+              <div class="md:col-span-6">
+                <label for="marksExcelFileInput" class="block text-xs font-extrabold mb-1.5">भरी हुई Excel (.xlsx) या CSV फ़ाइल चुनें *</label>
+                <input type="file" id="marksExcelFileInput" accept=".xlsx,.csv" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+              </div>
+              <div class="md:col-span-3">
+                <button type="button" id="marksPreviewBtn" onclick="handleMarksExcelPreview()" class="w-full py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-saffron-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                  <i class="ph ph-magnifying-glass"></i><span>फ़ाइल जांचें (Preview)</span>
+                </button>
+              </div>
+              <div class="md:col-span-3">
+                <button type="button" id="marksBulkSyncBtn" onclick="syncParsedMarksToBackend()" disabled class="w-full py-2.5 px-4 rounded-xl bg-saffron-500 hover:bg-saffron-600 disabled:opacity-45 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                  <i class="ph ph-cloud-arrow-up"></i><span>सभी डेटा सिंक करें</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="marksPreviewBox" class="hidden space-y-3 pt-2 border-t t-border">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="marksPreviewSummary" class="text-xs font-extrabold text-emerald-600"></span>
+                <button type="button" onclick="clearMarksPreview()" class="text-xs font-extrabold t-text-muted hover:text-rose-600">प्रीव्यू हटाएं ✕</button>
+              </div>
+              <div id="marksPreviewWarnings" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 text-xs font-semibold space-y-1"></div>
+              <div class="overflow-x-auto rounded-xl border t-border max-h-56">
+                <table class="w-full text-[11px] text-left">
+                  <thead class="t-surface border-b t-border font-extrabold sticky top-0">
+                    <tr>
+                      <th class="px-2.5 py-2">नाम (English)</th>
+                      <th class="px-2.5 py-2">पिन</th>
+                      <th class="px-2.5 py-2">कक्षा / संकाय</th>
+                      <th class="px-2.5 py-2 text-center">हिन्दी</th>
+                      <th class="px-2.5 py-2 text-center">संस्कृत</th>
+                      <th class="px-2.5 py-2 text-center">गणित</th>
+                      <th class="px-2.5 py-2 text-center">सा. वि.</th>
+                      <th class="px-2.5 py-2 text-center">विज्ञान</th>
+                      <th class="px-2.5 py-2 text-center">अंग्रेजी</th>
+                    </tr>
+                  </thead>
+                  <tbody id="marksPreviewTbody" class="divide-y t-border font-semibold"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Single Student Mark Add / Edit Form -->
+        <div class="t-surface border rounded-3xl p-6 space-y-4">
+          <h3 id="markFormHeading" class="text-base font-black">एकल छात्र अंकपत्र जोड़ें / संपादित करें</h3>
+          <form id="adminMarkForm" onsubmit="saveSingleMarkRecord(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input type="hidden" id="markEditId" />
+            <div class="sm:col-span-2">
+              <label for="markNameEnInput" class="block text-[11px] font-extrabold mb-1">विद्यार्थी का नाम (ENGLISH CAPITAL) *</label>
+              <input type="text" id="markNameEnInput" required placeholder="उदाहरण: AARAV SHARMA" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold uppercase" />
+            </div>
+            <div>
+              <label for="markNameHiInput" class="block text-[11px] font-extrabold mb-1">नाम (हिन्दी में)</label>
+              <input type="text" id="markNameHiInput" placeholder="उदाहरण: आरव शर्मा" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="markPinInput" class="block text-[11px] font-extrabold mb-1">4-अंकीय सत्यापन पिन *</label>
+              <input type="text" id="markPinInput" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="1001" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="markClassInput" class="block text-[11px] font-extrabold mb-1">कक्षा *</label>
+              <select id="markClassInput" onchange="handleMarkClassChange()" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold">
+                <option value="IX">कक्षा 9वीं (IX)</option>
+                <option value="X">कक्षा 10वीं (X)</option>
+                <option value="XI">कक्षा 11वीं (XI)</option>
+                <option value="XII">कक्षा 12वीं (XII)</option>
+              </select>
+            </div>
+            <div>
+              <label for="markStreamInput" class="block text-[11px] font-extrabold mb-1">संकाय (कक्षा 11–12)</label>
+              <select id="markStreamInput" disabled class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold disabled:opacity-55">
+                <option value="General">लागू नहीं (कक्षा 9–10)</option>
+                <option value="Science">विज्ञान (Science)</option>
+                <option value="Arts">कला (Arts)</option>
+                <option value="Commerce">वाणिज्य (Commerce)</option>
+              </select>
+            </div>
+            <div>
+              <label for="markSectionInput" class="block text-[11px] font-extrabold mb-1">सेक्शन</label>
+              <input type="text" id="markSectionInput" value="A" placeholder="A" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="markRollInput" class="block text-[11px] font-extrabold mb-1">अनुक्रमांक (Roll No)</label>
+              <input type="text" id="markRollInput" placeholder="05" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="markFatherInput" class="block text-[11px] font-extrabold mb-1">पिता का नाम</label>
+              <input type="text" id="markFatherInput" placeholder="श्री ..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="markDobInput" class="block text-[11px] font-extrabold mb-1">जन्म तिथि (DD-MM-YYYY)</label>
+              <input type="text" id="markDobInput" placeholder="12-04-2011" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="markEskInput" class="block text-[11px] font-extrabold mb-1">ई-शिक्षाकोश ID</label>
+              <input type="text" id="markEskInput" placeholder="ESK..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="markPenInput" class="block text-[11px] font-extrabold mb-1">PEN संख्या</label>
+              <input type="text" id="markPenInput" placeholder="PEN..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="markExamNameInput" class="block text-[11px] font-extrabold mb-1">परीक्षा का नाम</label>
+              <input type="text" id="markExamNameInput" value="प्रथम त्रैमासिक परीक्षा प्रगति पत्र" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="markHindiInput" class="block text-[11px] font-extrabold mb-1">हिन्दी (0–100) *</label>
+              <input type="number" id="markHindiInput" min="0" max="100" required class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="markSanskritInput" class="block text-[11px] font-extrabold mb-1">संस्कृत (0–100) *</label>
+              <input type="number" id="markSanskritInput" min="0" max="100" required class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="markMathsInput" class="block text-[11px] font-extrabold mb-1">गणित (0–100) *</label>
+              <input type="number" id="markMathsInput" min="0" max="100" required class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="markSstInput" class="block text-[11px] font-extrabold mb-1">सामाजिक विज्ञान (0–100) *</label>
+              <input type="number" id="markSstInput" min="0" max="100" required class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="markScienceInput" class="block text-[11px] font-extrabold mb-1">विज्ञान (0–100) *</label>
+              <input type="number" id="markScienceInput" min="0" max="100" required class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="markEnglishInput" class="block text-[11px] font-extrabold mb-1">अंग्रेजी (0–100) *</label>
+              <input type="number" id="markEnglishInput" min="0" max="100" required class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-2 flex items-end gap-2">
+              <button type="submit" id="markSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition">अंकपत्र सहेजें</button>
+              <button type="button" onclick="resetMarkForm()" class="t-subtle border px-4 py-2.5 rounded-xl text-xs font-extrabold">रीसेट</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Synced Students_Marks Table -->
+        <div class="t-surface border rounded-3xl p-6 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-black">सिंक किए गए छात्र अंकपत्र (Students_Marks)</h3>
+              <span id="adminMarksCount" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 text-[11px] font-extrabold">0 छात्र</span>
+            </div>
+            <input type="text" id="adminMarksSearchInput" oninput="filterAdminMarksTable()" placeholder="नाम, रोल नंबर या कक्षा खोजें..." class="t-subtle border rounded-xl px-3 py-1.5 text-xs font-bold sm:w-64" />
+          </div>
+          <div class="overflow-x-auto rounded-2xl border t-border">
+            <table class="w-full text-xs text-left">
+              <thead class="t-subtle border-b t-border font-extrabold">
+                <tr>
+                  <th class="px-3 py-2">छात्र का नाम</th>
+                  <th class="px-3 py-2">पिन</th>
+                  <th class="px-3 py-2">कक्षा / संकाय</th>
+                  <th class="px-3 py-2 text-center">रोल</th>
+                  <th class="px-3 py-2 text-center">योग / 500</th>
+                  <th class="px-3 py-2 text-right">कार्य</th>
+                </tr>
+              </thead>
+              <tbody id="adminMarksTbody" class="divide-y t-border font-semibold"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -484,6 +705,7 @@
   <script src="js/notice-manager.js"></script>
   <script src="js/teacher-manager.js"></script>
   <script src="js/timetable-manager.js"></script>
+  <script src="js/marks-manager.js"></script>
   <script src="js/settings-manager.js"></script>
   <script src="js/dashboard.js"></script>
 </body>

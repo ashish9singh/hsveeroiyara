@@ -1,0 +1,3 @@
+Result_ID,Academic_Year,Exam_Name,Student_Name_English,Student_Name_Hindi,Verification_Code,Roll_No,Class,Section,Stream,Father_Name_Hindi,DOB,ESK_ID,PEN_Number,Hindi,Sanskrit,Maths,Social_Science,Science,English,Is_Published
+MRK-01,2026-27,प्रथम त्रैमासिक परीक्षा प्रगति पत्र,AARAV SHARMA,आरव शर्मा,1001,05,IX,A,General,श्री मोहन शर्मा,12-04-2011,ESK98765432,PEN12345678,88,89,95,84,91,78,TRUE
+MRK-02,2026-27,प्रथम त्रैमासिक परीक्षा प्रगति पत्र,PRIYA PATEL,प्रिया पटेल,1002,12,X,B,General,श्री राजेश पटेल,25-08-2010,ESK98765499,PEN12345699,92,94,76,90,85,88,TRUE
