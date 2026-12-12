@@ -1,99 +1,274 @@
 /**
  * ============================================================================
- * Settings, Forms, Gallery & Super-Admin User Management (admin/js/settings-manager.js)
+ * Settings, Forms, Quick Links & Super-Admin User Management (admin/js/settings-manager.js)
  * ============================================================================
  */
+let adminFormsCache = [];
+let adminQuickLinksCache = [];
+let adminUsersCache = [];
+
+function getDefaultScalarSettings() {
+  const defaults = {};
+  if (typeof DEFAULT_SCHOOL_SETTINGS !== "undefined" && DEFAULT_SCHOOL_SETTINGS) {
+    Object.entries(DEFAULT_SCHOOL_SETTINGS).forEach(([k, v]) => {
+      if (typeof v === "string" || typeof v === "number") {
+        defaults[k] = String(v);
+      }
+    });
+  }
+  return defaults;
+}
+
 function renderAdminSettingsAndUsers(data, session) {
   const role = session.role;
   const canEditSettings = role === "Super Admin" || role === "Administrator";
   const isSuperAdmin = role === "Super Admin";
 
-  // Website Settings
+  // 1. Website Settings (merge defaults with live sheet values so table is never empty)
   const settingsTbody = document.getElementById("adminSettingsTbody");
   if (settingsTbody) {
     settingsTbody.innerHTML = "";
-    const settingsObj = data.settings || {};
-    Object.entries(settingsObj).forEach(([k, v]) => {
+    const mergedSettings = { ...getDefaultScalarSettings(), ...(data.settings || {}) };
+    const liveKeys = new Set(Object.keys(data.settings || {}));
+
+    Object.entries(mergedSettings).forEach(([k, v]) => {
       const tr = document.createElement("tr");
+      tr.className = "hover:bg-saffron-500/5";
       tr.innerHTML = `
-        <td class="px-3 py-2 font-mono text-xs font-bold">${k}</td>
+        <td class="px-3 py-2 font-mono text-xs font-bold">
+          <div>${escapeHtml(k)}</div>
+          ${liveKeys.has(k) ? '<span class="text-[10px] text-emerald-600 font-extrabold">शीट में सहेजा गया</span>' : '<span class="text-[10px] t-text-muted">डिफ़ॉल्ट मान</span>'}
+        </td>
         <td class="px-3 py-2">
-          <input type="text" data-setting-key="${k}" value="${String(v || "").replace(/"/g, "&quot;")}" ${canEditSettings ? "" : "disabled"} class="t-subtle border rounded-lg px-2.5 py-1.5 text-xs w-full" />
+          <input type="text" data-setting-key="${escapeHtml(k)}" value="${escapeHtml(v || "")}" ${canEditSettings ? "" : "disabled"} class="t-subtle border rounded-lg px-2.5 py-1.5 text-xs w-full" />
         </td>
-        <td class="px-3 py-2 text-right">
-          ${canEditSettings ? `<button type="button" onclick="saveSingleSetting('${k}', this)" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">सेव</button>` : "—"}
-        </td>
+        <td class="px-3 py-2 text-right space-x-1.5 whitespace-nowrap"></td>
       `;
+      const actionCell = tr.lastElementChild;
+      if (canEditSettings) {
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold";
+        saveBtn.textContent = "सेव";
+        saveBtn.addEventListener("click", () => saveSingleSetting(k, saveBtn));
+        actionCell.appendChild(saveBtn);
+
+        if (liveKeys.has(k)) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold";
+          delBtn.textContent = "हटाएं";
+          delBtn.addEventListener("click", () => deleteSettingRecord(k));
+          actionCell.appendChild(delBtn);
+        }
+      } else {
+        actionCell.textContent = "—";
+      }
       settingsTbody.appendChild(tr);
     });
   }
 
-  // Forms & Downloads
+  // 2. Forms & Downloads
+  adminFormsCache = Array.isArray(data.forms) ? data.forms : [];
   const formsTbody = document.getElementById("adminFormsTbody");
   if (formsTbody) {
     formsTbody.innerHTML = "";
-    (data.forms || []).forEach((f) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td class="px-3 py-2 text-xs font-bold">${f.Category}</td>
-        <td class="px-3 py-2 font-extrabold text-xs">${f.Form_Name}</td>
-        <td class="px-3 py-2 text-xs truncate max-w-[180px]"><a href="${f.File_URL}" target="_blank" class="text-sky-600 underline">लिंक देखें</a></td>
-        <td class="px-3 py-2 text-right">
-          ${canEditSettings ? `<button type="button" onclick="deleteFormRecord('${f.Form_ID}')" class="px-2 py-1 rounded bg-rose-600 text-white text-xs font-bold">हटाएं</button>` : "—"}
-        </td>
-      `;
-      formsTbody.appendChild(tr);
-    });
+    if (adminFormsCache.length === 0) {
+      formsTbody.innerHTML = '<tr><td colspan="4" class="p-5 text-center t-text-muted">अभी कोई प्रपत्र दर्ज नहीं है। ऊपर से नया प्रपत्र जोड़ें।</td></tr>';
+    } else {
+      adminFormsCache.forEach((f) => {
+        const linkHref = safeUrl(f.File_URL, "");
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-saffron-500/5";
+        tr.innerHTML = `
+          <td class="px-3 py-2 text-xs font-bold">${escapeHtml(f.Category || "")}</td>
+          <td class="px-3 py-2 font-extrabold text-xs">${escapeHtml(f.Form_Name || "")}</td>
+          <td class="px-3 py-2 text-xs truncate max-w-[180px]">
+            ${linkHref ? `<a href="${escapeHtml(linkHref)}" target="_blank" rel="noopener noreferrer" class="text-sky-600 underline">लिंक देखें</a>` : "—"}
+          </td>
+          <td class="px-3 py-2 text-right space-x-1.5 whitespace-nowrap"></td>
+        `;
+        const actionCell = tr.lastElementChild;
+        if (canEditSettings) {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "px-2 py-1 rounded bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold";
+          editBtn.textContent = "संपादित";
+          editBtn.addEventListener("click", () => fillFormEdit(f.Form_ID));
+          actionCell.appendChild(editBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold";
+          delBtn.textContent = "हटाएं";
+          delBtn.addEventListener("click", () => deleteFormRecord(f.Form_ID, f.Form_Name));
+          actionCell.appendChild(delBtn);
+        } else {
+          actionCell.textContent = "—";
+        }
+        formsTbody.appendChild(tr);
+      });
+    }
   }
 
-  // Super Admin Users Panel
-  const usersPanel = document.getElementById("superAdminUsersSection");
-  if (usersPanel) {
-    usersPanel.style.display = isSuperAdmin ? "block" : "none";
+  // 3. Quick Links / Web Portals
+  adminQuickLinksCache = Array.isArray(data.quickLinks) ? data.quickLinks : [];
+  const qlTbody = document.getElementById("adminQuickLinksTbody");
+  if (qlTbody) {
+    qlTbody.innerHTML = "";
+    if (adminQuickLinksCache.length === 0) {
+      qlTbody.innerHTML = '<tr><td colspan="4" class="p-5 text-center t-text-muted">अभी कोई कस्टम पोर्टल लिंक दर्ज नहीं है। ऊपर से नया लिंक जोड़ें।</td></tr>';
+    } else {
+      adminQuickLinksCache.forEach((ql) => {
+        const href = safeUrl(ql.Link_URL, "");
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-saffron-500/5";
+        tr.innerHTML = `
+          <td class="px-3 py-2 text-xs font-bold">${escapeHtml(ql.Category || "School")}</td>
+          <td class="px-3 py-2 font-extrabold text-xs">${escapeHtml(ql.Link_Title || "")}</td>
+          <td class="px-3 py-2 text-xs truncate max-w-[180px]">
+            ${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="text-sky-600 underline">खोलें ↗</a>` : "—"}
+          </td>
+          <td class="px-3 py-2 text-right space-x-1.5 whitespace-nowrap"></td>
+        `;
+        const actionCell = tr.lastElementChild;
+        if (canEditSettings) {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "px-2 py-1 rounded bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold";
+          editBtn.textContent = "संपादित";
+          editBtn.addEventListener("click", () => fillQuickLinkEdit(ql.Link_ID));
+          actionCell.appendChild(editBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold";
+          delBtn.textContent = "हटाएं";
+          delBtn.addEventListener("click", () => deleteQuickLinkRecord(ql.Link_ID, ql.Link_Title));
+          actionCell.appendChild(delBtn);
+        } else {
+          actionCell.textContent = "—";
+        }
+        qlTbody.appendChild(tr);
+      });
+    }
   }
+
+  // 4. Super Admin Users Panel
+  const usersPanel = document.getElementById("superAdminUsersSection");
+  const nonSuperNotice = document.getElementById("nonSuperAdminNotice");
+  if (usersPanel) usersPanel.style.display = isSuperAdmin ? "block" : "none";
+  if (nonSuperNotice) nonSuperNotice.classList.toggle("hidden", isSuperAdmin);
+
+  adminUsersCache = Array.isArray(data.adminUsers) ? data.adminUsers : [];
   const usersTbody = document.getElementById("adminUsersTbody");
   if (usersTbody && isSuperAdmin) {
     usersTbody.innerHTML = "";
-    (data.adminUsers || []).forEach((u) => {
-      const active = u.Is_Active === true || u.Is_Active === "TRUE";
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td class="px-3 py-2 font-mono text-xs">${u.Admin_ID}</td>
-        <td class="px-3 py-2 font-extrabold">${u.Admin_Name}</td>
-        <td class="px-3 py-2 font-mono text-xs">${u.Username}</td>
-        <td class="px-3 py-2 text-xs font-bold">${u.Role}</td>
-        <td class="px-3 py-2 text-center text-xs">${active ? "सक्रिय" : "निष्क्रिय"}</td>
-        <td class="px-3 py-2 text-right">
-          <button type="button" onclick="toggleAdminUserStatus('${u.Admin_ID}', ${!active})" class="px-2.5 py-1 rounded bg-navy-900 text-white text-xs font-bold">
-            ${active ? "निष्क्रिय करें" : "सक्रिय करें"}
-          </button>
-        </td>
-      `;
-      usersTbody.appendChild(tr);
-    });
+    if (adminUsersCache.length === 0) {
+      usersTbody.innerHTML = '<tr><td colspan="6" class="p-5 text-center t-text-muted">कोई प्रशासक खाता उपलब्ध नहीं है।</td></tr>';
+    } else {
+      adminUsersCache.forEach((u) => {
+        const active = isTruthyFlag(u.Is_Active, true);
+        const isSelf = String(u.Admin_ID) === String(session.adminId);
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-saffron-500/5";
+        tr.innerHTML = `
+          <td class="px-3 py-2 font-mono text-xs">${escapeHtml(u.Admin_ID || "—")}</td>
+          <td class="px-3 py-2 font-extrabold">${escapeHtml(u.Admin_Name || "")}</td>
+          <td class="px-3 py-2 font-mono text-xs">${escapeHtml(u.Username || "")}</td>
+          <td class="px-3 py-2 text-xs font-bold">${escapeHtml(u.Role || "")}</td>
+          <td class="px-3 py-2 text-center text-xs">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${active ? "bg-emerald-500/15 text-emerald-600" : "bg-slate-500/15 t-text-muted"}">
+              ${active ? "सक्रिय" : "निष्क्रिय"}
+            </span>
+          </td>
+          <td class="px-3 py-2 text-right space-x-1.5 whitespace-nowrap"></td>
+        `;
+        const actionCell = tr.lastElementChild;
+        if (!isSelf) {
+          const toggleBtn = document.createElement("button");
+          toggleBtn.type = "button";
+          toggleBtn.className = "px-2.5 py-1 rounded bg-navy-900 hover:bg-saffron-500 text-white text-xs font-bold";
+          toggleBtn.textContent = active ? "निष्क्रिय करें" : "सक्रिय करें";
+          toggleBtn.addEventListener("click", () => toggleAdminUserStatus(u.Admin_ID, !active));
+          actionCell.appendChild(toggleBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold";
+          delBtn.textContent = "हटाएं";
+          delBtn.addEventListener("click", () => deleteAdminUserRecord(u.Admin_ID, u.Username));
+          actionCell.appendChild(delBtn);
+        } else {
+          actionCell.innerHTML = '<span class="text-[11px] font-bold t-text-muted">वर्तमान खाता</span>';
+        }
+        usersTbody.appendChild(tr);
+      });
+    }
   }
 
-  // Activity Log
+  // 5. Activity Log
   const logTbody = document.getElementById("adminActivityLogTbody");
   if (logTbody) {
     logTbody.innerHTML = "";
-    (data.activityLogs || []).slice(0, 15).forEach((l) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td class="px-3 py-2 text-xs">${l.Timestamp}</td>
-        <td class="px-3 py-2 font-mono text-xs">${l.Admin_ID}</td>
-        <td class="px-3 py-2 text-xs font-bold">${l.Module}</td>
-        <td class="px-3 py-2 text-xs">${l.Action} (${l.Record_ID || "—"})</td>
-        <td class="px-3 py-2 text-xs text-emerald-600 font-bold">${l.Status}</td>
-      `;
-      logTbody.appendChild(tr);
-    });
+    const logs = Array.isArray(data.activityLogs) ? data.activityLogs.slice(0, 20) : [];
+    if (logs.length === 0) {
+      logTbody.innerHTML = '<tr><td colspan="5" class="p-5 text-center t-text-muted">अभी कोई प्रशासनिक गतिविधि दर्ज नहीं है।</td></tr>';
+    } else {
+      logs.forEach((l) => {
+        const tr = document.createElement("tr");
+        const statusStr = String(l.Status || "");
+        const statusCls = statusStr === "SUCCESS" || statusStr === "MATCHED" ? "text-emerald-600" : "text-rose-600";
+        tr.innerHTML = `
+          <td class="px-3 py-2 text-xs">${escapeHtml(l.Timestamp || "—")}</td>
+          <td class="px-3 py-2 font-mono text-xs">${escapeHtml(l.Admin_ID || "—")}</td>
+          <td class="px-3 py-2 text-xs font-bold">${escapeHtml(l.Module || "—")}</td>
+          <td class="px-3 py-2 text-xs">${escapeHtml(l.Action || "")} (${escapeHtml(l.Record_ID || "—")})</td>
+          <td class="px-3 py-2 text-xs font-bold ${statusCls}">${escapeHtml(statusStr)}</td>
+        `;
+        logTbody.appendChild(tr);
+      });
+    }
+  }
+}
+
+async function addNewSettingRecord(e) {
+  e.preventDefault();
+  const key = document.getElementById("newSettingKeyInput").value.trim();
+  const value = document.getElementById("newSettingValueInput").value.trim();
+  const btn = document.getElementById("addSettingSubmitBtn");
+  if (!key) return;
+
+  clearAdminErrorBanner();
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "सहेजा जा रहा है...";
+  }
+  try {
+    await adminApiRequest({ action: "updateSetting", key, value });
+    invalidatePublicCmsCache();
+    document.getElementById("adminAddSettingForm")?.reset();
+    await loadAdminDashboardData();
+    showAdminToast(`सेटिंग "${key}" सफलतापूर्वक सहेजी गई!`, "success");
+  } catch (err) {
+    showAdminErrorBanner("सेटिंग सहेजने में त्रुटि: " + (err.message || err));
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "+ नई सेटिंग जोड़ें";
+    }
   }
 }
 
 async function saveSingleSetting(key, btnEl) {
-  const input = document.querySelector(`input[data-setting-key="${key}"]`);
+  const inputs = document.querySelectorAll("input[data-setting-key]");
+  let input = null;
+  inputs.forEach((el) => {
+    if (el.getAttribute("data-setting-key") === key) input = el;
+  });
   if (!input) return;
+
+  clearAdminErrorBanner();
   btnEl.disabled = true;
   try {
     await adminApiRequest({
@@ -101,50 +276,270 @@ async function saveSingleSetting(key, btnEl) {
       key,
       value: input.value
     });
+    invalidatePublicCmsCache();
     btnEl.textContent = "✓";
-    setTimeout(() => { btnEl.textContent = "सेव"; btnEl.disabled = false; }, 1200);
+    showAdminToast(`सेटिंग "${key}" अपडेट की गई!`, "success");
+    setTimeout(() => {
+      btnEl.textContent = "सेव";
+      btnEl.disabled = false;
+    }, 1200);
   } catch (err) {
-    alert(err.message);
+    showAdminErrorBanner("सेटिंग अपडेट त्रुटि: " + (err.message || err));
     btnEl.disabled = false;
   }
 }
 
-async function saveFormRecord(e) {
-  e.preventDefault();
-  await adminApiRequest({
-    action: "upsertForm",
-    record: {
-      Category: document.getElementById("formCatInput").value,
-      Form_Name: document.getElementById("formNameInput").value.trim(),
-      Form_Description: document.getElementById("formDescInput").value.trim(),
-      File_URL: document.getElementById("formUrlInput").value.trim(),
-      Is_Active: true
+async function deleteSettingRecord(key) {
+  const confirmed = await showAdminConfirmModal(
+    "सेटिंग हटाएं?",
+    `क्या आप वाकई "${key}" सेटिंग को Google Sheet से हटाना चाहते हैं? (डिफ़ॉल्ट मान लागू रहेगा)`
+  );
+  if (!confirmed) return;
+
+  clearAdminErrorBanner();
+  try {
+    try {
+      await adminApiRequest({ action: "deleteSetting", key });
+      showAdminToast(`सेटिंग "${key}" सफलतापूर्वक हटाई गई!`, "success");
+    } catch (err) {
+      if (isUnsupportedActionError(err)) {
+        await adminApiRequest({ action: "updateSetting", key, value: "" });
+        showAdminToast(`सेटिंग "${key}" का मान साफ़ कर दिया गया।`, "info");
+      } else {
+        throw err;
+      }
     }
-  });
-  document.getElementById("adminFormAdd")?.reset();
-  await loadAdminDashboardData();
+    invalidatePublicCmsCache();
+    await loadAdminDashboardData();
+  } catch (err) {
+    showAdminErrorBanner("सेटिंग हटाने में त्रुटि: " + (err.message || err));
+  }
 }
 
-async function deleteFormRecord(formId) {
-  if (!confirm("यह प्रपत्र हटाएं?")) return;
-  await adminApiRequest({ action: "deleteForm", formId });
-  await loadAdminDashboardData();
+function fillFormEdit(formId) {
+  const f = adminFormsCache.find((item) => String(item.Form_ID) === String(formId));
+  if (!f) return;
+  document.getElementById("formEditId").value = f.Form_ID || "";
+  document.getElementById("formCatInput").value = f.Category || "Class 9";
+  document.getElementById("formNameInput").value = f.Form_Name || "";
+  document.getElementById("formDescInput").value = f.Form_Description || "";
+  document.getElementById("formUrlInput").value = f.File_URL || "";
+  const heading = document.getElementById("formAddHeading");
+  if (heading) heading.textContent = `प्रपत्र संपादित करें (${f.Form_ID})`;
+  document.getElementById("adminFormAdd")?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function resetFormAddForm() {
+  document.getElementById("adminFormAdd")?.reset();
+  const editEl = document.getElementById("formEditId");
+  if (editEl) editEl.value = "";
+  const heading = document.getElementById("formAddHeading");
+  if (heading) heading.textContent = "डाउनलोड प्रपत्र प्रबंधन (Forms & PDFs)";
+}
+
+async function saveFormRecord(e) {
+  e.preventDefault();
+  const btn = document.getElementById("formSubmitBtn");
+  clearAdminErrorBanner();
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "सहेजा जा रहा है...";
+  }
+  try {
+    const fileUrl = document.getElementById("formUrlInput").value.trim();
+    if (!safeUrl(fileUrl, "")) {
+      throw new Error("कृपया मान्य http:// या https:// लिंक दर्ज करें।");
+    }
+    await adminApiRequest({
+      action: "upsertForm",
+      record: {
+        Form_ID: document.getElementById("formEditId").value.trim(),
+        Category: document.getElementById("formCatInput").value,
+        Form_Name: document.getElementById("formNameInput").value.trim(),
+        Form_Description: document.getElementById("formDescInput").value.trim(),
+        File_URL: fileUrl,
+        Is_Active: true
+      }
+    });
+    invalidatePublicCmsCache();
+    resetFormAddForm();
+    await loadAdminDashboardData();
+    showAdminToast("प्रपत्र सफलतापूर्वक सहेजा गया!", "success");
+  } catch (err) {
+    showAdminErrorBanner("प्रपत्र सहेजने में त्रुटि: " + (err.message || err));
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "प्रपत्र सहेजें";
+    }
+  }
+}
+
+async function deleteFormRecord(formId, formName) {
+  if (!formId) return;
+  const confirmed = await showAdminConfirmModal(
+    "प्रपत्र हटाएं?",
+    `क्या आप वाकई "${formName || formId}" प्रपत्र को हटाना चाहते हैं?`
+  );
+  if (!confirmed) return;
+
+  clearAdminErrorBanner();
+  try {
+    await adminApiRequest({ action: "deleteForm", formId });
+    invalidatePublicCmsCache();
+    await loadAdminDashboardData();
+    showAdminToast("प्रपत्र सफलतापूर्वक हटा दिया गया!", "success");
+  } catch (err) {
+    showAdminErrorBanner("प्रपत्र हटाने में त्रुटि: " + (err.message || err));
+  }
+}
+
+function fillQuickLinkEdit(linkId) {
+  const ql = adminQuickLinksCache.find((item) => String(item.Link_ID) === String(linkId));
+  if (!ql) return;
+  document.getElementById("qlEditId").value = ql.Link_ID || "";
+  document.getElementById("qlCatInput").value = ql.Category || "School";
+  document.getElementById("qlTitleInput").value = ql.Link_Title || "";
+  document.getElementById("qlDescInput").value = ql.Link_Description || "";
+  document.getElementById("qlUrlInput").value = ql.Link_URL || "";
+  const heading = document.getElementById("quickLinkHeading");
+  if (heading) heading.textContent = `वेब पोर्टल लिंक संपादित करें (${ql.Link_ID})`;
+  document.getElementById("adminQuickLinkForm")?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function resetQuickLinkForm() {
+  document.getElementById("adminQuickLinkForm")?.reset();
+  const editEl = document.getElementById("qlEditId");
+  if (editEl) editEl.value = "";
+  const heading = document.getElementById("quickLinkHeading");
+  if (heading) heading.textContent = "वेब पोर्टल एवं त्वरित लिंक प्रबंधन (Quick Links)";
+}
+
+async function saveQuickLinkRecord(e) {
+  e.preventDefault();
+  const btn = document.getElementById("qlSubmitBtn");
+  clearAdminErrorBanner();
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "सहेजा जा रहा है...";
+  }
+  try {
+    const linkUrl = document.getElementById("qlUrlInput").value.trim();
+    if (!safeUrl(linkUrl, "")) {
+      throw new Error("कृपया मान्य वेबसाइट लिंक (https://...) दर्ज करें।");
+    }
+    await adminApiRequest({
+      action: "upsertQuickLink",
+      record: {
+        Link_ID: document.getElementById("qlEditId").value.trim(),
+        Category: document.getElementById("qlCatInput").value,
+        Link_Title: document.getElementById("qlTitleInput").value.trim(),
+        Link_Description: document.getElementById("qlDescInput").value.trim(),
+        Link_URL: linkUrl,
+        Icon: "ph-globe",
+        Is_Active: true
+      }
+    });
+    invalidatePublicCmsCache();
+    resetQuickLinkForm();
+    await loadAdminDashboardData();
+    showAdminToast("पोर्टल लिंक सफलतापूर्वक सहेजा गया!", "success");
+  } catch (err) {
+    if (isUnsupportedActionError(err)) {
+      showAdminErrorBanner("Quick Links प्रबंधन हेतु कृपया अपडेटेड google-apps-script/Code.gs व Settings.gs को Apps Script में Deploy करें।");
+    } else {
+      showAdminErrorBanner("पोर्टल लिंक सहेजने में त्रुटि: " + (err.message || err));
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "पोर्टल लिंक सहेजें";
+    }
+  }
+}
+
+async function deleteQuickLinkRecord(linkId, title) {
+  if (!linkId) return;
+  const confirmed = await showAdminConfirmModal(
+    "पोर्टल लिंक हटाएं?",
+    `क्या आप वाकई "${title || linkId}" लिंक को हटाना चाहते हैं?`
+  );
+  if (!confirmed) return;
+
+  clearAdminErrorBanner();
+  try {
+    await adminApiRequest({ action: "deleteQuickLink", linkId });
+    invalidatePublicCmsCache();
+    await loadAdminDashboardData();
+    showAdminToast("पोर्टल लिंक सफलतापूर्वक हटा दिया गया!", "success");
+  } catch (err) {
+    showAdminErrorBanner("पोर्टल लिंक हटाने में त्रुटि: " + (err.message || err));
+  }
 }
 
 async function createNewAdminAccount(e) {
   e.preventDefault();
-  await adminApiRequest({
-    action: "createAdminUser",
-    adminName: document.getElementById("newAdminName").value.trim(),
-    username: document.getElementById("newAdminUsername").value.trim(),
-    password: document.getElementById("newAdminPassword").value,
-    role: document.getElementById("newAdminRole").value
-  });
-  document.getElementById("createAdminUserForm")?.reset();
-  await loadAdminDashboardData();
+  const btn = document.getElementById("createAdminSubmitBtn");
+  clearAdminErrorBanner();
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "खाता बनाया जा रहा है...";
+  }
+  try {
+    await adminApiRequest({
+      action: "createAdminUser",
+      adminName: document.getElementById("newAdminName").value.trim(),
+      username: document.getElementById("newAdminUsername").value.trim(),
+      password: document.getElementById("newAdminPassword").value,
+      role: document.getElementById("newAdminRole").value
+    });
+    document.getElementById("createAdminUserForm")?.reset();
+    await loadAdminDashboardData();
+    showAdminToast("नया प्रशासक खाता सफलतापूर्वक बनाया गया!", "success");
+  } catch (err) {
+    showAdminErrorBanner("प्रशासक खाता बनाने में त्रुटि: " + (err.message || err));
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "नया प्रशासक खाता बनाएं";
+    }
+  }
 }
 
 async function toggleAdminUserStatus(adminId, isActive) {
-  await adminApiRequest({ action: "setAdminUserActive", adminId, isActive });
-  await loadAdminDashboardData();
+  clearAdminErrorBanner();
+  try {
+    await adminApiRequest({ action: "setAdminUserActive", adminId, isActive });
+    await loadAdminDashboardData();
+    showAdminToast(isActive ? "प्रशासक खाता सक्रिय किया गया!" : "प्रशासक खाता निष्क्रिय किया गया!", "success");
+  } catch (err) {
+    showAdminErrorBanner("खाता स्थिति बदलने में त्रुटि: " + (err.message || err));
+  }
+}
+
+async function deleteAdminUserRecord(adminId, username) {
+  if (!adminId) return;
+  const confirmed = await showAdminConfirmModal(
+    "प्रशासक खाता हटाएं?",
+    `क्या आप वाकई प्रशासक खाता "${username || adminId}" को हटाना चाहते हैं?`
+  );
+  if (!confirmed) return;
+
+  clearAdminErrorBanner();
+  try {
+    try {
+      await adminApiRequest({ action: "deleteAdminUser", adminId });
+      showAdminToast("प्रशासक खाता सफलतापूर्वक हटा दिया गया!", "success");
+    } catch (err) {
+      if (isUnsupportedActionError(err)) {
+        await adminApiRequest({ action: "setAdminUserActive", adminId, isActive: false });
+        showAdminToast("खाता निष्क्रिय कर दिया गया। पूर्ण डिलीट हेतु Apps Script अपडेट करें।", "info");
+      } else {
+        throw err;
+      }
+    }
+    await loadAdminDashboardData();
+  } catch (err) {
+    showAdminErrorBanner("प्रशासक खाता हटाने में त्रुटि: " + (err.message || err));
+  }
 }

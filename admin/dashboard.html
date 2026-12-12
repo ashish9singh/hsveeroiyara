@@ -39,8 +39,11 @@
         </p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <a href="../index.html" target="_blank" class="t-subtle border px-3 py-2 rounded-xl text-xs font-extrabold hover:border-saffron-500">लाइव वेबसाइट देखें ↗</a>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" id="adminRefreshBtn" onclick="refreshAdminDashboard()" class="t-subtle border px-3 py-2 rounded-xl text-xs font-extrabold hover:border-saffron-500 flex items-center gap-1.5">
+        <i class="ph ph-arrows-clockwise text-saffron-500"></i><span>रीफ्रेश</span>
+      </button>
+      <a href="../index.html" target="_blank" rel="noopener noreferrer" class="t-subtle border px-3 py-2 rounded-xl text-xs font-extrabold hover:border-saffron-500">लाइव वेबसाइट देखें ↗</a>
       <button type="button" onclick="toggleTheme()" class="t-subtle border px-3 py-2 rounded-xl text-xs font-extrabold">थीम</button>
       <button type="button" onclick="handleAdminLogout()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1">
         <i class="ph ph-sign-out"></i><span>लॉगआउट</span>
@@ -53,22 +56,22 @@
   <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
     <!-- Sidebar Navigation -->
     <aside class="lg:col-span-3 space-y-1.5">
-      <button type="button" onclick="switchAdminModule('overview', this)" class="admin-sidebar-btn active w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
+      <button type="button" data-module="overview" onclick="switchAdminModule('overview', this)" class="admin-sidebar-btn active w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
         <i class="ph ph-squares-four text-lg"></i><span>डैशबोर्ड सारांश</span>
       </button>
-      <button type="button" onclick="switchAdminModule('notices', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
+      <button type="button" data-module="notices" onclick="switchAdminModule('notices', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
         <i class="ph ph-bell-ringing text-lg text-saffron-500"></i><span>सूचना प्रबंधन (Notices)</span>
       </button>
-      <button type="button" onclick="switchAdminModule('teachers', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
+      <button type="button" data-module="teachers" onclick="switchAdminModule('teachers', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
         <i class="ph ph-chalkboard-teacher text-lg text-indigo-500"></i><span>शिक्षक एवं वर्ग शिक्षक</span>
       </button>
-      <button type="button" onclick="switchAdminModule('timetable', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
+      <button type="button" data-module="timetable" onclick="switchAdminModule('timetable', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
         <i class="ph ph-calendar-check text-lg text-emerald-500"></i><span>समय-सारणी एवं कैलेंडर</span>
       </button>
-      <button type="button" onclick="switchAdminModule('settings', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
-        <i class="ph ph-sliders text-lg text-sky-500"></i><span>वेबसाइट सेटिंग्स एवं प्रपत्र</span>
+      <button type="button" data-module="settings" onclick="switchAdminModule('settings', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
+        <i class="ph ph-sliders text-lg text-sky-500"></i><span>सेटिंग्स, प्रपत्र एवं पोर्टल</span>
       </button>
-      <button type="button" onclick="switchAdminModule('users', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
+      <button type="button" data-module="users" onclick="switchAdminModule('users', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2.5">
         <i class="ph ph-users-three text-lg text-rose-500"></i><span>प्रशासक खाते एवं लॉग</span>
       </button>
     </aside>
@@ -93,6 +96,25 @@
           <div class="t-surface border rounded-2xl p-4">
             <span class="text-xs font-bold t-text-muted">कैलेंडर कार्यक्रम</span>
             <div id="statUpcomingEvents" class="text-2xl font-black text-sky-600 mt-1">--</div>
+          </div>
+        </div>
+
+        <!-- Quick Data Management Actions -->
+        <div class="t-surface border rounded-3xl p-5 space-y-3">
+          <h2 class="text-base font-black">त्वरित डेटा प्रबंधन (जोड़ें / संपादित करें / हटाएं)</h2>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="openAdminModuleByName('notices')" class="px-3.5 py-2 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i class="ph ph-plus-circle"></i><span>सूचना जोड़ें / हटाएं</span>
+            </button>
+            <button type="button" onclick="openAdminModuleByName('teachers')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i class="ph ph-plus-circle"></i><span>शिक्षक / वर्ग शिक्षक प्रबंधित करें</span>
+            </button>
+            <button type="button" onclick="openAdminModuleByName('timetable')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i class="ph ph-plus-circle"></i><span>समय-सारणी व कैलेंडर</span>
+            </button>
+            <button type="button" onclick="openAdminModuleByName('settings')" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i class="ph ph-sliders"></i><span>सेटिंग्स, प्रपत्र व लिंक</span>
+            </button>
           </div>
         </div>
 
@@ -122,11 +144,11 @@
           <form id="adminNoticeForm" onsubmit="saveNoticeRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <input type="hidden" id="noticeEditId" />
             <div class="sm:col-span-2">
-              <label class="block text-xs font-extrabold mb-1">सूचना शीर्षक *</label>
-              <input type="text" id="noticeTitleInput" required class="t-subtle border w-full rounded-xl px-3.5 py-2.5 text-sm font-bold" />
+              <label for="noticeTitleInput" class="block text-xs font-extrabold mb-1">सूचना शीर्षक *</label>
+              <input type="text" id="noticeTitleInput" required placeholder="सूचना का शीर्षक लिखें" class="t-subtle border w-full rounded-xl px-3.5 py-2.5 text-sm font-bold" />
             </div>
             <div>
-              <label class="block text-xs font-extrabold mb-1">श्रेणी (Category)</label>
+              <label for="noticeCategoryInput" class="block text-xs font-extrabold mb-1">श्रेणी (Category)</label>
               <select id="noticeCategoryInput" class="t-subtle border w-full rounded-xl px-3.5 py-2.5 text-sm font-bold">
                 <option value="General">सामान्य (General)</option>
                 <option value="Examination">परीक्षा (Examination)</option>
@@ -136,34 +158,37 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-extrabold mb-1">प्रकाशन तिथि</label>
+              <label for="noticeDateInput" class="block text-xs font-extrabold mb-1">प्रकाशन तिथि *</label>
               <input type="date" id="noticeDateInput" required class="t-subtle border w-full rounded-xl px-3.5 py-2.5 text-sm font-bold" />
             </div>
             <div>
-              <label class="block text-xs font-extrabold mb-1">समाप्ति तिथि (वैकल्पिक)</label>
+              <label for="noticeExpiryInput" class="block text-xs font-extrabold mb-1">समाप्ति तिथि (वैकल्पिक)</label>
               <input type="date" id="noticeExpiryInput" class="t-subtle border w-full rounded-xl px-3.5 py-2.5 text-sm font-bold" />
             </div>
             <div>
-              <label class="block text-xs font-extrabold mb-1">PDF / दस्तावेज़ लिंक (वैकल्पिक)</label>
+              <label for="noticeAttachmentInput" class="block text-xs font-extrabold mb-1">PDF / दस्तावेज़ लिंक (वैकल्पिक)</label>
               <input type="url" id="noticeAttachmentInput" placeholder="https://..." class="t-subtle border w-full rounded-xl px-3.5 py-2.5 text-sm font-bold" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-xs font-extrabold mb-1">सूचना विवरण *</label>
-              <textarea id="noticeDescInput" rows="3" required class="t-subtle border w-full rounded-xl px-3.5 py-2.5 text-sm font-medium"></textarea>
+              <label for="noticeDescInput" class="block text-xs font-extrabold mb-1">सूचना विवरण *</label>
+              <textarea id="noticeDescInput" rows="3" required placeholder="सूचना का पूरा विवरण लिखें..." class="t-subtle border w-full rounded-xl px-3.5 py-2.5 text-sm font-medium"></textarea>
             </div>
             <div class="sm:col-span-2 flex flex-wrap items-center gap-5 text-xs font-extrabold">
               <label class="flex items-center gap-2"><input type="checkbox" id="noticeImportantInput" /> महत्वपूर्ण चिह्नित करें</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="noticePublishedInput" checked /> तुरंत प्रकाशित करें</label>
             </div>
-            <div class="sm:col-span-2 flex gap-2">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-saffron-500 text-white text-xs font-extrabold">सूचना सहेजें</button>
-              <button type="button" onclick="resetNoticeForm()" class="t-subtle border px-4 py-2.5 rounded-xl text-xs font-extrabold">रीसेट</button>
+            <div class="sm:col-span-2 flex flex-wrap gap-2">
+              <button type="submit" id="noticeSubmitBtn" class="px-5 py-2.5 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-white text-xs font-extrabold transition">सूचना सहेजें</button>
+              <button type="button" onclick="resetNoticeForm()" class="t-subtle border px-4 py-2.5 rounded-xl text-xs font-extrabold hover:border-saffron-500 transition">रीसेट</button>
             </div>
           </form>
         </div>
 
         <div class="t-surface border rounded-3xl p-6 space-y-3">
-          <h3 class="text-base font-black">सभी सूचनाएं</h3>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-black">सभी सूचनाएं</h3>
+            <span id="adminNoticesCount" class="text-xs font-extrabold t-text-muted"></span>
+          </div>
           <div class="overflow-x-auto rounded-2xl border t-border">
             <table class="w-full text-xs text-left">
               <thead class="t-subtle border-b t-border font-extrabold">
@@ -185,7 +210,7 @@
       <!-- MODULE 3: TEACHERS & CLASS TEACHERS -->
       <section id="mod-teachers" class="admin-module-panel space-y-6">
         <div class="t-surface border rounded-3xl p-6 space-y-4">
-          <h2 class="text-lg font-black">वर्ग शिक्षक आवंटन (Class Teacher Assignment)</h2>
+          <h2 id="ctFormHeading" class="text-lg font-black">वर्ग शिक्षक आवंटन जोड़ें / बदलें (Class Teacher Assignment)</h2>
           <form id="adminClassTeacherForm" onsubmit="saveClassTeacherAssignment(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input type="hidden" id="ctEditId" />
             <select id="ctClassInput" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold">
@@ -196,13 +221,17 @@
             </select>
             <input type="text" id="ctSectionInput" required placeholder="सेक्शन (जैसे: A, B, Boys, Model)" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
             <select id="ctStreamInput" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold">
-              <option value="General">General</option>
-              <option value="SCIENCE">SCIENCE</option>
-              <option value="ARTS">ARTS</option>
+              <option value="General">General (सामान्य)</option>
+              <option value="SCIENCE">SCIENCE (विज्ञान)</option>
+              <option value="ARTS">ARTS (कला)</option>
+              <option value="COMMERCE">COMMERCE (वाणिज्य)</option>
             </select>
             <input type="text" id="ctTeacherNameInput" required placeholder="वर्ग शिक्षक का पूरा नाम" class="sm:col-span-2 t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
-            <input type="text" id="ctYearInput" value="2026-27" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
-            <button type="submit" class="sm:col-span-3 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">वर्ग शिक्षक अपडेट करें</button>
+            <input type="text" id="ctYearInput" value="2026-27" placeholder="शैक्षणिक सत्र" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <div class="sm:col-span-3 flex flex-wrap gap-2">
+              <button type="submit" id="ctSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">वर्ग शिक्षक सहेजें</button>
+              <button type="button" onclick="resetClassTeacherForm()" class="t-subtle border px-4 py-2.5 rounded-xl text-xs font-extrabold">रीसेट</button>
+            </div>
           </form>
 
           <div class="overflow-x-auto rounded-2xl border t-border">
@@ -213,6 +242,7 @@
                   <th class="px-3 py-2">कक्षा / सेक्शन</th>
                   <th class="px-3 py-2">वर्ग शिक्षक</th>
                   <th class="px-3 py-2">सत्र</th>
+                  <th class="px-3 py-2 text-center">स्थिति</th>
                   <th class="px-3 py-2 text-right">कार्य</th>
                 </tr>
               </thead>
@@ -222,16 +252,19 @@
         </div>
 
         <div class="t-surface border rounded-3xl p-6 space-y-4">
-          <h2 class="text-lg font-black">शिक्षक प्रोफ़ाइल प्रबंधन (Teachers Directory)</h2>
+          <h2 id="teacherFormHeading" class="text-lg font-black">शिक्षक प्रोफ़ाइल जोड़ें / संपादित करें (Teachers Directory)</h2>
           <form id="adminTeacherForm" onsubmit="saveTeacherRecord(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input type="hidden" id="teacherEditId" />
-            <input type="text" id="teacherNameInput" required placeholder="शिक्षक का नाम" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <input type="text" id="teacherNameInput" required placeholder="शिक्षक का नाम *" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
             <input type="text" id="teacherDesigInput" placeholder="पदनाम (जैसे: वरीय शिक्षक)" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
             <input type="text" id="teacherSubjectInput" placeholder="विषय" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
             <input type="text" id="teacherQualInput" placeholder="योग्यता" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
             <input type="url" id="teacherPhotoInput" placeholder="फोटो URL (वैकल्पिक)" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
             <label class="flex items-center gap-2 text-xs font-extrabold px-2"><input type="checkbox" id="teacherActiveInput" checked /> सक्रिय शिक्षक</label>
-            <button type="submit" class="sm:col-span-3 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-extrabold">शिक्षक विवरण सहेजें</button>
+            <div class="sm:col-span-3 flex flex-wrap gap-2">
+              <button type="submit" id="teacherSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-saffron-500 text-white text-xs font-extrabold transition">शिक्षक विवरण सहेजें</button>
+              <button type="button" onclick="resetTeacherForm()" class="t-subtle border px-4 py-2.5 rounded-xl text-xs font-extrabold">रीसेट</button>
+            </div>
           </form>
 
           <div class="overflow-x-auto rounded-2xl border t-border">
@@ -255,18 +288,22 @@
       <!-- MODULE 4: TIMETABLE & CALENDAR -->
       <section id="mod-timetable" class="admin-module-panel space-y-6">
         <div class="t-surface border rounded-3xl p-6 space-y-4">
-          <h2 class="text-lg font-black">परीक्षा समय-सारणी प्रबंधन (Timetable)</h2>
+          <h2 id="ttFormHeading" class="text-lg font-black">परीक्षा समय-सारणी प्रबंधन (Timetable)</h2>
           <form id="adminTimetableForm" onsubmit="saveTimetableEntry(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input type="hidden" id="ttEditId" />
             <select id="ttClassInput" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold">
               <option value="IX">कक्षा 9वीं (IX)</option>
               <option value="X">कक्षा 10वीं (X)</option>
               <option value="XI">कक्षा 11वीं (XI)</option>
               <option value="XII">कक्षा 12वीं (XII)</option>
             </select>
-            <input type="text" id="ttDayInput" required placeholder="तिथि एवं दिन" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <input type="text" id="ttDayInput" required placeholder="तिथि एवं दिन (जैसे: 21.09.2026)" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
             <input type="text" id="ttFirstInput" required placeholder="प्रथम पाली विषय" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
             <input type="text" id="ttSecondInput" placeholder="द्वितीय पाली विषय" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
-            <button type="submit" class="sm:col-span-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">समय-सारणी पंक्ति जोड़ें</button>
+            <div class="sm:col-span-4 flex flex-wrap gap-2">
+              <button type="submit" id="ttSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">समय-सारणी सहेजें</button>
+              <button type="button" onclick="resetTimetableForm()" class="t-subtle border px-4 py-2.5 rounded-xl text-xs font-extrabold">रीसेट</button>
+            </div>
           </form>
           <div class="overflow-x-auto rounded-2xl border t-border">
             <table class="w-full text-xs text-left">
@@ -279,8 +316,9 @@
         </div>
 
         <div class="t-surface border rounded-3xl p-6 space-y-4">
-          <h2 class="text-lg font-black">शैक्षणिक कैलेंडर कार्यक्रम (Academic Calendar)</h2>
+          <h2 id="calFormHeading" class="text-lg font-black">शैक्षणिक कैलेंडर कार्यक्रम (Academic Calendar)</h2>
           <form id="adminCalendarForm" onsubmit="saveCalendarEvent(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input type="hidden" id="calEditId" />
             <input type="date" id="calDateInput" required class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
             <input type="text" id="calTitleInput" required placeholder="कार्यक्रम / अवकाश शीर्षक" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
             <select id="calCategoryInput" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold">
@@ -290,7 +328,10 @@
               <option value="PTM">PTM बैठक</option>
             </select>
             <input type="text" id="calDescInput" placeholder="संक्षिप्त विवरण" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
-            <button type="submit" class="sm:col-span-4 py-2.5 rounded-xl bg-purple-600 text-white text-xs font-extrabold">कैलेंडर में जोड़ें</button>
+            <div class="sm:col-span-4 flex flex-wrap gap-2">
+              <button type="submit" id="calSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold transition">कैलेंडर में सहेजें</button>
+              <button type="button" onclick="resetCalendarForm()" class="t-subtle border px-4 py-2.5 rounded-xl text-xs font-extrabold">रीसेट</button>
+            </div>
           </form>
           <div class="overflow-x-auto rounded-2xl border t-border">
             <table class="w-full text-xs text-left">
@@ -303,10 +344,15 @@
         </div>
       </section>
 
-      <!-- MODULE 5: SETTINGS & FORMS -->
+      <!-- MODULE 5: SETTINGS, FORMS & QUICK LINKS -->
       <section id="mod-settings" class="admin-module-panel space-y-6">
         <div class="t-surface border rounded-3xl p-6 space-y-4">
           <h2 class="text-lg font-black">वेबसाइट सेटिंग्स (Website Settings)</h2>
+          <form id="adminAddSettingForm" onsubmit="addNewSettingRecord(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="newSettingKeyInput" required placeholder="नई Setting Key (जैसे: schoolEmail)" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-mono font-bold" />
+            <input type="text" id="newSettingValueInput" required placeholder="सेटिंग का मान (Value)" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <button type="submit" id="addSettingSubmitBtn" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">+ नई सेटिंग जोड़ें</button>
+          </form>
           <div class="overflow-x-auto rounded-2xl border t-border">
             <table class="w-full text-xs text-left">
               <thead class="t-subtle border-b t-border font-extrabold">
@@ -318,8 +364,9 @@
         </div>
 
         <div class="t-surface border rounded-3xl p-6 space-y-4">
-          <h2 class="text-lg font-black">डाउनलोड प्रपत्र प्रबंधन (Forms & PDFs)</h2>
+          <h2 id="formAddHeading" class="text-lg font-black">डाउनलोड प्रपत्र प्रबंधन (Forms & PDFs)</h2>
           <form id="adminFormAdd" onsubmit="saveFormRecord(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input type="hidden" id="formEditId" />
             <select id="formCatInput" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold">
               <option value="Class 9">Class 9</option>
               <option value="Class 10">Class 10</option>
@@ -330,7 +377,10 @@
             <input type="text" id="formNameInput" required placeholder="प्रपत्र का नाम" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
             <input type="text" id="formDescInput" placeholder="विवरण" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
             <input type="url" id="formUrlInput" required placeholder="PDF लिंक (https://...)" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
-            <button type="submit" class="sm:col-span-4 py-2.5 rounded-xl bg-sky-600 text-white text-xs font-extrabold">प्रपत्र जोड़ें</button>
+            <div class="sm:col-span-4 flex flex-wrap gap-2">
+              <button type="submit" id="formSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition">प्रपत्र सहेजें</button>
+              <button type="button" onclick="resetFormAddForm()" class="t-subtle border px-4 py-2.5 rounded-xl text-xs font-extrabold">रीसेट</button>
+            </div>
           </form>
           <div class="overflow-x-auto rounded-2xl border t-border">
             <table class="w-full text-xs text-left">
@@ -341,10 +391,42 @@
             </table>
           </div>
         </div>
+
+        <div class="t-surface border rounded-3xl p-6 space-y-4">
+          <h2 id="quickLinkHeading" class="text-lg font-black">वेब पोर्टल एवं त्वरित लिंक प्रबंधन (Quick Links)</h2>
+          <form id="adminQuickLinkForm" onsubmit="saveQuickLinkRecord(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input type="hidden" id="qlEditId" />
+            <select id="qlCatInput" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold">
+              <option value="School">विद्यालय पोर्टल (School)</option>
+              <option value="Government">सरकारी पोर्टल (Government)</option>
+            </select>
+            <input type="text" id="qlTitleInput" required placeholder="पोर्टल का नाम *" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <input type="text" id="qlDescInput" placeholder="संक्षिप्त विवरण" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <input type="url" id="qlUrlInput" required placeholder="वेबसाइट लिंक (https://...)" class="t-subtle border rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <div class="sm:col-span-4 flex flex-wrap gap-2">
+              <button type="submit" id="qlSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-white text-xs font-extrabold transition">पोर्टल लिंक सहेजें</button>
+              <button type="button" onclick="resetQuickLinkForm()" class="t-subtle border px-4 py-2.5 rounded-xl text-xs font-extrabold">रीसेट</button>
+            </div>
+          </form>
+          <div class="overflow-x-auto rounded-2xl border t-border">
+            <table class="w-full text-xs text-left">
+              <thead class="t-subtle border-b t-border font-extrabold">
+                <tr><th class="px-3 py-2">श्रेणी</th><th class="px-3 py-2">पोर्टल नाम</th><th class="px-3 py-2">लिंक</th><th class="px-3 py-2 text-right">कार्य</th></tr>
+              </thead>
+              <tbody id="adminQuickLinksTbody" class="divide-y t-border"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
-      <!-- MODULE 6: SUPER ADMIN USERS -->
+      <!-- MODULE 6: SUPER ADMIN USERS & FULL LOG -->
       <section id="mod-users" class="admin-module-panel space-y-6">
+        <div id="nonSuperAdminNotice" class="hidden t-surface border border-amber-500/40 rounded-3xl p-6 text-center space-y-2">
+          <i class="ph ph-lock-key text-3xl text-amber-500"></i>
+          <h2 class="text-base font-black">प्रशासक खाता प्रबंधन (केवल Super Admin हेतु)</h2>
+          <p class="t-text-muted text-xs font-semibold">नए प्रशासक खाते बनाने या हटाने की अनुमति केवल <strong>Super Admin</strong> भूमिका को प्राप्त है।</p>
+        </div>
+
         <div id="superAdminUsersSection" class="t-surface border rounded-3xl p-6 space-y-4">
           <h2 class="text-lg font-black">प्रशासक खाते एवं भूमिका प्रबंधन (Super Admin Only)</h2>
           <form id="createAdminUserForm" onsubmit="createNewAdminAccount(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -357,7 +439,7 @@
               <option value="Viewer">Viewer</option>
               <option value="Super Admin">Super Admin</option>
             </select>
-            <button type="submit" class="sm:col-span-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold">नया प्रशासक खाता बनाएं</button>
+            <button type="submit" id="createAdminSubmitBtn" class="sm:col-span-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition">नया प्रशासक खाता बनाएं</button>
           </form>
 
           <div class="overflow-x-auto rounded-2xl border t-border">
@@ -373,7 +455,30 @@
     </main>
   </div>
 
+  <!-- In-App Toast Notification (No browser alert popups) -->
+  <div id="adminToast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-2xl border text-xs font-extrabold flex items-center gap-2.5"></div>
+
+  <!-- In-App Delete Confirmation Modal (No browser confirm popups) -->
+  <div id="adminConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="t-surface border rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 flex items-center justify-center text-xl shrink-0">
+          <i class="ph ph-trash"></i>
+        </div>
+        <div>
+          <h3 id="adminConfirmTitle" class="text-base font-black">डेटा हटाने की पुष्टि</h3>
+          <p id="adminConfirmMessage" class="t-text-sec text-xs font-semibold mt-1"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" id="adminConfirmCancelBtn" class="t-subtle border px-4 py-2 rounded-xl text-xs font-extrabold">रद्द करें</button>
+        <button type="button" id="adminConfirmOkBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">हाँ, हटाएं</button>
+      </div>
+    </div>
+  </div>
+
   <script src="../js/config.js"></script>
+  <script src="../js/data.js"></script>
   <script src="../js/theme.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/notice-manager.js"></script>

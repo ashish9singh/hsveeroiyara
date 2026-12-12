@@ -125,8 +125,8 @@
           <h1 class="text-base sm:text-lg lg:text-xl font-extrabold tracking-tight leading-tight truncate group-hover:text-saffron-500 transition-colors" data-setting="schoolNameHi">
             सरस्वती विद्या निकेतन, धनरुआ
           </h1>
-          <p class="t-text-muted text-[11px] sm:text-xs font-bold truncate" data-setting="schoolOfficialNameHi">
-            राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना) • स्थापना 1942
+          <p class="t-text-muted text-[11px] sm:text-xs font-bold truncate">
+            <span data-setting="schoolOfficialNameHi">राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)</span> • स्थापना <span data-setting="establishedYear">1942</span>
           </p>
         </div>
       </a>
@@ -528,7 +528,7 @@
             <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-xl shrink-0"><i class="ph ph-whatsapp-logo"></i></div>
             <div><h3 class="font-extrabold text-sm">व्हाट्सएप करें</h3><p class="text-emerald-600 text-xs font-extrabold" data-setting="phoneWhatsApp">+91 7257805724</p></div>
           </a>
-          <a href="mailto:hsveer1942@gmail.com" class="tilt-card t-surface border rounded-2xl p-4 flex items-center gap-3.5 hover:border-sky-500 transition">
+          <a data-setting-mailto="schoolEmail" href="mailto:hsveer1942@gmail.com" class="tilt-card t-surface border rounded-2xl p-4 flex items-center gap-3.5 hover:border-sky-500 transition">
             <div class="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-600 flex items-center justify-center text-xl shrink-0"><i class="ph ph-envelope-simple"></i></div>
             <div class="min-w-0"><h3 class="font-extrabold text-sm">ईमेल भेजें</h3><p class="t-text-muted text-xs font-medium truncate" data-setting="schoolEmail">hsveer1942@gmail.com</p></div>
           </a>
@@ -554,6 +554,7 @@
           <button type="button" data-cat="all" onclick="filterNotices('all', this)" class="notice-fbtn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-saffron-500 text-white">सभी सूचनाएं</button>
           <button type="button" data-cat="general" onclick="filterNotices('general', this)" class="notice-fbtn t-subtle border px-3.5 py-1.5 rounded-full text-xs font-extrabold">सामान्य</button>
           <button type="button" data-cat="exam" onclick="filterNotices('exam', this)" class="notice-fbtn t-subtle border px-3.5 py-1.5 rounded-full text-xs font-extrabold">परीक्षा</button>
+          <button type="button" data-cat="admission" onclick="filterNotices('admission', this)" class="notice-fbtn t-subtle border px-3.5 py-1.5 rounded-full text-xs font-extrabold">नामांकन</button>
           <button type="button" data-cat="urgent" onclick="filterNotices('urgent', this)" class="notice-fbtn t-subtle border px-3.5 py-1.5 rounded-full text-xs font-extrabold">आवश्यक</button>
           <button type="button" data-cat="holiday" onclick="filterNotices('holiday', this)" class="notice-fbtn t-subtle border px-3.5 py-1.5 rounded-full text-xs font-extrabold">अवकाश</button>
         </div>
@@ -578,8 +579,11 @@
       <div class="t-surface border rounded-3xl p-6 sm:p-8 space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b t-border pb-4">
           <div>
-            <h3 class="text-lg sm:text-xl font-black">वर्ग शिक्षक निर्देशिका (Class Teachers)</h3>
-            <p class="t-text-muted text-xs mt-0.5 font-semibold">Google Sheets CMS से अद्यतन योग्य शिक्षक सूची</p>
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-lg sm:text-xl font-black">वर्ग शिक्षक निर्देशिका (Class Teachers)</h3>
+              <span id="dirVisibleCount" class="px-2.5 py-0.5 rounded-full bg-saffron-500/15 text-saffron-600 text-[11px] font-extrabold">कुल प्रदर्शित: 24</span>
+            </div>
+            <p class="t-text-muted text-xs mt-0.5 font-semibold">लाइव विद्यालय डेटाबेस से अद्यतन योग्य शिक्षक सूची</p>
           </div>
           <div class="flex flex-wrap gap-2.5">
             <select id="dirClassFilter" onchange="renderDirectoryTable()" class="t-subtle border rounded-xl px-3 py-2 text-xs sm:text-sm font-bold">
@@ -722,7 +726,12 @@
           <div>
             <span class="text-xs font-extrabold text-emerald-600">डिजिटल अंकपत्र पोर्टल</span>
             <h2 class="text-2xl font-black mt-1">छात्र परीक्षा परिणाम एवं प्रगति पत्र</h2>
-            <p class="t-text-muted text-xs font-semibold mt-1">अंग्रेजी CAPITAL अक्षरों में छात्र का नाम एवं 4-अंकीय सत्यापन पिन दर्ज करें (डेमो: AARAV SHARMA / 1001)</p>
+            <p class="t-text-muted text-xs font-semibold mt-1">अंग्रेजी CAPITAL अक्षरों में छात्र का नाम एवं 4-अंकीय सत्यापन पिन दर्ज करें</p>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <span class="text-[11px] font-bold t-text-muted">डेमो परीक्षण:</span>
+              <button type="button" onclick="fillDemoResult('AARAV SHARMA', '1001')" class="t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-extrabold hover:border-saffron-500 transition">AARAV SHARMA (1001)</button>
+              <button type="button" onclick="fillDemoResult('PRIYA PATEL', '1002')" class="t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-extrabold hover:border-saffron-500 transition">PRIYA PATEL (1002)</button>
+            </div>
           </div>
           <form id="resultSearchForm" class="space-y-4">
             <div class="space-y-1.5">
@@ -902,6 +911,7 @@
           </div>
         </div>
       </div>
+      <div id="calendarSelectedInfo" class="hidden t-surface border-2 border-saffron-500/40 rounded-2xl p-4 shadow-sm"></div>
       <div id="calendarMonthsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
     </div>
 
@@ -1018,13 +1028,13 @@
             </div>
           </div>
           <p class="t-text-muted text-xs leading-relaxed font-medium">
-            स्थापना 1942 • बिहार विद्यालय परीक्षा समिति (BSEB) से संबद्ध • माध्यमिक कोड: 71109 | उच्च माध्यमिक कोड: 17194 | यू-डाइस: 10281301505
+            स्थापना <span data-setting="establishedYear">1942</span> • बिहार विद्यालय परीक्षा समिति (BSEB) से संबद्ध • माध्यमिक कोड: <span data-setting="bsebSecondaryCode">71109</span> | उच्च माध्यमिक कोड: <span data-setting="bsebHigherSecondaryCode">17194</span> | यू-डाइस: <span data-setting="udiseCode">10281301505</span>
           </p>
           <div class="flex flex-wrap gap-2 pt-1">
-            <a data-setting="whatsappChannelUrl" href="https://whatsapp.com/channel/0029Vb6pCEc72WU4Pax9CM35" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5">
+            <a data-setting="whatsappChannelUrl" href="https://whatsapp.com/channel/0029Vb6pCEc72WU4Pax9CM35" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5">
               <i class="ph ph-whatsapp-logo"></i> आधिकारिक व्हाट्सएप चैनल
             </a>
-            <a href="mailto:hsveer1942@gmail.com" class="t-surface border px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+            <a data-setting-mailto="schoolEmail" href="mailto:hsveer1942@gmail.com" class="t-surface border px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
               <i class="ph ph-envelope-simple text-saffron-500"></i> <span data-setting="schoolEmail">hsveer1942@gmail.com</span>
             </a>
           </div>

@@ -13,7 +13,7 @@ function updateSyncStatusBadge(state, message) {
   badges.forEach((el) => {
     el.className = `cms-sync-badge sync-pill ${state}`;
     const dotColor = state === "live" ? "bg-emerald-500" : state === "cached" ? "bg-amber-500" : "bg-rose-500";
-    el.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${message}</span>`;
+    el.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${escapeHtml(message)}</span>`;
   });
 }
 
@@ -23,12 +23,22 @@ function applyWebsiteSettingsToDom(settingsMap) {
 
   document.querySelectorAll("[data-setting]").forEach((el) => {
     const key = el.getAttribute("data-setting");
-    if (s[key]) {
-      if (el.tagName === "A" && key.endsWith("Url")) {
-        el.href = s[key];
-      } else {
-        el.textContent = s[key];
-      }
+    const val = s[key];
+    if (val === undefined || val === null || val === "") return;
+
+    if (el.tagName === "A" && key.endsWith("Url")) {
+      const cleaned = safeUrl(val, "");
+      if (cleaned) el.href = cleaned;
+    } else {
+      el.textContent = String(val);
+    }
+  });
+
+  document.querySelectorAll("[data-setting-mailto]").forEach((el) => {
+    const key = el.getAttribute("data-setting-mailto");
+    const email = String(s[key] || "").trim();
+    if (email && email.includes("@")) {
+      el.href = `mailto:${email}`;
     }
   });
 }
@@ -36,31 +46,40 @@ function applyWebsiteSettingsToDom(settingsMap) {
 function applyCmsPayload(payload) {
   if (!payload || typeof payload !== "object") return;
 
-  if (Array.isArray(payload.notices) && payload.notices.length > 0) {
-    noticeList = payload.notices;
-  }
-  if (Array.isArray(payload.classTeachers) && payload.classTeachers.length > 0) {
-    classTeacherList = payload.classTeachers;
-  }
-  if (Array.isArray(payload.timetable) && payload.timetable.length > 0) {
-    timetableList = payload.timetable;
-  }
-  if (Array.isArray(payload.forms) && payload.forms.length > 0) {
-    formsList = payload.forms;
-  }
-  if (Array.isArray(payload.quickLinks) && payload.quickLinks.length > 0) {
-    quickLinksList = payload.quickLinks;
-  }
-  if (Array.isArray(payload.calendarEvents) && payload.calendarEvents.length > 0) {
-    applyDynamicCalendarEvents(payload.calendarEvents);
-  }
+  noticeList = (Array.isArray(payload.notices) && payload.notices.length > 0)
+    ? payload.notices
+    : [...DEFAULT_NOTICES];
+
+  classTeacherList = (Array.isArray(payload.classTeachers) && payload.classTeachers.length > 0)
+    ? payload.classTeachers
+    : [...DEFAULT_TEACHERS_AND_CLASSES];
+
+  timetableList = (Array.isArray(payload.timetable) && payload.timetable.length > 0)
+    ? payload.timetable
+    : [...DEFAULT_TIMETABLE];
+
+  formsList = (Array.isArray(payload.forms) && payload.forms.length > 0)
+    ? payload.forms
+    : [...DEFAULT_FORMS];
+
+  quickLinksList = (Array.isArray(payload.quickLinks) && payload.quickLinks.length > 0)
+    ? payload.quickLinks
+    : [...DEFAULT_QUICK_LINKS];
+
+  applyDynamicCalendarEvents(Array.isArray(payload.calendarEvents) ? payload.calendarEvents : []);
+
   if (payload.settings && typeof payload.settings === "object") {
     applyWebsiteSettingsToDom(payload.settings);
+  } else {
+    applyWebsiteSettingsToDom(DEFAULT_SCHOOL_SETTINGS);
   }
 
   renderHomepagePinnedNotices();
   renderNoticesGrid();
   renderDirectoryTable();
+  if (document.getElementById("finderClass")?.value) {
+    handleClassDropdownChange();
+  }
   renderTimetableByClass(activeTimetableClass);
   renderFormsSection();
   renderWebPortals();
@@ -70,7 +89,6 @@ function applyCmsPayload(payload) {
 async function syncPublicCmsData(forceRefresh = false) {
   if (isCmsLoading) return;
 
-  // Check if Apps Script URL is configured
   const apiUrl = APP_CONFIG.googleAppsScriptUrl;
   const isConfigured = apiUrl && !apiUrl.includes("REPLACE_WITH_DEPLOYED");
 
@@ -86,7 +104,7 @@ async function syncPublicCmsData(forceRefresh = false) {
   }
 
   if (!isConfigured) {
-    updateSyncStatusBadge("cached", "स्थानीय विद्यालय डेटा सक्रिय (Apps Script सेटअप प्रतीक्षारत)");
+    updateSyncStatusBadge("cached", "स्थानीय विद्यालय डेटा सक्रिय");
     return;
   }
 
@@ -95,7 +113,7 @@ async function syncPublicCmsData(forceRefresh = false) {
   }
 
   isCmsLoading = true;
-  updateSyncStatusBadge("cached", "Google Sheets से लाइव डेटा लोड हो रहा है...");
+  updateSyncStatusBadge("cached", "लाइव डेटा लोड हो रहा है...");
 
   try {
     const response = await fetch(`${apiUrl}?action=getPublicBundle&_t=${Date.now()}`, {
@@ -110,7 +128,7 @@ async function syncPublicCmsData(forceRefresh = false) {
       localStorage.setItem(APP_CONFIG.storageKeys.cmsCacheTimestamp, String(Date.now()));
       applyCmsPayload(result.data);
       const timeLabel = new Date().toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
-      updateSyncStatusBadge("live", `लाइव Google Sheets डेटा जुड़ा हुआ है (${timeLabel})`);
+      updateSyncStatusBadge("live", `लाइव डेटा जुड़ा हुआ है (${timeLabel})`);
     } else {
       throw new Error(result?.error || "अमान्य सर्वर प्रतिक्रिया");
     }
@@ -118,8 +136,8 @@ async function syncPublicCmsData(forceRefresh = false) {
     updateSyncStatusBadge(
       "error",
       cachedRaw
-        ? "लाइव सर्वर अनुपलब्ध — कैश्ड डेटा प्रदर्शित हो रहा है"
-        : "लाइव सिंक विफल — अंतर्निहित विद्यालय डेटा प्रदर्शित हो रहा है"
+        ? "लाइव सर्वर अनुपलब्ध — कैश्ड डेटा सक्रिय"
+        : "स्थानीय विद्यालय डेटा प्रदर्शित हो रहा है"
     );
   } finally {
     isCmsLoading = false;
@@ -161,7 +179,7 @@ function initApaarSearchForm() {
     try {
       const apiUrl = APP_CONFIG.googleAppsScriptUrl;
       if (!apiUrl || apiUrl.includes("REPLACE_WITH_DEPLOYED")) {
-        throw new Error("कृपया पहले config.js में Google Apps Script Web App URL सेट करें या नीचे दिए गए आधिकारिक Apps Script पोर्टल का उपयोग करें।");
+        throw new Error("कृपया पहले config.js में Google Apps Script Web App URL सेट करें या ऊपर दिए गए आधिकारिक Apps Script पोर्टल का उपयोग करें।");
       }
 
       const res = await fetch(apiUrl, {
@@ -174,6 +192,9 @@ function initApaarSearchForm() {
         })
       });
 
+      if (!res.ok) {
+        throw new Error(`सर्वर त्रुटि (HTTP ${res.status})`);
+      }
       const data = await res.json();
       if (!data.ok || !data.record) {
         throw new Error(data.error || "कोई मिलान अभिलेख नहीं मिला। कृपया आधार के अनुसार सटीक नाम एवं अंतिम 4 अंक जांचें।");
@@ -191,15 +212,15 @@ function initApaarSearchForm() {
           ? "p-3.5 rounded-2xl bg-emerald-500/15 border-2 border-emerald-500/40"
           : "t-surface border rounded-2xl p-3.5";
         box.innerHTML = `
-          <span class="block text-[11px] font-extrabold ${isApaarCol ? "text-emerald-700" : "t-text-muted"}">${colName}</span>
-          <strong class="block text-sm sm:text-base font-black mt-0.5 break-all ${isApaarCol ? "text-emerald-700 tracking-wide" : ""}">${colVal || "—"}</strong>
+          <span class="block text-[11px] font-extrabold ${isApaarCol ? "text-emerald-700" : "t-text-muted"}">${escapeHtml(colName)}</span>
+          <strong class="block text-sm sm:text-base font-black mt-0.5 break-all ${isApaarCol ? "text-emerald-700 tracking-wide" : ""}">${escapeHtml(colVal || "—")}</strong>
         `;
         fieldsGrid.appendChild(box);
       });
 
       resCard.classList.remove("hidden");
     } catch (err) {
-      errBox.textContent = err.message;
+      errBox.textContent = err.message || "APAAR सत्यापन में त्रुटि हुई।";
       errBox.classList.remove("hidden");
     } finally {
       submitBtn.disabled = false;

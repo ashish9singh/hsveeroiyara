@@ -51,3 +51,9 @@ body {
 .t-text-sec { color: var(--text-secondary); }
 .t-text-muted { color: var(--text-muted); }
 .t-border { border-color: var(--border-light); }
+
+select option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+

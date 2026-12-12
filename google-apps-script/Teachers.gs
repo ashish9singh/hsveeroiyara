@@ -26,3 +26,18 @@ function handleUpsertClassTeacher(session, record) {
   appendActivityLog(session.adminId, "UPSERT_CLASS_TEACHER", "Class_Teachers", id, "SUCCESS");
   return jsonResponse({ ok: true, id: id });
 }
+
+function handleDeleteTeacher(session, teacherId) {
+  if (!teacherId) throw new Error("Teacher_ID अनिवार्य है।");
+  deleteSheetRowById("Teachers", "Teacher_ID", teacherId);
+  appendActivityLog(session.adminId, "DELETE_TEACHER", "Teachers", teacherId, "SUCCESS");
+  return jsonResponse({ ok: true });
+}
+
+function handleDeleteClassTeacher(session, assignmentId) {
+  if (!assignmentId) throw new Error("Assignment_ID अनिवार्य है।");
+  deleteSheetRowById("Class_Teachers", "Assignment_ID", assignmentId);
+  appendActivityLog(session.adminId, "DELETE_CLASS_TEACHER", "Class_Teachers", assignmentId, "SUCCESS");
+  return jsonResponse({ ok: true });
+}
+

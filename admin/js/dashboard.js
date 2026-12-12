@@ -12,6 +12,24 @@ function switchAdminModule(moduleId, btnEl) {
   if (btnEl) btnEl.classList.add("active");
 }
 
+function openAdminModuleByName(moduleId) {
+  const btn = document.querySelector(`.admin-sidebar-btn[data-module="${moduleId}"]`);
+  switchAdminModule(moduleId, btn);
+}
+
+async function refreshAdminDashboard() {
+  const btn = document.getElementById("adminRefreshBtn");
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ph ph-spinner animate-spin text-saffron-500"></i><span>लोड हो रहा है...</span>';
+  }
+  await loadAdminDashboardData();
+  if (btn) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ph ph-arrows-clockwise text-saffron-500"></i><span>रीफ्रेश</span>';
+  }
+}
+
 async function loadAdminDashboardData() {
   const session = getStoredAdminSession();
   if (!session) {
@@ -23,31 +41,35 @@ async function loadAdminDashboardData() {
   document.getElementById("currentAdminRoleLabel").textContent = session.role;
 
   const canWrite = session.role === "Super Admin" || session.role === "Administrator" || session.role === "Editor";
-  const canManageStructure = session.role === "Super Admin" || session.role === "Administrator";
+  const canDelete = session.role === "Super Admin" || session.role === "Administrator";
 
   try {
+    clearAdminErrorBanner();
     const res = await adminApiRequest({ action: "getAdminDashboardBundle" });
     const d = res.data || {};
 
-    document.getElementById("statPublishedNotices").textContent = (d.notices || []).filter((n) => n.Is_Published !== false && n.Is_Published !== "FALSE").length;
-    document.getElementById("statActiveTeachers").textContent = (d.teachers || []).length || (d.classTeachers || []).length;
-    document.getElementById("statTotalClasses").textContent = (d.classTeachers || []).length;
-    document.getElementById("statUpcomingEvents").textContent = (d.calendarEvents || []).length;
+    const activeNoticesCount = (d.notices || []).filter((n) => isTruthyFlag(n.Is_Published, true)).length;
+    const activeTeachersCount = (d.teachers || []).filter((t) => isTruthyFlag(t.Is_Active, true)).length;
+    const activeClassesCount = (d.classTeachers || []).filter((c) => isTruthyFlag(c.Is_Active, true)).length;
 
-    renderAdminNoticesTable(d.notices || [], canWrite);
-    renderAdminTeachersAndClasses(d.teachers || [], d.classTeachers || [], canManageStructure);
-    renderAdminTimetableAndCalendar(d.timetable || [], d.calendarEvents || [], canWrite);
+    document.getElementById("statPublishedNotices").textContent = String(activeNoticesCount);
+    document.getElementById("statActiveTeachers").textContent = String(activeTeachersCount || activeClassesCount);
+    document.getElementById("statTotalClasses").textContent = String(activeClassesCount);
+    document.getElementById("statUpcomingEvents").textContent = String((d.calendarEvents || []).length);
+
+    renderAdminNoticesTable(d.notices || [], canWrite, canDelete);
+    renderAdminTeachersAndClasses(d.teachers || [], d.classTeachers || [], canDelete, canDelete);
+    renderAdminTimetableAndCalendar(d.timetable || [], d.calendarEvents || [], canWrite, canDelete);
     renderAdminSettingsAndUsers(d, session);
   } catch (err) {
-    const banner = document.getElementById("adminGlobalError");
-    if (banner) {
-      banner.textContent = err.message;
-      banner.classList.remove("hidden");
-    }
+    showAdminErrorBanner(err.message || "डैशबोर्ड डेटा लोड करने में त्रुटि हुई।");
   }
 }
 
 window.addEventListener("DOMContentLoaded", () => {
   applyTheme(currentTheme);
+  if (typeof resetNoticeForm === "function") {
+    resetNoticeForm();
+  }
   loadAdminDashboardData();
 });

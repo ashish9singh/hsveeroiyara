@@ -60,6 +60,7 @@ function doPost(e) {
         timetable: getSheetObjects("Timetable"),
         calendarEvents: getSheetObjects("Academic_Calendar"),
         forms: getSheetObjects("Downloads_Forms"),
+        quickLinks: getSheetObjects("Quick_Links"),
         settings: getPublicSettingsMap(),
         activityLogs: getSheetObjects("Activity_Log").reverse()
       };
@@ -82,9 +83,17 @@ function doPost(e) {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
       return handleUpsertTeacher(session, body.record);
     }
+    if (action === "deleteTeacher") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
+      return handleDeleteTeacher(session, body.teacherId);
+    }
     if (action === "upsertClassTeacher") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
       return handleUpsertClassTeacher(session, body.record);
+    }
+    if (action === "deleteClassTeacher") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
+      return handleDeleteClassTeacher(session, body.assignmentId);
     }
     if (action === "upsertTimetable") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor"]);
@@ -106,6 +115,10 @@ function doPost(e) {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
       return handleUpdateSetting(session, body.key, body.value);
     }
+    if (action === "deleteSetting") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
+      return handleDeleteSetting(session, body.key);
+    }
     if (action === "upsertForm") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
       return handleUpsertForm(session, body.record);
@@ -114,6 +127,14 @@ function doPost(e) {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
       return handleDeleteForm(session, body.formId);
     }
+    if (action === "upsertQuickLink") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
+      return handleUpsertQuickLink(session, body.record);
+    }
+    if (action === "deleteQuickLink") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
+      return handleDeleteQuickLink(session, body.linkId);
+    }
     if (action === "createAdminUser") {
       const session = requireAuthorizedRole(body.token, ["Super Admin"]);
       return handleCreateAdminUser(session, body);
@@ -121,6 +142,10 @@ function doPost(e) {
     if (action === "setAdminUserActive") {
       const session = requireAuthorizedRole(body.token, ["Super Admin"]);
       return handleSetAdminUserActive(session, body.adminId, body.isActive);
+    }
+    if (action === "deleteAdminUser") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin"]);
+      return handleDeleteAdminUser(session, body.adminId);
     }
 
     return jsonResponse({ ok: false, error: "Unsupported POST action" });

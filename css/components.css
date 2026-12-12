@@ -145,3 +145,7 @@
 .sync-pill.live { background: rgba(16, 185, 129, 0.12); color: #059669; border-color: rgba(16, 185, 129, 0.3); }
 .sync-pill.cached { background: rgba(245, 158, 11, 0.12); color: #d97706; border-color: rgba(245, 158, 11, 0.3); }
 .sync-pill.error { background: rgba(239, 68, 68, 0.12); color: #dc2626; border-color: rgba(239, 68, 68, 0.3); }
+[data-theme="dark"] .sync-pill.live { color: #34d399; }
+[data-theme="dark"] .sync-pill.cached { color: #fbbf24; }
+[data-theme="dark"] .sync-pill.error { color: #f87171; }
+

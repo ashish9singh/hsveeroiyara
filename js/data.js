@@ -22,7 +22,7 @@ const DEFAULT_SCHOOL_SETTINGS = {
   bonafidePortalUrl: "https://ashish9singh.github.io/bseb/",
   filoPortalUrl: "https://script.google.com/macros/s/AKfycbx2KTS5nD3ZwNTVSJon7-YNguJlYHYsPzhJSGjJh6Rf8ZzAdUeVnFrssixdv71u3JUwjQ/exec",
   apaarScriptUrl: "https://script.google.com/macros/s/AKfycbwBgDlMWpbThHqSBKw-tmp9B16S9qonrNb-y3Vd_r-Bo6N6deD9ckwD5So6-S1T-IEP/exec",
-  tickerText: "★ कक्षा 9वीं एवं 11वीं (सत्र 2026–27) का बोर्ड पंजीकरण प्रारंभ हो चुका है • परीक्षा फल एवं नामांकन संबंधी सभी अद्यतन "सूचना" पृष्ठ पर देखें • सितम्बर 2026 परीक्षा की समय-सारणी हेतु "शैक्षिक → समय-सारणी" पर जाएं।",
+  tickerText: "★ कक्षा 9वीं एवं 11वीं (सत्र 2026–27) का बोर्ड पंजीकरण प्रारंभ हो चुका है • परीक्षा फल एवं नामांकन संबंधी सभी अद्यतन 'सूचना' पृष्ठ पर देखें • सितम्बर 2026 परीक्षा की समय-सारणी हेतु 'शैक्षिक → समय-सारणी' पर जाएं।",
   nccUnitInfo: "11 BHR बटालियन एनसीसी (ANO: डॉ. आशीष कुमार)",
   enrollmentStats: {
     boys: 648,
@@ -39,11 +39,8 @@ const DEFAULT_NOTICES = [
     Notice_Title: "कक्षा 9वीं एवं 11वीं के पंजीकरण (Registration) के संबंध में",
     Publish_Date: "2026-09-07",
     Display_Date: "7 सितम्बर 2026",
-    Notice_Description: "कक्षा 9वीं एवं 11वीं के सभी छात्र-छात्राओं को सूचित किया जाता है कि बोर्ड परीक्षा हेतु आपका पंजीकरण (Registration) प्रारंभ हो चुका है।
-इसके लिए सभी विद्यार्थी अपने संबंधित वर्ग शिक्षक (Class Teacher) से संपर्क कर आवश्यक प्रक्रिया पूरी करें तथा पंजीकरण प्रपत्र प्राप्त करें। अंतिम तिथि का इंतजार न करें।
-
-आज्ञा से,
-प्राचार्य / विद्यालय प्रशासन",
+    Notice_Description:
+      "कक्षा 9वीं एवं 11वीं के सभी छात्र-छात्राओं को सूचित किया जाता है कि बोर्ड परीक्षा हेतु आपका पंजीकरण (Registration) प्रारंभ हो चुका है।\nइसके लिए सभी विद्यार्थी अपने संबंधित वर्ग शिक्षक (Class Teacher) से संपर्क कर आवश्यक प्रक्रिया पूरी करें तथा पंजीकरण प्रपत्र प्राप्त करें। अंतिम तिथि का इंतजार न करें।\n\nआज्ञा से,\nप्राचार्य / विद्यालय प्रशासन",
     Attachment_URL: "",
     Is_Published: true,
     Is_Important: true,
@@ -55,10 +52,8 @@ const DEFAULT_NOTICES = [
     Notice_Title: "कक्षा 10वीं एवं 12वीं की परीक्षा प्रपत्र भरने के संबंध में",
     Publish_Date: "2026-09-03",
     Display_Date: "3 सितम्बर 2026",
-    Notice_Description: "कक्षा 10वीं एवं 12वीं के सभी छात्र-छात्राओं को सूचित किया जाता है कि उन्हें अपना परीक्षा प्रपत्र (Examination Form) यथाशीघ्र भरना है। सभी विद्यार्थी अपने संबंधित वर्ग शिक्षक से संपर्क कर दिनांक 10 सितम्बर 2026 तक अनिवार्य रूप से परीक्षा प्रपत्र भरना सुनिश्चित करें।
-
-आज्ञा से,
-प्राचार्य",
+    Notice_Description:
+      "कक्षा 10वीं एवं 12वीं के सभी छात्र-छात्राओं को सूचित किया जाता है कि उन्हें अपना परीक्षा प्रपत्र (Examination Form) यथाशीघ्र भरना है। सभी विद्यार्थी अपने संबंधित वर्ग शिक्षक से संपर्क कर दिनांक 10 सितम्बर 2026 तक अनिवार्य रूप से परीक्षा प्रपत्र भरना सुनिश्चित करें।\n\nआज्ञा से,\nप्राचार्य",
     Attachment_URL: "",
     Is_Published: true,
     Is_Important: true,
@@ -70,10 +65,8 @@ const DEFAULT_NOTICES = [
     Notice_Title: "कक्षा 11वीं की इंटरमीडिएट त्रैमासिक परीक्षा के संबंध में",
     Publish_Date: "2026-08-05",
     Display_Date: "5 अगस्त 2026",
-    Notice_Description: "एतद्द्वारा कक्षा 11वीं के सभी छात्र-छात्राओं को सूचित किया जाता है कि उनकी इंटरमीडिएट त्रैमासिक परीक्षा (सैद्धांतिक), 2026 का आयोजन सितम्बर 2026 में निर्धारित कार्यक्रम के अनुसार किया जाएगा। विस्तृत जानकारी हेतु अपने वर्ग शिक्षक से संपर्क करें।
-
-आज्ञा से,
-परीक्षा नियंत्रक / प्राचार्य",
+    Notice_Description:
+      "एतद्द्वारा कक्षा 11वीं के सभी छात्र-छात्राओं को सूचित किया जाता है कि उनकी इंटरमीडिएट त्रैमासिक परीक्षा (सैद्धांतिक), 2026 का आयोजन सितम्बर 2026 में निर्धारित कार्यक्रम के अनुसार किया जाएगा। विस्तृत जानकारी हेतु अपने वर्ग शिक्षक से संपर्क करें।\n\nआज्ञा से,\nपरीक्षा नियंत्रक / प्राचार्य",
     Attachment_URL: "",
     Is_Published: true,
     Is_Important: false,
@@ -85,10 +78,8 @@ const DEFAULT_NOTICES = [
     Notice_Title: "चेहल्लुम के अवसर पर विद्यालय में अवकाश सूचना",
     Publish_Date: "2026-08-01",
     Display_Date: "1 अगस्त 2026",
-    Notice_Description: "सभी विद्यार्थियों, अभिभावकों, शिक्षकों एवं कर्मचारियों को सूचित किया जाता है कि 'चेहल्लुम' के अवसर पर विद्यालय पूर्ण रूप से बंद रहेगा। अगले कार्यदिवस से विद्यालय की सभी कक्षाएं अपने पूर्व निर्धारित समय के अनुसार सुचारू रूप से चलेंगी।
-
-आज्ञा से,
-प्रधानाचार्य",
+    Notice_Description:
+      "सभी विद्यार्थियों, अभिभावकों, शिक्षकों एवं कर्मचारियों को सूचित किया जाता है कि 'चेहल्लुम' के अवसर पर विद्यालय पूर्ण रूप से बंद रहेगा। अगले कार्यदिवस से विद्यालय की सभी कक्षाएं अपने पूर्व निर्धारित समय के अनुसार सुचारू रूप से चलेंगी।\n\nआज्ञा से,\nप्रधानाचार्य",
     Attachment_URL: "",
     Is_Published: true,
     Is_Important: false,
@@ -100,8 +91,8 @@ const DEFAULT_NOTICES = [
     Notice_Title: "कक्षा 10वीं एवं 12वीं के घोषणा पत्र (Declaration Form) के संबंध में",
     Publish_Date: "2026-07-24",
     Display_Date: "24 जुलाई 2026",
-    Notice_Description: "प्रिय कक्षा 10वीं एवं 12वीं के सभी छात्र-छात्राओं, सूचित किया जाता है कि आपका घोषणा पत्र (Declaration Form) विद्यालय में आपके कक्षा शिक्षक/शिक्षिका के पास उपलब्ध है। सभी छात्र-छात्राएँ समय पर घोषणा पत्र प्राप्त कर एवं भरकर जमा करना सुनिश्चित करें।
-– विद्यालय प्रशासन",
+    Notice_Description:
+      "प्रिय कक्षा 10वीं एवं 12वीं के सभी छात्र-छात्राओं, सूचित किया जाता है कि आपका घोषणा पत्र (Declaration Form) विद्यालय में आपके कक्षा शिक्षक/शिक्षिका के पास उपलब्ध है। सभी छात्र-छात्राएँ समय पर घोषणा पत्र प्राप्त कर एवं भरकर जमा करना सुनिश्चित करें।\n– विद्यालय प्रशासन",
     Attachment_URL: "",
     Is_Published: true,
     Is_Important: true,
@@ -113,7 +104,8 @@ const DEFAULT_NOTICES = [
     Notice_Title: "हमारे आधिकारिक व्हाट्सएप चैनल से जुड़ें",
     Publish_Date: "2026-07-15",
     Display_Date: "15 जुलाई 2026",
-    Notice_Description: "अवकाश, परीक्षा समय-सारणी, परीक्षा परिणाम और विद्यालय की सभी महत्वपूर्ण सूचनाओं की त्वरित जानकारी सीधे अपने मोबाइल पर प्राप्त करने के लिए हमारे आधिकारिक व्हाट्सएप चैनल को फॉलो करें।",
+    Notice_Description:
+      "अवकाश, परीक्षा समय-सारणी, परीक्षा परिणाम और विद्यालय की सभी महत्वपूर्ण सूचनाओं की त्वरित जानकारी सीधे अपने मोबाइल पर प्राप्त करने के लिए हमारे आधिकारिक व्हाट्सएप चैनल को फॉलो करें।",
     Attachment_URL: "https://whatsapp.com/channel/0029Vb6pCEc72WU4Pax9CM35",
     Action_Label: "चैनल से जुड़ें",
     Is_Published: true,
@@ -123,54 +115,54 @@ const DEFAULT_NOTICES = [
 ];
 
 const DEFAULT_TEACHERS_AND_CLASSES = [
-  { Assignment_ID: "CT-01", Teacher_ID: "TCH-01", Class: "XI",  Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "A",     Class_Teacher_Name: "MD. MUSTAK ANSARI",      Is_Active: true },
-  { Assignment_ID: "CT-02", Teacher_ID: "TCH-02", Class: "XI",  Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "B",     Class_Teacher_Name: "SANJAY KUMAR PRAJAPATI", Is_Active: true },
-  { Assignment_ID: "CT-03", Teacher_ID: "TCH-03", Class: "XI",  Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "C",     Class_Teacher_Name: "PAPPU KUMAR DHARI",      Is_Active: true },
-  { Assignment_ID: "CT-04", Teacher_ID: "TCH-04", Class: "XI",  Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "D&E",   Class_Teacher_Name: "NUSRAT JAHAN",           Is_Active: true },
-  { Assignment_ID: "CT-05", Teacher_ID: "TCH-05", Class: "XI",  Stream: "ARTS",    Stream_Hi: "कला (Arts)",        Section: "Boys",  Class_Teacher_Name: "SANDIP KUMAR PANDIT",    Is_Active: true },
-  { Assignment_ID: "CT-06", Teacher_ID: "TCH-06", Class: "XI",  Stream: "ARTS",    Stream_Hi: "कला (Arts)",        Section: "Girls", Class_Teacher_Name: "PRITY KUMARI",           Is_Active: true },
-  { Assignment_ID: "CT-07", Teacher_ID: "TCH-07", Class: "XII", Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "A",     Class_Teacher_Name: "ANITA KUMARI",           Is_Active: true },
-  { Assignment_ID: "CT-08", Teacher_ID: "TCH-08", Class: "XII", Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "B",     Class_Teacher_Name: "MD. MINHAJUDDIN ANSARI", Is_Active: true },
-  { Assignment_ID: "CT-09", Teacher_ID: "TCH-09", Class: "XII", Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "C",     Class_Teacher_Name: "USHA KIRAN",             Is_Active: true },
-  { Assignment_ID: "CT-10", Teacher_ID: "TCH-10", Class: "XII", Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "D&E",   Class_Teacher_Name: "TRIPTI GUPTA",           Is_Active: true },
-  { Assignment_ID: "CT-11", Teacher_ID: "TCH-11", Class: "XII", Stream: "ARTS",    Stream_Hi: "कला (Arts)",        Section: "Boys",  Class_Teacher_Name: "SANJEEV KUMAR",          Is_Active: true },
-  { Assignment_ID: "CT-12", Teacher_ID: "TCH-12", Class: "XII", Stream: "ARTS",    Stream_Hi: "कला (Arts)",        Section: "Girls", Class_Teacher_Name: "PRIYANKA KUMARI",        Is_Active: true },
-  { Assignment_ID: "CT-13", Teacher_ID: "TCH-13", Class: "X",   Stream: "General", Stream_Hi: "सामान्य (General)", Section: "A",     Class_Teacher_Name: "PRITHVI RAJ CHAUHAN",    Is_Active: true },
-  { Assignment_ID: "CT-14", Teacher_ID: "TCH-14", Class: "X",   Stream: "General", Stream_Hi: "सामान्य (General)", Section: "B",     Class_Teacher_Name: "KUMARI PRIYANKA",        Is_Active: true },
-  { Assignment_ID: "CT-15", Teacher_ID: "TCH-15", Class: "X",   Stream: "General", Stream_Hi: "सामान्य (General)", Section: "C",     Class_Teacher_Name: "AFTAB AHMED",            Is_Active: true },
-  { Assignment_ID: "CT-16", Teacher_ID: "TCH-16", Class: "X",   Stream: "General", Stream_Hi: "सामान्य (General)", Section: "D",     Class_Teacher_Name: "KAVITA KUMARI",          Is_Active: true },
-  { Assignment_ID: "CT-17", Teacher_ID: "TCH-17", Class: "X",   Stream: "General", Stream_Hi: "सामान्य (General)", Section: "E",     Class_Teacher_Name: "SURAJ KUMAR",            Is_Active: true },
-  { Assignment_ID: "CT-18", Teacher_ID: "TCH-18", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "A",     Class_Teacher_Name: "ROHIT KUMAR",            Is_Active: true },
-  { Assignment_ID: "CT-19", Teacher_ID: "TCH-19", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "B",     Class_Teacher_Name: "NIDHI RANI",             Is_Active: true },
-  { Assignment_ID: "CT-20", Teacher_ID: "TCH-20", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "C",     Class_Teacher_Name: "RAVI KUMAR",             Is_Active: true },
-  { Assignment_ID: "CT-21", Teacher_ID: "TCH-21", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "D",     Class_Teacher_Name: "ANUPRIYA KUMARI",        Is_Active: true },
-  { Assignment_ID: "CT-22", Teacher_ID: "TCH-22", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "E",     Class_Teacher_Name: "ABHA KUMARI",            Is_Active: true },
-  { Assignment_ID: "CT-23", Teacher_ID: "TCH-23", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "F",     Class_Teacher_Name: "SWETA BHARTI",           Is_Active: true },
-  { Assignment_ID: "CT-24", Teacher_ID: "TCH-24", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "Model", Class_Teacher_Name: "MADHURI KUMARI",         Is_Active: true }
+  { Assignment_ID: "CT-01", Teacher_ID: "TCH-01", Class: "XI",  Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "A",     Class_Teacher_Name: "MD. MUSTAK ANSARI",      Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-02", Teacher_ID: "TCH-02", Class: "XI",  Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "B",     Class_Teacher_Name: "SANJAY KUMAR PRAJAPATI", Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-03", Teacher_ID: "TCH-03", Class: "XI",  Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "C",     Class_Teacher_Name: "PAPPU KUMAR DHARI",      Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-04", Teacher_ID: "TCH-04", Class: "XI",  Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "D&E",   Class_Teacher_Name: "NUSRAT JAHAN",           Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-05", Teacher_ID: "TCH-05", Class: "XI",  Stream: "ARTS",    Stream_Hi: "कला (Arts)",        Section: "Boys",  Class_Teacher_Name: "SANDIP KUMAR PANDIT",    Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-06", Teacher_ID: "TCH-06", Class: "XI",  Stream: "ARTS",    Stream_Hi: "कला (Arts)",        Section: "Girls", Class_Teacher_Name: "PRITY KUMARI",           Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-07", Teacher_ID: "TCH-07", Class: "XII", Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "A",     Class_Teacher_Name: "ANITA KUMARI",           Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-08", Teacher_ID: "TCH-08", Class: "XII", Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "B",     Class_Teacher_Name: "MD. MINHAJUDDIN ANSARI", Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-09", Teacher_ID: "TCH-09", Class: "XII", Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "C",     Class_Teacher_Name: "USHA KIRAN",             Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-10", Teacher_ID: "TCH-10", Class: "XII", Stream: "SCIENCE", Stream_Hi: "विज्ञान (Science)", Section: "D&E",   Class_Teacher_Name: "TRIPTI GUPTA",           Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-11", Teacher_ID: "TCH-11", Class: "XII", Stream: "ARTS",    Stream_Hi: "कला (Arts)",        Section: "Boys",  Class_Teacher_Name: "SANJEEV KUMAR",          Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-12", Teacher_ID: "TCH-12", Class: "XII", Stream: "ARTS",    Stream_Hi: "कला (Arts)",        Section: "Girls", Class_Teacher_Name: "PRIYANKA KUMARI",        Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-13", Teacher_ID: "TCH-13", Class: "X",   Stream: "General", Stream_Hi: "सामान्य (General)", Section: "A",     Class_Teacher_Name: "PRITHVI RAJ CHAUHAN",    Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-14", Teacher_ID: "TCH-14", Class: "X",   Stream: "General", Stream_Hi: "सामान्य (General)", Section: "B",     Class_Teacher_Name: "KUMARI PRIYANKA",        Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-15", Teacher_ID: "TCH-15", Class: "X",   Stream: "General", Stream_Hi: "सामान्य (General)", Section: "C",     Class_Teacher_Name: "AFTAB AHMED",            Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-16", Teacher_ID: "TCH-16", Class: "X",   Stream: "General", Stream_Hi: "सामान्य (General)", Section: "D",     Class_Teacher_Name: "KAVITA KUMARI",          Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-17", Teacher_ID: "TCH-17", Class: "X",   Stream: "General", Stream_Hi: "सामान्य (General)", Section: "E",     Class_Teacher_Name: "SURAJ KUMAR",            Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-18", Teacher_ID: "TCH-18", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "A",     Class_Teacher_Name: "ROHIT KUMAR",            Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-19", Teacher_ID: "TCH-19", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "B",     Class_Teacher_Name: "NIDHI RANI",             Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-20", Teacher_ID: "TCH-20", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "C",     Class_Teacher_Name: "RAVI KUMAR",             Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-21", Teacher_ID: "TCH-21", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "D",     Class_Teacher_Name: "ANUPRIYA KUMARI",        Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-22", Teacher_ID: "TCH-22", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "E",     Class_Teacher_Name: "ABHA KUMARI",            Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-23", Teacher_ID: "TCH-23", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "F",     Class_Teacher_Name: "SWETA BHARTI",           Academic_Year: "2026-27", Is_Active: true },
+  { Assignment_ID: "CT-24", Teacher_ID: "TCH-24", Class: "IX",  Stream: "General", Stream_Hi: "सामान्य (General)", Section: "Model", Class_Teacher_Name: "MADHURI KUMARI",         Academic_Year: "2026-27", Is_Active: true }
 ];
 
 const DEFAULT_TIMETABLE = [
-  { Class: "IX", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "मातृभाषा: 101-हिन्दी, 102-बांग्ला, 103-उर्दू, 104-मैथिली", Second_Sitting: "द्वितीय भारतीय भाषा: 105-संस्कृत, 106-हिन्दी, 107-अरबी, 108-फारसी, 109-भोजपुरी", Is_Active: true },
-  { Class: "IX", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "112-विज्ञान (09:30 AM – 12:15 PM)", Second_Sitting: "111-सामाजिक विज्ञान (02:00 PM – 04:45 PM)", Is_Active: true },
-  { Class: "IX", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "110-गणित (09:30 AM – 12:45 PM)", Second_Sitting: "113-अंग्रेजी सामान्य (02:00 PM – 05:15 PM)", Is_Active: true },
+  { Timetable_ID: "TT-01", Class: "IX", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "मातृभाषा: 101-हिन्दी, 102-बांग्ला, 103-उर्दू, 104-मैथिली", Second_Sitting: "द्वितीय भारतीय भाषा: 105-संस्कृत, 106-हिन्दी, 107-अरबी, 108-फारसी, 109-भोजपुरी", Is_Active: true },
+  { Timetable_ID: "TT-02", Class: "IX", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "112-विज्ञान (09:30 AM – 12:15 PM)", Second_Sitting: "111-सामाजिक विज्ञान (02:00 PM – 04:45 PM)", Is_Active: true },
+  { Timetable_ID: "TT-03", Class: "IX", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "110-गणित (09:30 AM – 12:45 PM)", Second_Sitting: "113-अंग्रेजी सामान्य (02:00 PM – 05:15 PM)", Is_Active: true },
 
-  { Class: "X", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "मातृभाषा: 101-हिन्दी, 102-बांग्ला, 103-उर्दू एवं 104-मैथिली", Second_Sitting: "द्वितीय भारतीय भाषा: 105-संस्कृत, 106-हिन्दी, 107-अरबी, 108-फारसी", Is_Active: true },
-  { Class: "X", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "112-विज्ञान एवं 125-संगीत (दृष्टिबाधित परीक्षार्थियों हेतु)", Second_Sitting: "111-सामाजिक विज्ञान (02:00 PM – 04:45 PM)", Is_Active: true },
-  { Class: "X", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "110-गणित एवं 126-गृह विज्ञान (दृष्टिबाधित परीक्षार्थियों हेतु)", Second_Sitting: "113-अंग्रेजी सामान्य (02:00 PM – 05:15 PM)", Is_Active: true },
+  { Timetable_ID: "TT-04", Class: "X", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "मातृभाषा: 101-हिन्दी, 102-बांग्ला, 103-उर्दू एवं 104-मैथिली", Second_Sitting: "द्वितीय भारतीय भाषा: 105-संस्कृत, 106-हिन्दी, 107-अरबी, 108-फारसी", Is_Active: true },
+  { Timetable_ID: "TT-05", Class: "X", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "112-विज्ञान एवं 125-संगीत (दृष्टिबाधित परीक्षार्थियों हेतु)", Second_Sitting: "111-सामाजिक विज्ञान (02:00 PM – 04:45 PM)", Is_Active: true },
+  { Timetable_ID: "TT-06", Class: "X", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "110-गणित एवं 126-गृह विज्ञान (दृष्टिबाधित परीक्षार्थियों हेतु)", Second_Sitting: "113-अंग्रेजी सामान्य (02:00 PM – 05:15 PM)", Is_Active: true },
 
-  { Class: "XI", Date_Or_Day: "18.09.2026 (शुक्रवार)", First_Sitting: "I.Sc: Physics | I.Com: Entrepreneurship | I.A: Philosophy", Second_Sitting: "I.Sc: Chemistry | I.Com: Accountancy | I.A: Political Science", Is_Active: true },
-  { Class: "XI", Date_Or_Day: "19.09.2026 (शनिवार)", First_Sitting: "I.Sc: Mathematics | I.A: Mathematics", Second_Sitting: "I.Sc: Biology | I.Com: Business Studies | I.A: Geography", Is_Active: true },
-  { Class: "XI", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "अनिवार्य भाषा: English (I.Sc / I.Com / I.A)", Second_Sitting: "अनिवार्य भाषा: Hindi (I.Sc / I.Com / I.A)", Is_Active: true },
-  { Class: "XI", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "चयनित भाषा समूह: Urdu, Maithili, Sanskrit, Pali, Bangla आदि", Second_Sitting: "I.A: Psychology", Is_Active: true },
-  { Class: "XI", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "I.Sc: Agriculture | I.Com: Economics | I.A: Economics", Second_Sitting: "I.A: Sociology", Is_Active: true },
+  { Timetable_ID: "TT-07", Class: "XI", Date_Or_Day: "18.09.2026 (शुक्रवार)", First_Sitting: "I.Sc: Physics | I.Com: Entrepreneurship | I.A: Philosophy", Second_Sitting: "I.Sc: Chemistry | I.Com: Accountancy | I.A: Political Science", Is_Active: true },
+  { Timetable_ID: "TT-08", Class: "XI", Date_Or_Day: "19.09.2026 (शनिवार)", First_Sitting: "I.Sc: Mathematics | I.A: Mathematics", Second_Sitting: "I.Sc: Biology | I.Com: Business Studies | I.A: Geography", Is_Active: true },
+  { Timetable_ID: "TT-09", Class: "XI", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "अनिवार्य भाषा: English (I.Sc / I.Com / I.A)", Second_Sitting: "अनिवार्य भाषा: Hindi (I.Sc / I.Com / I.A)", Is_Active: true },
+  { Timetable_ID: "TT-10", Class: "XI", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "चयनित भाषा समूह: Urdu, Maithili, Sanskrit, Pali, Bangla आदि", Second_Sitting: "I.A: Psychology", Is_Active: true },
+  { Timetable_ID: "TT-11", Class: "XI", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "I.Sc: Agriculture | I.Com: Economics | I.A: Economics", Second_Sitting: "I.A: Sociology", Is_Active: true },
 
-  { Class: "XII", Date_Or_Day: "18.09.2026 (शुक्रवार)", First_Sitting: "I.Sc: Physics | I.Com: Entrepreneurship | I.A: Philosophy", Second_Sitting: "I.Sc: Chemistry | I.Com: Accountancy | I.A: Political Science", Is_Active: true },
-  { Class: "XII", Date_Or_Day: "19.09.2026 (शनिवार)", First_Sitting: "I.Sc: Mathematics | I.A: Mathematics", Second_Sitting: "I.Sc: Biology | I.Com: Business Studies | I.A: Geography", Is_Active: true },
-  { Class: "XII", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "अनिवार्य भाषा: English (I.Sc / I.Com / I.A)", Second_Sitting: "अनिवार्य भाषा: Hindi (I.Sc / I.Com / I.A)", Is_Active: true },
-  { Class: "XII", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "चयनित भाषा समूह: Urdu, Maithili, Sanskrit, Magahi, Bhojpuri", Second_Sitting: "I.A: Psychology", Is_Active: true },
-  { Class: "XII", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "I.Sc: Agriculture | I.Com: Economics | I.A: Economics", Second_Sitting: "I.A: Sociology", Is_Active: true },
-  { Class: "XII", Date_Or_Day: "24.09.2026 (गुरुवार)", First_Sitting: "I.A: History", Second_Sitting: "I.A: Music", Is_Active: true },
-  { Class: "XII", Date_Or_Day: "26.09.2026 (शनिवार)", First_Sitting: "I.A: Home Science", Second_Sitting: "— द्वितीय पाली में कोई परीक्षा नहीं —", Is_Active: true }
+  { Timetable_ID: "TT-12", Class: "XII", Date_Or_Day: "18.09.2026 (शुक्रवार)", First_Sitting: "I.Sc: Physics | I.Com: Entrepreneurship | I.A: Philosophy", Second_Sitting: "I.Sc: Chemistry | I.Com: Accountancy | I.A: Political Science", Is_Active: true },
+  { Timetable_ID: "TT-13", Class: "XII", Date_Or_Day: "19.09.2026 (शनिवार)", First_Sitting: "I.Sc: Mathematics | I.A: Mathematics", Second_Sitting: "I.Sc: Biology | I.Com: Business Studies | I.A: Geography", Is_Active: true },
+  { Timetable_ID: "TT-14", Class: "XII", Date_Or_Day: "21.09.2026 (सोमवार)", First_Sitting: "अनिवार्य भाषा: English (I.Sc / I.Com / I.A)", Second_Sitting: "अनिवार्य भाषा: Hindi (I.Sc / I.Com / I.A)", Is_Active: true },
+  { Timetable_ID: "TT-15", Class: "XII", Date_Or_Day: "22.09.2026 (मंगलवार)", First_Sitting: "चयनित भाषा समूह: Urdu, Maithili, Sanskrit, Magahi, Bhojpuri", Second_Sitting: "I.A: Psychology", Is_Active: true },
+  { Timetable_ID: "TT-16", Class: "XII", Date_Or_Day: "23.09.2026 (बुधवार)", First_Sitting: "I.Sc: Agriculture | I.Com: Economics | I.A: Economics", Second_Sitting: "I.A: Sociology", Is_Active: true },
+  { Timetable_ID: "TT-17", Class: "XII", Date_Or_Day: "24.09.2026 (गुरुवार)", First_Sitting: "I.A: History", Second_Sitting: "I.A: Music", Is_Active: true },
+  { Timetable_ID: "TT-18", Class: "XII", Date_Or_Day: "26.09.2026 (शनिवार)", First_Sitting: "I.A: Home Science", Second_Sitting: "— द्वितीय पाली में कोई परीक्षा नहीं —", Is_Active: true }
 ];
 
 const DEFAULT_FORMS = [
@@ -196,7 +188,7 @@ const DEFAULT_QUICK_LINKS = [
   { Link_ID: "QL-07", Link_Title: "बिहार विद्यालय परीक्षा समिति (BSEB)", Link_URL: "http://biharboardonline.bihar.gov.in/", Link_Description: "बिहार बोर्ड पटना की आधिकारिक वेबसाइट", Category: "Government", Icon: "ph-bank", Is_Active: true },
   { Link_ID: "QL-08", Link_Title: "OFSS बिहार (कक्षा 11वीं नामांकन)", Link_URL: "https://www.ofssbihar.net/", Link_Description: "इंटरमीडिएट कक्षा 11वीं ऑनलाइन नामांकन पोर्टल", Category: "Government", Icon: "ph-graduation-cap", Is_Active: true },
   { Link_ID: "QL-09", Link_Title: "मेधासॉफ्ट बिहार (छात्रवृत्ति / DBT)", Link_URL: "https://medhasoft.bihar.gov.in/", Link_Description: "साइकिल, पोशाक, छात्रवृत्ति एवं प्रोत्साहन योजना लाभार्थी पोर्टल", Category: "Government", Icon: "ph-currency-inr", Is_Active: true },
-  { Link_ID: "QL-10", Link_Title: "e-LOTS डिजिटल पुस्तकालय (SCERT)", Link_URL: "https://bsebbihar.com/", Link_Description: "कक्षा 1 से 12 तक बिहार बोर्ड की ई-पुस्तकें एवं डिजिटल सामग्री", Category: "Government", Icon: "ph-books", Is_Active: true },
+  { Link_ID: "QL-10", Link_Title: "e-LOTS डिजिटल पुस्तकालय (SCERT)", Link_URL: "https://scert.bihar.gov.in/", Link_Description: "कक्षा 1 से 12 तक बिहार बोर्ड की ई-पुस्तकें एवं डिजिटल सामग्री", Category: "Government", Icon: "ph-books", Is_Active: true },
   { Link_ID: "QL-11", Link_Title: "राष्ट्रीय छात्रवृत्ति पोर्टल (NSP)", Link_URL: "https://scholarships.gov.in/", Link_Description: "केंद्र एवं राज्य सरकार की छात्रवृत्ति आवेदन वेबसाइट", Category: "Government", Icon: "ph-medal", Is_Active: true }
 ];
 

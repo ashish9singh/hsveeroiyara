@@ -1,0 +1,16 @@
+{
+  "name": "saraswati-vidya-niketan-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Saraswati Vidya Niketan, Dhanarua — Official School Portal & Admin CMS",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "for f in server.js js/*.js admin/js/*.js; do node --check \"$f\" || exit 1; done",
+    "lint": "for f in server.js js/*.js admin/js/*.js; do node --check \"$f\" || exit 1; done"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

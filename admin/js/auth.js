@@ -1,10 +1,12 @@
 /**
  * ============================================================================
- * Admin Authentication & Session Control Module (admin/js/auth.js)
+ * Admin Authentication, Session Control & UI Helpers (admin/js/auth.js)
  * ============================================================================
  * Communicates with Google Apps Script backend for salted SHA-256 credential
  * verification and short-lived server-issued session tokens.
  */
+let adminToastTimer = null;
+
 function getStoredAdminSession() {
   try {
     const raw = sessionStorage.getItem(APP_CONFIG.storageKeys.adminSession);
@@ -26,6 +28,97 @@ function saveAdminSession(sessionObj) {
 
 function clearAdminSession() {
   sessionStorage.removeItem(APP_CONFIG.storageKeys.adminSession);
+}
+
+function invalidatePublicCmsCache() {
+  try {
+    localStorage.removeItem(APP_CONFIG.storageKeys.cmsCache);
+    localStorage.removeItem(APP_CONFIG.storageKeys.cmsCacheTimestamp);
+  } catch (e) {}
+}
+
+function showAdminToast(message, type = "success") {
+  const toast = document.getElementById("adminToast");
+  if (!toast) return;
+  if (adminToastTimer) clearTimeout(adminToastTimer);
+
+  const styles = {
+    success: "bg-emerald-600 text-white border-emerald-500",
+    error: "bg-rose-600 text-white border-rose-500",
+    info: "bg-navy-900 text-white border-saffron-500"
+  };
+  const icons = {
+    success: "ph-check-circle",
+    error: "ph-warning-circle",
+    info: "ph-info"
+  };
+
+  toast.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-2xl border text-xs font-extrabold flex items-center gap-2.5 ${styles[type] || styles.info}`;
+  toast.innerHTML = `<i class="ph ${icons[type] || icons.info} text-base shrink-0"></i><span>${escapeHtml(message)}</span>`;
+  toast.classList.remove("hidden");
+
+  adminToastTimer = setTimeout(() => {
+    toast.classList.add("hidden");
+  }, 4000);
+}
+
+function showAdminErrorBanner(message) {
+  const banner = document.getElementById("adminGlobalError");
+  if (banner) {
+    banner.textContent = message;
+    banner.classList.remove("hidden");
+  }
+  showAdminToast(message, "error");
+}
+
+function clearAdminErrorBanner() {
+  const banner = document.getElementById("adminGlobalError");
+  if (banner) {
+    banner.textContent = "";
+    banner.classList.add("hidden");
+  }
+}
+
+function showAdminConfirmModal(title, message) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById("adminConfirmModal");
+    const titleEl = document.getElementById("adminConfirmTitle");
+    const msgEl = document.getElementById("adminConfirmMessage");
+    const okBtn = document.getElementById("adminConfirmOkBtn");
+    const cancelBtn = document.getElementById("adminConfirmCancelBtn");
+
+    if (!modal || !okBtn || !cancelBtn) {
+      resolve(false);
+      return;
+    }
+
+    if (titleEl) titleEl.textContent = title || "डेटा हटाने की पुष्टि";
+    if (msgEl) msgEl.textContent = message || "क्या आप वाकई यह रिकॉर्ड हटाना चाहते हैं?";
+    modal.classList.remove("hidden");
+
+    const cleanup = (result) => {
+      modal.classList.add("hidden");
+      okBtn.removeEventListener("click", onOk);
+      cancelBtn.removeEventListener("click", onCancel);
+      modal.removeEventListener("click", onBackdrop);
+      resolve(result);
+    };
+
+    const onOk = () => cleanup(true);
+    const onCancel = () => cleanup(false);
+    const onBackdrop = (ev) => {
+      if (ev.target === modal) cleanup(false);
+    };
+
+    okBtn.addEventListener("click", onOk);
+    cancelBtn.addEventListener("click", onCancel);
+    modal.addEventListener("click", onBackdrop);
+  });
+}
+
+function isUnsupportedActionError(err) {
+  const msg = String(err?.message || err || "").toLowerCase();
+  return msg.includes("unsupported post action") || msg.includes("unsupported action");
 }
 
 async function adminApiRequest(payload) {
@@ -107,7 +200,7 @@ function initLoginPage() {
       saveAdminSession(res.session);
       window.location.href = "dashboard.html";
     } catch (err) {
-      msgBox.textContent = err.message;
+      msgBox.textContent = err.message || "लॉगिन विफल रहा। कृपया पुनः प्रयास करें।";
       msgBox.classList.remove("hidden");
       submitBtn.disabled = false;
       submitBtn.innerHTML = '<i class="ph ph-sign-in text-lg"></i> <span>सुरक्षित लॉगिन करें</span>';

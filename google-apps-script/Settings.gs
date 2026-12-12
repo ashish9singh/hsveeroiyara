@@ -25,6 +25,14 @@ function handleUpdateSetting(session, key, value) {
   return jsonResponse({ ok: true });
 }
 
+function handleDeleteSetting(session, key) {
+  const cleanKey = String(key || "").trim();
+  if (!cleanKey) throw new Error("Setting key missing");
+  deleteSheetRowById("Website_Settings", "Setting_Key", cleanKey);
+  appendActivityLog(session.adminId, "DELETE_SETTING", "Website_Settings", cleanKey, "SUCCESS");
+  return jsonResponse({ ok: true });
+}
+
 function handleUpsertForm(session, record) {
   const id = upsertSheetRowById("Downloads_Forms", "Form_ID", record, "FRM");
   appendActivityLog(session.adminId, "UPSERT_FORM", "Downloads_Forms", id, "SUCCESS");
@@ -34,6 +42,22 @@ function handleUpsertForm(session, record) {
 function handleDeleteForm(session, formId) {
   deleteSheetRowById("Downloads_Forms", "Form_ID", formId);
   appendActivityLog(session.adminId, "DELETE_FORM", "Downloads_Forms", formId, "SUCCESS");
+  return jsonResponse({ ok: true });
+}
+
+function handleUpsertQuickLink(session, record) {
+  if (!record || !record.Link_Title || !record.Link_URL) {
+    throw new Error("लिंक शीर्षक और URL अनिवार्य हैं।");
+  }
+  const id = upsertSheetRowById("Quick_Links", "Link_ID", record, "QL");
+  appendActivityLog(session.adminId, "UPSERT_QUICK_LINK", "Quick_Links", id, "SUCCESS");
+  return jsonResponse({ ok: true, id: id });
+}
+
+function handleDeleteQuickLink(session, linkId) {
+  if (!linkId) throw new Error("Link_ID अनिवार्य है।");
+  deleteSheetRowById("Quick_Links", "Link_ID", linkId);
+  appendActivityLog(session.adminId, "DELETE_QUICK_LINK", "Quick_Links", linkId, "SUCCESS");
   return jsonResponse({ ok: true });
 }
 
@@ -69,3 +93,19 @@ function handleSetAdminUserActive(session, adminId, isActive) {
   appendActivityLog(session.adminId, "TOGGLE_ADMIN_STATUS", "Admin_Users", adminId, "SUCCESS");
   return jsonResponse({ ok: true });
 }
+
+function handleDeleteAdminUser(session, adminId) {
+  if (!adminId) throw new Error("Admin_ID अनिवार्य है।");
+  if (String(session.adminId) === String(adminId)) {
+    throw new Error("आप अपना स्वयं का सक्रिय खाता नहीं हटा सकते।");
+  }
+  const users = getSheetObjects("Admin_Users");
+  const target = users.find(function (u) { return String(u.Admin_ID) === String(adminId); });
+  if (target && target.Username) {
+    PropertiesService.getScriptProperties().deleteProperty("CRED_" + String(target.Username).trim().toLowerCase());
+  }
+  deleteSheetRowById("Admin_Users", "Admin_ID", adminId);
+  appendActivityLog(session.adminId, "DELETE_ADMIN_USER", "Admin_Users", adminId, "SUCCESS");
+  return jsonResponse({ ok: true });
+}
+
