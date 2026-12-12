@@ -1,0 +1,2 @@
+Timetable_ID,Class,Section,Day,Date_Or_Day,Period,Start_Time,End_Time,First_Sitting,Second_Sitting,Subject,Teacher_ID,Teacher_Name,Academic_Year,Is_Active
+TT-01,IX,All,Monday,21.09.2026 (सोमवार),1,09:30 AM,12:45 PM,मातृभाषा: 101-हिन्दी 102-बांग्ला 103-उर्दू 104-मैथिली,द्वितीय भारतीय भाषा: 105-संस्कृत 106-हिन्दी,Hindi/Sanskrit,,,2026-27,TRUE

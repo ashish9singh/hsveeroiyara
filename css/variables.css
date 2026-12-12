@@ -1,0 +1,59 @@
+/* ============================================================================
+   CSS Custom Properties (Theme Tokens: Light & Dark Mode)
+   School: Saraswati Vidya Niketan / Rajkiyakrit High School Veer Oiyara, Dhanarua
+============================================================================ */
+:root, [data-theme="light"] {
+  --navy-950: #050b16;
+  --navy-900: #0b192c;
+  --deep-blue-800: #162a4c;
+  --saffron-500: #ff6500;
+  --saffron-600: #ea580c;
+  --gold-400: #facc15;
+  --gold-500: #eab308;
+
+  --bg-page: #f5f7fa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef2f6;
+  --bg-strip: #eff6ff;
+  --bg-nav: rgba(255, 255, 255, 0.96);
+  --bg-dropdown: #ffffff;
+  --bg-footer: #eef2f6;
+
+  --text-primary: #0b192c;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --border-subtle: #cbd5e1;
+  --border-light: #e2e8f0;
+
+  --shadow-card: 0 12px 30px -8px rgba(11, 25, 44, 0.10);
+  --shadow-hover: 0 22px 42px -10px rgba(255, 101, 0, 0.22);
+
+  --hero-bg: linear-gradient(135deg, #e0f2fe 0%, #f5f7fa 48%, #fefce8 100%);
+  --hero-glass: rgba(255, 255, 255, 0.88);
+  --hero-stat: rgba(255, 255, 255, 0.84);
+  --hero-stat-val: #0b192c;
+}
+
+[data-theme="dark"] {
+  --bg-page: #050b16;
+  --bg-surface: #0f1c33;
+  --bg-subtle: #162a4c;
+  --bg-strip: #030711;
+  --bg-nav: rgba(11, 25, 44, 0.96);
+  --bg-dropdown: #0f1c33;
+  --bg-footer: #040914;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-subtle: rgba(255, 255, 255, 0.16);
+  --border-light: rgba(255, 255, 255, 0.10);
+
+  --shadow-card: 0 14px 34px -10px rgba(0, 0, 0, 0.65);
+  --shadow-hover: 0 26px 50px -12px rgba(255, 101, 0, 0.28);
+
+  --hero-bg: linear-gradient(135deg, #040914 0%, #0b192c 55%, #162a4c 100%);
+  --hero-glass: rgba(15, 28, 51, 0.82);
+  --hero-stat: rgba(255, 255, 255, 0.08);
+  --hero-stat-val: #facc15;
+}
