@@ -229,6 +229,62 @@ async function exportAdminDataToExcel(type, rows, defaultFilename) {
     return;
   }
 
+  const EXPORT_SCHEMAS = {
+    marks: {
+      sheetName: "Students_Marks",
+      keys: [
+        "Result_ID", "Academic_Year", "Exam_Name", "Student_Name_English", "Student_Name_Hindi",
+        "Verification_Code", "Roll_No", "Class", "Section", "Stream", "Father_Name_Hindi",
+        "DOB", "ESK_ID", "PEN_Number", "Hindi", "Sanskrit", "Maths", "Social_Science",
+        "Science", "English", "Is_Published"
+      ]
+    },
+    timetable: {
+      sheetName: "Exam_Timetable",
+      keys: ["Timetable_ID", "Class", "Stream", "Date_Or_Day", "First_Sitting", "Second_Sitting", "Academic_Year"]
+    },
+    teachers: {
+      sheetName: "Teachers",
+      keys: ["Teacher_ID", "Teacher_Name", "Designation", "Subject", "Qualification", "Is_Active"]
+    },
+    classTeachers: {
+      sheetName: "Class_Teachers",
+      keys: ["Assignment_ID", "Class", "Stream", "Section", "Class_Teacher_Name", "Academic_Year", "Is_Active"]
+    }
+  };
+
+  // Primary: 100% client-side Excel generation (works on GitHub Pages & Express)
+  if (typeof window.XLSX !== "undefined" && window.XLSX.utils && EXPORT_SCHEMAS[type]) {
+    try {
+      const schema = EXPORT_SCHEMAS[type];
+      const aoa = [schema.keys];
+      rows.slice(0, 3000).forEach((r) => {
+        aoa.push(schema.keys.map((k) => {
+          const v = r && r[k] !== undefined && r[k] !== null ? r[k] : "";
+          return typeof v === "number" || typeof v === "boolean" ? v : String(v);
+        }));
+      });
+      const wb = window.XLSX.utils.book_new();
+      const ws = window.XLSX.utils.aoa_to_sheet(aoa);
+      ws["!cols"] = schema.keys.map((k) => ({ wch: Math.max(14, k.length + 4) }));
+      window.XLSX.utils.book_append_sheet(wb, ws, schema.sheetName);
+      const out = window.XLSX.write(wb, { bookType: "xlsx", type: "array" });
+      const blob = new Blob([out], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = defaultFilename || `${type}_export.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showAdminToast(`${rows.length} रिकॉर्ड Excel (.xlsx) में डाउनलोड किए गए!`, "success");
+      return;
+    } catch (clientErr) {}
+  }
+
   const session = getStoredAdminSession();
   if (!session || !session.token) {
     showAdminErrorBanner("निर्यात के लिए सक्रिय प्रशासक सत्र आवश्यक है।");

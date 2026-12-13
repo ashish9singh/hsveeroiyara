@@ -384,14 +384,22 @@
       };
     }
 
-    // 14. Helpful default fallback
+    // 14. Polite apology & redirect back to website resources for unrecognized input
+    const snippet = q.length > 36 ? q.slice(0, 36) + "…" : q;
     return {
-      text: "मैं आपकी इन विषयों में तुरंत सहायता कर सकता हूँ — कृपया नीचे दिए गए किसी विकल्प पर क्लिक करें या स्पष्ट प्रश्न लिखें (जैसे: 'कक्षा 10 वर्ग शिक्षक', 'ताज़ा सूचनाएं', 'परीक्षा समय-सारणी', 'अंकपत्र कैसे देखें'):",
+      text: `क्षमा कीजिए, मैं "${snippet}" को पूरी तरह समझ नहीं पाया। मैं केवल विद्यालय से संबंधित प्रश्नों (सूचना, वर्ग शिक्षक, परीक्षा समय-सारणी, अंकपत्र, नामांकन, पाठ्यक्रम, APAAR, Filo, प्रपत्र व संपर्क) में सहायता कर सकता हूँ। कृपया नीचे दिए गए बटन से सीधे वेबसाइट के संबंधित संसाधन पर जाएं:`,
+      items: [
+        "सुझाव: आप 'ताज़ा सूचनाएं', 'कक्षा 10 समय-सारणी', 'कंप्यूटर विज्ञान पाठ्यक्रम' या 'वर्ग शिक्षक' लिखकर भी पूछ सकते हैं।"
+      ],
       actions: [
-        { label: "सूचनाएं", view: "notice" },
+        { label: "मुख्य पृष्ठ", view: "home" },
+        { label: "सूचना पट्ट", view: "notice" },
+        { label: "अंकपत्र पोर्टल", view: "result" },
         { label: "समय-सारणी", view: "timetable" },
-        { label: "अंकपत्र", view: "result" },
-        { label: "नामांकन", view: "admission" }
+        { label: "नामांकन", view: "admission" },
+        { label: "Filo पोर्टल", view: "filo" },
+        { label: "APAAR आईडी", view: "apaar" },
+        { label: "प्रपत्र / संपर्क", view: "forms" }
       ]
     };
   }
@@ -518,7 +526,7 @@
     win.classList.toggle("is-hidden", !isChatOpen);
     if (fab) fab.setAttribute("aria-expanded", String(isChatOpen));
     if (icon) {
-      icon.className = isChatOpen ? "ph-bold ph-x text-xl" : "ph-fill ph-chats-circle text-xl";
+      icon.className = isChatOpen ? "ph-bold ph-x text-sm" : "ph-fill ph-chats-circle text-sm";
     }
 
     if (isChatOpen) {
@@ -587,10 +595,10 @@
         title="विद्यालय स्मार्ट सहायक (निःशुल्क, बिना लॉगिन)"
       >
         <span class="school-chat-fab-icon" aria-hidden="true">
-          <i id="schoolChatFabIconGlyph" class="ph-fill ph-chats-circle text-xl"></i>
+          <i id="schoolChatFabIconGlyph" class="ph-fill ph-chats-circle text-sm"></i>
           <span class="school-chat-fab-dot"></span>
         </span>
-        <span class="school-chat-fab-label">विद्यालय स्मार्ट सहायक</span>
+        <span class="school-chat-fab-label">विद्यालय सहायक</span>
       </button>
     `;
 

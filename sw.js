@@ -7,7 +7,7 @@
  * strict Network-only bypass for sensitive API / Apps Script requests.
  */
 
-const CACHE_NAME = 'svn-dhanarua-shell-v7';
+const CACHE_NAME = 'svn-dhanarua-shell-v8';
 
 const PRECACHE_ASSETS = [
   '/',

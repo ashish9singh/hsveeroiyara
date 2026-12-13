@@ -29,7 +29,7 @@ function applyWebsiteSettingsToDom(settingsMap) {
     if (el.tagName === "A" && key.endsWith("Url")) {
       const fallbackUrl = (typeof OFFICIAL_PORTAL_URLS !== "undefined" && OFFICIAL_PORTAL_URLS[key])
         ? OFFICIAL_PORTAL_URLS[key]
-        : "";
+        : (el.getAttribute("data-default-href") || "");
       const candidate = hasVal ? rawVal : fallbackUrl;
       const cleaned = candidate ? safeUrl(candidate, "") : "";
       if (cleaned) {
@@ -43,9 +43,67 @@ function applyWebsiteSettingsToDom(settingsMap) {
       }
     } else if (hasVal) {
       el.textContent = String(rawVal).trim();
+    } else if (el.hasAttribute("data-default")) {
+      el.textContent = el.getAttribute("data-default") || "";
+    } else if (el.hasAttribute("data-empty")) {
+      el.textContent = el.getAttribute("data-empty") || "";
     } else {
-      const emptyPlaceholder = el.getAttribute("data-empty") || "—";
-      el.textContent = emptyPlaceholder;
+      el.textContent = "—";
+    }
+  });
+
+  // Dynamic Website Photos (Hero Campus, Smart Classroom, Library, Principal Photo, Custom School Logo)
+  document.querySelectorAll("[data-setting-img]").forEach((img) => {
+    const key = img.getAttribute("data-setting-img");
+    const defaultSrc = img.getAttribute("data-default-src") || "";
+    const rawVal = s[key];
+    const hasVal = rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== "";
+    const imgNormalizer = typeof normalizeImageUrl === "function" ? normalizeImageUrl : safeUrl;
+    const resolved = hasVal ? imgNormalizer(rawVal, defaultSrc) : defaultSrc;
+
+    const fallbackSelector = img.getAttribute("data-fallback-hide");
+    if (resolved) {
+      if (img.getAttribute("data-applied-src") !== resolved) {
+        img.setAttribute("data-applied-src", resolved);
+        img.src = resolved;
+      }
+      img.style.display = "";
+      img.classList.remove("hidden");
+      if (fallbackSelector) {
+        const fallbackEl = img.parentElement?.querySelector(fallbackSelector);
+        if (fallbackEl) fallbackEl.classList.add("hidden");
+      }
+    } else {
+      img.classList.add("hidden");
+      if (fallbackSelector) {
+        const fallbackEl = img.parentElement?.querySelector(fallbackSelector);
+        if (fallbackEl) fallbackEl.classList.remove("hidden");
+      }
+    }
+  });
+
+  // Optional custom school logo image override across all brand-logo-inner emblems
+  const customLogoUrl = typeof normalizeImageUrl === "function"
+    ? normalizeImageUrl(s.schoolLogoUrl, "")
+    : safeUrl(s.schoolLogoUrl, "");
+  document.querySelectorAll(".brand-logo-inner").forEach((box) => {
+    let logoImg = box.querySelector("img.custom-cms-logo-img");
+    if (customLogoUrl) {
+      if (!logoImg) {
+        logoImg = document.createElement("img");
+        logoImg.className = "custom-cms-logo-img absolute inset-0 w-full h-full object-cover z-20";
+        logoImg.alt = "विद्यालय प्रतीक चिह्न";
+        logoImg.setAttribute("referrerpolicy", "no-referrer");
+        logoImg.onerror = function () {
+          this.remove();
+        };
+        box.appendChild(logoImg);
+      }
+      if (logoImg.getAttribute("src") !== customLogoUrl) {
+        logoImg.src = customLogoUrl;
+      }
+    } else if (logoImg) {
+      logoImg.remove();
     }
   });
 
@@ -69,7 +127,7 @@ function applyWebsiteSettingsToDom(settingsMap) {
     const hasVal = rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== "";
     const fallbackUrl = (typeof OFFICIAL_PORTAL_URLS !== "undefined" && OFFICIAL_PORTAL_URLS[key])
       ? OFFICIAL_PORTAL_URLS[key]
-      : "";
+      : (frame.getAttribute("data-default-src") || "");
     const cleaned = safeUrl(hasVal ? rawVal : fallbackUrl, "");
     if (cleaned && frame.getAttribute("data-loaded-src") !== cleaned) {
       frame.setAttribute("data-loaded-src", cleaned);

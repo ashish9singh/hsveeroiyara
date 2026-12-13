@@ -2,13 +2,85 @@
  * ============================================================================
  * Digital Marksheet / Students_Marks Management Module (admin/js/marks-manager.js)
  * ============================================================================
- * Supports Excel (.xlsx / .csv) bulk preview + sync to Google Sheets
- * (Students_Marks tab) and local backend fallback, plus single-record CRUD.
+ * 100% works on BOTH GitHub Pages static hosting AND Express server:
+ * - Client-side Excel (.xlsx) & CSV template generation (no 404 server errors)
+ * - Client-side Excel (.xlsx) & CSV parsing + validation via SheetJS (XLSX)
+ * - Direct bulk sync & single-record CRUD to Google Sheets (Students_Marks tab)
+ *   with silent local backend mirror when Express is running.
  */
 let adminMarksCache = [];
 let pendingExcelMarksRows = [];
 let adminMarksCanWrite = false;
 let adminMarksCanDelete = false;
+
+const MARKS_TEMPLATE_HEADERS = [
+  "Result_ID",
+  "Academic_Year",
+  "Exam_Name",
+  "Student_Name_English",
+  "Student_Name_Hindi",
+  "Verification_Code",
+  "Roll_No",
+  "Class",
+  "Section",
+  "Stream",
+  "Father_Name_Hindi",
+  "DOB",
+  "ESK_ID",
+  "PEN_Number",
+  "Hindi",
+  "Sanskrit",
+  "Maths",
+  "Social_Science",
+  "Science",
+  "English",
+  "Is_Published"
+];
+
+const MARKS_COLUMN_WIDTHS = [
+  15, 14, 34, 24, 22, 18, 10, 10, 10, 13, 24, 14, 16, 16, 10, 10, 10, 15, 10, 10, 13
+];
+
+const MARKS_HEADER_ALIASES = {
+  resultid: "Result_ID",
+  academicyear: "Academic_Year",
+  session: "Academic_Year",
+  examname: "Exam_Name",
+  exam: "Exam_Name",
+  studentnameenglish: "Student_Name_English",
+  nameenglish: "Student_Name_English",
+  studentname: "Student_Name_English",
+  studentnamehindi: "Student_Name_Hindi",
+  namehindi: "Student_Name_Hindi",
+  verificationcode: "Verification_Code",
+  pin: "Verification_Code",
+  verificationpin: "Verification_Code",
+  aadhaarlast4: "Verification_Code",
+  rollno: "Roll_No",
+  roll: "Roll_No",
+  class: "Class",
+  section: "Section",
+  stream: "Stream",
+  fathernamehindi: "Father_Name_Hindi",
+  fathername: "Father_Name_Hindi",
+  dob: "DOB",
+  dateofbirth: "DOB",
+  eskid: "ESK_ID",
+  eshikshakoshid: "ESK_ID",
+  pennumber: "PEN_Number",
+  pen: "PEN_Number",
+  hindi: "Hindi",
+  sanskrit: "Sanskrit",
+  maths: "Maths",
+  math: "Maths",
+  mathematics: "Maths",
+  socialscience: "Social_Science",
+  sst: "Social_Science",
+  science: "Science",
+  english: "English",
+  ispublished: "Is_Published",
+  published: "Is_Published"
+};
 
 function handleMarkClassChange() {
   const clsEl = document.getElementById("markClassInput");
@@ -39,17 +111,234 @@ function getAdminAuthHeaders() {
   };
 }
 
-function readFileAsBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = String(reader.result || "");
-      const idx = result.indexOf(",");
-      resolve(idx >= 0 ? result.slice(idx + 1) : result);
-    };
-    reader.onerror = () => reject(new Error("फ़ाइल पढ़ने में विफल।"));
-    reader.readAsDataURL(file);
+function triggerClientBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Generates and downloads a formatted Excel (.xlsx) template completely in the
+ * browser so it works seamlessly on GitHub Pages, offline, and Express.
+ */
+function downloadMarksExcelTemplate() {
+  clearAdminErrorBanner();
+  try {
+    if (typeof window.XLSX !== "undefined" && window.XLSX.utils) {
+      const wb = window.XLSX.utils.book_new();
+      const wsMarks = window.XLSX.utils.aoa_to_sheet([MARKS_TEMPLATE_HEADERS]);
+      wsMarks["!cols"] = MARKS_COLUMN_WIDTHS.map((wch) => ({ wch }));
+      window.XLSX.utils.book_append_sheet(wb, wsMarks, "Students_Marks");
+
+      const guideRows = [
+        ["Field / Column", "Instructions (Hindi / English)"],
+        ["Result_ID", "अद्वितीय ID (जैसे MRK-01, MRK-02)। खाली छोड़ने पर सिस्टम स्वतः नया ID बना देगा।"],
+        ["Academic_Year", "शैक्षणिक सत्र (जैसे 2026-27)।"],
+        ["Exam_Name", "परीक्षा का नाम (जैसे प्रथम त्रैमासिक परीक्षा प्रगति पत्र)।"],
+        ["Student_Name_English", "अनिवार्य — छात्र का पूरा नाम अंग्रेजी CAPITAL अक्षरों में लिखें।"],
+        ["Student_Name_Hindi", "छात्र का नाम हिन्दी में लिखें।"],
+        ["Verification_Code", "अनिवार्य — ठीक 4 अंकों का सत्यापन पिन या आधार के अंतिम 4 अंक लिखें।"],
+        ["Class", "IX, X, XI या XII (अथवा 9, 10, 11, 12) लिखें।"],
+        ["Section", "सेक्शन लिखें (जैसे A, B, Boys, Girls)।"],
+        ["Stream", "कक्षा IX एवं X के लिए General लिखें; कक्षा XI एवं XII के लिए Science, Arts या Commerce लिखें।"],
+        ["Subject Marks (IX-X)", "Hindi, Sanskrit, Maths, Social_Science, Science, English में 0 से 100 के बीच अंक भरें।"],
+        ["Subject Marks (XI-XII)", "Hindi=हिन्दी, Sanskrit=अंग्रेजी, Maths=Physics/History/Accountancy, Social_Science=Chemistry/Pol.Sci/B.St, Science=Math-Bio/Geo-Eco/Ent-Eco, English=Additional (0-100)।"],
+        ["Is_Published", "परिणाम ऑनलाइन दिखाने के लिए TRUE और छिपाने के लिए FALSE लिखें।"]
+      ];
+      const wsGuide = window.XLSX.utils.aoa_to_sheet(guideRows);
+      wsGuide["!cols"] = [{ wch: 24 }, { wch: 82 }];
+      window.XLSX.utils.book_append_sheet(wb, wsGuide, "Instructions");
+
+      const arrayOut = window.XLSX.write(wb, { bookType: "xlsx", type: "array" });
+      const blob = new Blob([arrayOut], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+      triggerClientBlobDownload(blob, "Students_Marks_Template.xlsx");
+      showAdminToast("Excel टेम्पलेट (Students_Marks_Template.xlsx) सफलतापूर्वक डाउनलोड हो गया!", "success");
+      return;
+    }
+
+    // Fallback to CSV if CDN SheetJS script is unavailable offline
+    downloadMarksCsvTemplate();
+  } catch (err) {
+    showAdminErrorBanner("Excel टेम्पलेट डाउनलोड करने में त्रुटि: " + (err.message || err));
+  }
+}
+
+/**
+ * Generates and downloads a UTF-8 BOM CSV template right in the browser.
+ */
+function downloadMarksCsvTemplate() {
+  clearAdminErrorBanner();
+  try {
+    const csvContent = "\uFEFF" + MARKS_TEMPLATE_HEADERS.join(",") + "\r\n";
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    triggerClientBlobDownload(blob, "Students_Marks.csv");
+    showAdminToast("CSV टेम्पलेट (Students_Marks.csv) सफलतापूर्वक डाउनलोड हो गया!", "success");
+  } catch (err) {
+    showAdminErrorBanner("CSV टेम्पलेट डाउनलोड करने में त्रुटि: " + (err.message || err));
+  }
+}
+
+function sanitizeClientSpreadsheetText(raw, maxLen = 160) {
+  let str = String(raw ?? "").trim();
+  while (str.length > 0 && /^[=+\-@\t\r]/.test(str)) {
+    str = str.slice(1).trim();
+  }
+  return str.slice(0, maxLen);
+}
+
+function normalizeClientClassValue(raw) {
+  const s = String(raw ?? "").trim().toUpperCase().replace(/^CLASS\s*/i, "");
+  if (s === "9" || s === "IX" || s === "9TH") return "IX";
+  if (s === "10" || s === "X" || s === "10TH") return "X";
+  if (s === "11" || s === "XI" || s === "11TH") return "XI";
+  if (s === "12" || s === "XII" || s === "12TH") return "XII";
+  return s || "IX";
+}
+
+function normalizeClientStreamValue(classCode, rawStream) {
+  if (classCode === "IX" || classCode === "X") return "General";
+  const s = String(rawStream ?? "").trim().toUpperCase();
+  if (s.includes("SCI") || s === "I.SC" || s === "ISC") return "Science";
+  if (s.includes("ART") || s === "I.A" || s === "IA") return "Arts";
+  if (s.includes("COM") || s === "I.COM" || s === "ICOM") return "Commerce";
+  return "Science";
+}
+
+function parseClientMarkNumber(raw) {
+  if (raw === undefined || raw === null || String(raw).trim() === "") return 0;
+  const n = Number(String(raw).trim());
+  if (!Number.isFinite(n) || n < 0 || n > 100) return null;
+  return Math.round(n * 100) / 100;
+}
+
+function parseClientCsvMatrix(csvText) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i];
+    if (inQuotes) {
+      if (ch === '"' && csvText[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(field);
+      field = "";
+    } else if (ch === "\n") {
+      row.push(field.replace(/\r$/, ""));
+      rows.push(row);
+      row = [];
+      field = "";
+    } else {
+      field += ch;
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field.replace(/\r$/, ""));
+    rows.push(row);
+  }
+  return rows;
+}
+
+function validateClientMarkRow(rawObj, rowIndex) {
+  const nameEn = sanitizeClientSpreadsheetText(rawObj.Student_Name_English, 100).toUpperCase();
+  const pinDigits = String(rawObj.Verification_Code ?? "").replace(/\D/g, "");
+  const pin = pinDigits.length >= 4 ? pinDigits.slice(-4) : pinDigits;
+
+  if (!nameEn) {
+    return { record: null, warning: `पंक्ति ${rowIndex}: Student_Name_English खाली है (छोड़ दी गई)।` };
+  }
+  if (!/^\d{4}$/.test(pin)) {
+    return { record: null, warning: `पंक्ति ${rowIndex} (${nameEn}): Verification_Code ठीक 4 अंकों का होना चाहिए (छोड़ दी गई)।` };
+  }
+
+  const subjectKeys = ["Hindi", "Sanskrit", "Maths", "Social_Science", "Science", "English"];
+  const marks = {};
+  for (const key of subjectKeys) {
+    const parsed = parseClientMarkNumber(rawObj[key]);
+    if (parsed === null) {
+      return { record: null, warning: `पंक्ति ${rowIndex} (${nameEn}): ${key} के अंक 0 से 100 के बीच होने चाहिए (छोड़ दी गई)।` };
+    }
+    marks[key] = parsed;
+  }
+
+  const cls = normalizeClientClassValue(rawObj.Class);
+  const stream = normalizeClientStreamValue(cls, rawObj.Stream);
+  const resultId = sanitizeClientSpreadsheetText(rawObj.Result_ID, 40) || `MRK-${Date.now().toString(36).toUpperCase()}-${rowIndex}`;
+
+  return {
+    record: {
+      Result_ID: resultId,
+      Academic_Year: sanitizeClientSpreadsheetText(rawObj.Academic_Year, 20) || "2026-27",
+      Exam_Name: sanitizeClientSpreadsheetText(rawObj.Exam_Name, 120) || "प्रथम त्रैमासिक परीक्षा प्रगति पत्र",
+      Student_Name_English: nameEn,
+      Student_Name_Hindi: sanitizeClientSpreadsheetText(rawObj.Student_Name_Hindi, 100) || nameEn,
+      Verification_Code: pin,
+      Roll_No: sanitizeClientSpreadsheetText(rawObj.Roll_No, 20) || "—",
+      Class: cls,
+      Section: sanitizeClientSpreadsheetText(rawObj.Section, 20) || "A",
+      Stream: stream,
+      Father_Name_Hindi: sanitizeClientSpreadsheetText(rawObj.Father_Name_Hindi, 100) || "—",
+      DOB: sanitizeClientSpreadsheetText(rawObj.DOB, 30) || "—",
+      ESK_ID: sanitizeClientSpreadsheetText(rawObj.ESK_ID, 40) || "—",
+      PEN_Number: sanitizeClientSpreadsheetText(rawObj.PEN_Number, 40) || "—",
+      ...marks,
+      Is_Published: isTruthyFlag(rawObj.Is_Published, true)
+    },
+    warning: null
+  };
+}
+
+function parseMarksMatrix(rawMatrix) {
+  if (!Array.isArray(rawMatrix) || rawMatrix.length < 2) {
+    throw new Error("फ़ाइल में हेडर पंक्ति के बाद कोई छात्र डेटा नहीं मिला।");
+  }
+
+  const headers = rawMatrix[0].map((h) => {
+    const norm = String(h || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    return MARKS_HEADER_ALIASES[norm] || String(h || "").trim();
   });
+
+  if (!headers.includes("Student_Name_English") || !headers.includes("Verification_Code")) {
+    throw new Error("फ़ाइल के कॉलम सही नहीं हैं। कृपया ऊपर से डाउनलोड किए गए Students_Marks टेम्पलेट का उपयोग करें।");
+  }
+
+  const validRows = [];
+  const warnings = [];
+  const maxRows = Math.min(rawMatrix.length, 2001);
+
+  for (let r = 1; r < maxRows; r++) {
+    const cells = rawMatrix[r];
+    const isEmptyRow = !cells || cells.every((c) => String(c ?? "").trim() === "");
+    if (isEmptyRow) continue;
+
+    const rawObj = {};
+    headers.forEach((h, idx) => {
+      if (h) rawObj[h] = cells[idx];
+    });
+
+    const { record, warning } = validateClientMarkRow(rawObj, r + 1);
+    if (warning) warnings.push(warning);
+    if (record) validRows.push(record);
+  }
+
+  return { rows: validRows, warnings };
 }
 
 function clearMarksPreview() {
@@ -78,24 +367,40 @@ async function handleMarksExcelPreview() {
     return;
   }
 
+  const lowerName = String(file.name || "").toLowerCase();
+  if (!lowerName.endsWith(".xlsx") && !lowerName.endsWith(".xls") && !lowerName.endsWith(".csv")) {
+    showAdminErrorBanner("केवल .xlsx (Excel) या .csv फ़ाइलें ही समर्थित हैं।");
+    return;
+  }
+
   if (previewBtn) {
     previewBtn.disabled = true;
     previewBtn.textContent = "जांच हो रही है...";
   }
 
   try {
-    const fileBase64 = await readFileAsBase64(file);
-    const resp = await fetch("/api/parse-marks-excel", {
-      method: "POST",
-      headers: getAdminAuthHeaders(),
-      body: JSON.stringify({ fileName: file.name, fileBase64 })
-    });
-    const json = await resp.json();
-    if (!resp.ok || !json.ok) {
-      throw new Error(json.error || "फ़ाइल पार्स करने में त्रुटि हुई।");
+    let rawMatrix = [];
+    if (lowerName.endsWith(".csv")) {
+      const text = (await file.text()).replace(/^\uFEFF/, "");
+      rawMatrix = parseClientCsvMatrix(text);
+    } else if (typeof window.XLSX !== "undefined") {
+      const arrayBuf = await file.arrayBuffer();
+      const workbook = window.XLSX.read(arrayBuf, { type: "array", cellDates: true });
+      const sheetName = workbook.SheetNames.includes("Students_Marks")
+        ? "Students_Marks"
+        : workbook.SheetNames[0];
+      const sheet = workbook.Sheets[sheetName];
+      if (!sheet) {
+        throw new Error("Excel फ़ाइल में कोई वर्कशीट नहीं मिली।");
+      }
+      rawMatrix = window.XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: "" });
+    } else {
+      throw new Error("Excel पार्सर लोड नहीं हुआ है। कृपया पेज रीफ्रेश करें या .csv फ़ाइल अपलोड करें।");
     }
 
-    pendingExcelMarksRows = Array.isArray(json.rows) ? json.rows : [];
+    const parsed = parseMarksMatrix(rawMatrix);
+    pendingExcelMarksRows = parsed.rows;
+
     if (tbody) {
       tbody.innerHTML = "";
       pendingExcelMarksRows.slice(0, 100).forEach((r) => {
@@ -123,7 +428,7 @@ async function handleMarksExcelPreview() {
     }
 
     if (warnBox) {
-      const warns = Array.isArray(json.warnings) ? json.warnings : [];
+      const warns = Array.isArray(parsed.warnings) ? parsed.warnings : [];
       if (warns.length > 0) {
         warnBox.innerHTML = warns.slice(0, 8).map((w) => `<div>⚠ ${escapeHtml(w)}</div>`).join("");
         warnBox.classList.remove("hidden");
@@ -157,7 +462,7 @@ async function syncParsedMarksToBackend() {
   try {
     let syncedToGoogleSheet = false;
 
-    // 1. Try syncing directly to Google Sheets Students_Marks tab via Apps Script
+    // 1. Primary: Sync directly to Google Sheets Students_Marks tab via Apps Script
     try {
       await adminApiRequest({
         action: "bulkUpsertStudentMarks",
@@ -171,17 +476,22 @@ async function syncParsedMarksToBackend() {
       }
     }
 
-    // 2. Also sync to authenticated local backend store so public portal sees marks immediately
-    const localResp = await fetch("/api/marks/bulk", {
-      method: "POST",
-      headers: getAdminAuthHeaders(),
-      body: JSON.stringify({ records: pendingExcelMarksRows })
-    });
-    const localJson = await localResp.json();
-    if (!localResp.ok || !localJson.ok) {
-      if (!syncedToGoogleSheet) {
-        throw new Error(localJson.error || "डेटा सिंक विफल रहा।");
+    // 2. Optional mirror: Sync to local Express store if running locally (ignore on GitHub Pages)
+    let syncedToLocal = false;
+    try {
+      const localResp = await fetch("/api/marks/bulk", {
+        method: "POST",
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({ records: pendingExcelMarksRows })
+      });
+      if (localResp.ok) {
+        const localJson = await localResp.json().catch(() => ({}));
+        if (localJson && localJson.ok) syncedToLocal = true;
       }
+    } catch (e) {}
+
+    if (!syncedToGoogleSheet && !syncedToLocal) {
+      throw new Error("Google Apps Script में Marks.gs व Code.gs रीडिप्लॉय करें ताकि Students_Marks टैब में डेटा सिंक हो सके।");
     }
 
     const count = pendingExcelMarksRows.length;
@@ -190,7 +500,7 @@ async function syncParsedMarksToBackend() {
     if (syncedToGoogleSheet) {
       showAdminToast(`${count} छात्रों का अंकपत्र डेटा Google Sheets (Students_Marks) में सिंक हो गया!`, "success");
     } else {
-      showAdminToast(`${count} छात्रों का अंकपत्र डेटा लाइव पोर्टल में सिंक हो गया! (Google Sheets सिंक हेतु Apps Script में Marks.gs व Code.gs रीडिप्लॉय करें)`, "info");
+      showAdminToast(`${count} छात्रों का अंकपत्र डेटा लाइव पोर्टल में सिंक हो गया!`, "info");
     }
   } catch (err) {
     showAdminErrorBanner("बल्क सिंक त्रुटि: " + (err.message || err));
@@ -371,14 +681,21 @@ async function saveSingleMarkRecord(e) {
       }
     }
 
-    const resp = await fetch("/api/marks/upsert", {
-      method: "POST",
-      headers: getAdminAuthHeaders(),
-      body: JSON.stringify({ record })
-    });
-    const json = await resp.json();
-    if (!resp.ok || !json.ok) {
-      if (!syncedToGas) throw new Error(json.error || "अंकपत्र सहेजने में त्रुटि हुई।");
+    let syncedLocal = false;
+    try {
+      const resp = await fetch("/api/marks/upsert", {
+        method: "POST",
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({ record })
+      });
+      if (resp.ok) {
+        const json = await resp.json().catch(() => ({}));
+        if (json && json.ok) syncedLocal = true;
+      }
+    } catch (e) {}
+
+    if (!syncedToGas && !syncedLocal) {
+      throw new Error("अंकपत्र सहेजने के लिए Apps Script में Marks.gs अपडेट होना आवश्यक है।");
     }
 
     resetMarkForm();
@@ -414,13 +731,17 @@ async function deleteMarkRecord(resultId, studentName) {
       }
     }
 
-    const resp = await fetch(`/api/marks/${encodeURIComponent(resultId)}`, {
-      method: "DELETE",
-      headers: getAdminAuthHeaders()
-    });
-    if (!resp.ok && !deletedInGas) {
-      const json = await resp.json().catch(() => ({}));
-      throw new Error(json.error || "अंकपत्र हटाने में त्रुटि हुई।");
+    let deletedLocal = false;
+    try {
+      const resp = await fetch(`/api/marks/${encodeURIComponent(resultId)}`, {
+        method: "DELETE",
+        headers: getAdminAuthHeaders()
+      });
+      if (resp.ok) deletedLocal = true;
+    } catch (e) {}
+
+    if (!deletedInGas && !deletedLocal) {
+      throw new Error("अंकपत्र हटाने में त्रुटि हुई।");
     }
 
     await loadAdminDashboardData();

@@ -35,7 +35,9 @@ function renderAdminGalleryTable(items, canWrite, canDelete) {
   );
 
   sorted.forEach((g) => {
-    const imgHref = safeUrl(g.Image_URL, "");
+    const imgHref = typeof normalizeImageUrl === "function"
+      ? normalizeImageUrl(g.Image_URL, "")
+      : safeUrl(g.Image_URL, "");
     const thumbHtml = imgHref
       ? `<img src="${escapeHtml(imgHref)}" alt="${escapeHtml(g.Title || "")}" referrerpolicy="no-referrer" class="w-14 h-10 rounded-lg object-cover border t-border" />`
       : `<div class="w-14 h-10 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center text-lg"><i class="ph ph-image"></i></div>`;
@@ -109,9 +111,12 @@ async function saveGalleryRecord(e) {
   }
 
   try {
-    const imgUrl = document.getElementById("galUrlInput").value.trim();
-    if (imgUrl && !safeUrl(imgUrl, "")) {
-      throw new Error("कृपया मान्य इमेज URL (https://...) दर्ज करें या खाली छोड़ें।");
+    const rawImgUrl = document.getElementById("galUrlInput").value.trim();
+    const imgUrl = rawImgUrl
+      ? (typeof normalizeImageUrl === "function" ? normalizeImageUrl(rawImgUrl, "") : safeUrl(rawImgUrl, ""))
+      : "";
+    if (rawImgUrl && !imgUrl) {
+      throw new Error("कृपया मान्य इमेज URL (https://...) या Google Drive लिंक दर्ज करें या खाली छोड़ें।");
     }
 
     const record = {
@@ -134,14 +139,20 @@ async function saveGalleryRecord(e) {
       }
     }
 
-    const resp = await fetch("/api/gallery/upsert", {
-      method: "POST",
-      headers: getGalleryAuthHeaders(),
-      body: JSON.stringify({ record })
-    });
-    if (!resp.ok && !syncedToGas) {
-      const j = await resp.json().catch(() => ({}));
-      throw new Error(j.error || "गैलरी प्रविष्टि सहेजने में त्रुटि हुई।");
+    try {
+      const resp = await fetch("/api/gallery/upsert", {
+        method: "POST",
+        headers: getGalleryAuthHeaders(),
+        body: JSON.stringify({ record })
+      });
+      if (!resp.ok && !syncedToGas) {
+        const j = await resp.json().catch(() => ({}));
+        throw new Error(j.error || "गैलरी प्रविष्टि सहेजने में त्रुटि हुई।");
+      }
+    } catch (localErr) {
+      if (!syncedToGas) {
+        throw localErr;
+      }
     }
 
     invalidatePublicCmsCache();
@@ -178,13 +189,19 @@ async function deleteGalleryRecord(imageId, title) {
       }
     }
 
-    const resp = await fetch(`/api/gallery/${encodeURIComponent(imageId)}`, {
-      method: "DELETE",
-      headers: getGalleryAuthHeaders()
-    });
-    if (!resp.ok && !deletedInGas) {
-      const j = await resp.json().catch(() => ({}));
-      throw new Error(j.error || "गैलरी प्रविष्टि हटाने में त्रुटि हुई।");
+    try {
+      const resp = await fetch(`/api/gallery/${encodeURIComponent(imageId)}`, {
+        method: "DELETE",
+        headers: getGalleryAuthHeaders()
+      });
+      if (!resp.ok && !deletedInGas) {
+        const j = await resp.json().catch(() => ({}));
+        throw new Error(j.error || "गैलरी प्रविष्टि हटाने में त्रुटि हुई।");
+      }
+    } catch (localErr) {
+      if (!deletedInGas) {
+        throw localErr;
+      }
     }
 
     invalidatePublicCmsCache();

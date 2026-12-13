@@ -6,6 +6,7 @@
   <title>प्रशासक डैशबोर्ड (CMS) | सरस्वती विद्या निकेतन, धनरुआ</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -62,6 +63,10 @@
     <aside class="lg:col-span-3 admin-sidebar-sticky space-y-1.5">
       <button type="button" data-module="overview" onclick="switchAdminModule('overview', this)" class="admin-sidebar-btn active w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-between gap-2">
         <span class="flex items-center gap-2.5"><i class="ph ph-squares-four text-lg"></i><span>डैशबोर्ड सारांश</span></span>
+      </button>
+      <button type="button" data-module="content" onclick="switchAdminModule('content', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-between gap-2">
+        <span class="flex items-center gap-2.5"><i class="ph ph-layout text-lg text-orange-500"></i><span>वेबसाइट सामग्री व फ़ोटो</span></span>
+        <span class="px-2 py-0.5 rounded-full bg-saffron-500/15 text-saffron-600 text-[10px] font-black">CMS</span>
       </button>
       <button type="button" data-module="notices" onclick="switchAdminModule('notices', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-between gap-2">
         <span class="flex items-center gap-2.5"><i class="ph ph-bell-ringing text-lg text-saffron-500"></i><span>सूचना प्रबंधन</span></span>
@@ -141,6 +146,9 @@
             <span class="text-[11px] font-bold t-text-muted">सभी बदलाव सीधे लाइव वेबसाइट व Google Sheets से सिंक होते हैं</span>
           </div>
           <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="openAdminModuleByName('content')" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-saffron-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i class="ph ph-layout"></i><span>वेबसाइट फ़ोटो व सामग्री बदलें</span>
+            </button>
             <button type="button" onclick="openAdminModuleByName('notices')" class="px-3.5 py-2 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
               <i class="ph ph-plus-circle"></i><span>सूचना जोड़ें</span>
             </button>
@@ -180,6 +188,399 @@
               </thead>
               <tbody id="adminActivityLogTbody" class="divide-y t-border font-semibold"></tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 1B: EASY VISUAL SITE CONTENT & PHOTOS CMS -->
+      <section id="mod-content" class="admin-module-panel space-y-6">
+        <div class="t-surface border rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-extrabold text-saffron-600">सरल वेबसाइट संपादक (Visual CMS Editor)</span>
+              <h2 class="text-lg sm:text-xl font-black mt-0.5">वेबसाइट फ़ोटो, पाठ, संपर्क, नामांकन एवं पोर्टल प्रबंधन</h2>
+              <p class="t-text-muted text-xs font-semibold mt-1">
+                यहाँ से वेबसाइट पर प्रदर्शित होने वाली हर फ़ोटो, शीर्षक, संदेश, संपर्क जानकारी, नामांकन संख्या और पोर्टल लिंक को बिना किसी कोडिंग के आसानी से अपडेट करें।
+              </p>
+            </div>
+            <button type="button" onclick="openAdminModuleByName('settings')" class="t-subtle border px-3.5 py-2 rounded-xl text-xs font-extrabold hover:border-saffron-500 flex items-center gap-1.5 shrink-0 transition">
+              <i class="ph ph-sliders text-sky-600"></i><span>उन्नत Key-Value तालिका</span>
+            </button>
+          </div>
+
+          <!-- Grouped Sub-Tabs -->
+          <div class="flex flex-wrap gap-2 pt-2 border-t t-border">
+            <button type="button" data-subtab="subtab-photos" onclick="switchSiteContentSubtab('subtab-photos', this)" class="admin-subtab-btn active t-subtle border px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+              <i class="ph ph-image"></i><span>फ़ोटो एवं बैनर</span>
+            </button>
+            <button type="button" data-subtab="subtab-texts" onclick="switchSiteContentSubtab('subtab-texts', this)" class="admin-subtab-btn t-subtle border px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+              <i class="ph ph-text-aa"></i><span>मुख्य पृष्ठ व परिचय</span>
+            </button>
+            <button type="button" data-subtab="subtab-contact" onclick="switchSiteContentSubtab('subtab-contact', this)" class="admin-subtab-btn t-subtle border px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+              <i class="ph ph-address-book"></i><span>प्राचार्य, कोड व संपर्क</span>
+            </button>
+            <button type="button" data-subtab="subtab-enrollment" onclick="switchSiteContentSubtab('subtab-enrollment', this)" class="admin-subtab-btn t-subtle border px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+              <i class="ph ph-users-three"></i><span>छात्र नामांकन संख्या</span>
+            </button>
+            <button type="button" data-subtab="subtab-portals" onclick="switchSiteContentSubtab('subtab-portals', this)" class="admin-subtab-btn t-subtle border px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+              <i class="ph ph-link"></i><span>पोर्टल एवं लिंक</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUBTAB 1: PHOTOS & BANNERS -->
+        <div id="subtab-photos" class="admin-subtab-panel active t-surface border rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b t-border pb-4">
+            <div>
+              <h3 class="text-base font-black">वेबसाइट की सभी फ़ोटो एवं बैनर बदलें</h3>
+              <p class="t-text-muted text-xs font-semibold mt-0.5">
+                सीधा इमेज लिंक (<code>https://...</code>) या <strong>Google Drive शेयर लिंक</strong> पेस्ट करें — सिस्टम उसे स्वतः सीधा फ़ोटो लिंक बनाकर दिखाएगा। खाली छोड़ने पर डिफ़ॉल्ट फ़ोटो दिखेगी।
+              </p>
+            </div>
+            <button type="button" data-save-group="photos" onclick="saveSiteContentGroup('photos', this)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow transition">
+              <i class="ph ph-floppy-disk text-base"></i><span>सभी फ़ोटो सहेजें</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Photo 1: Hero Campus Image -->
+            <div class="t-subtle border rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <label for="cmsPhotoHero" class="text-xs font-black">1. मुख्य परिसर फ़ोटो (Hero Campus Banner)</label>
+                <button type="button" onclick="resetPhotoSettingInput('cmsPhotoHero', 'previewPhotoHero', '../src/assets/images/campus_hero_banner_1797118121805.jpg')" class="text-[11px] font-bold text-rose-600 hover:underline">डिफ़ॉल्ट करें</button>
+              </div>
+              <div class="admin-photo-preview-frame">
+                <img id="previewPhotoHero" src="../src/assets/images/campus_hero_banner_1797118121805.jpg" alt="मुख्य परिसर फ़ोटो प्रीव्यू" />
+              </div>
+              <input type="text" id="cmsPhotoHero" data-cms-field="heroCampusImageUrl" data-cms-group="photos" data-preview-id="previewPhotoHero" data-default-src="../src/assets/images/campus_hero_banner_1797118121805.jpg" oninput="previewAdminPhotoInput('cmsPhotoHero', 'previewPhotoHero', '../src/assets/images/campus_hero_banner_1797118121805.jpg')" placeholder="https://... या Google Drive फ़ोटो लिंक पेस्ट करें" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+
+            <!-- Photo 2: Smart Class Image -->
+            <div class="t-subtle border rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <label for="cmsPhotoSmartClass" class="text-xs font-black">2. स्मार्ट क्लासरूम एवं लैब फ़ोटो</label>
+                <button type="button" onclick="resetPhotoSettingInput('cmsPhotoSmartClass', 'previewPhotoSmartClass', '../src/assets/images/smart_classroom_ai_1797118121797.jpg')" class="text-[11px] font-bold text-rose-600 hover:underline">डिफ़ॉल्ट करें</button>
+              </div>
+              <div class="admin-photo-preview-frame">
+                <img id="previewPhotoSmartClass" src="../src/assets/images/smart_classroom_ai_1797118121797.jpg" alt="स्मार्ट क्लासरूम प्रीव्यू" />
+              </div>
+              <input type="text" id="cmsPhotoSmartClass" data-cms-field="smartClassImageUrl" data-cms-group="photos" data-preview-id="previewPhotoSmartClass" data-default-src="../src/assets/images/smart_classroom_ai_1797118121797.jpg" oninput="previewAdminPhotoInput('cmsPhotoSmartClass', 'previewPhotoSmartClass', '../src/assets/images/smart_classroom_ai_1797118121797.jpg')" placeholder="https://... या Google Drive फ़ोटो लिंक पेस्ट करें" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+
+            <!-- Photo 3: Library Image -->
+            <div class="t-subtle border rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <label for="cmsPhotoLibrary" class="text-xs font-black">3. पुस्तकालय एवं शैक्षणिक विरासत फ़ोटो</label>
+                <button type="button" onclick="resetPhotoSettingInput('cmsPhotoLibrary', 'previewPhotoLibrary', '../src/assets/images/school_library_heritage_1797118123267.jpg')" class="text-[11px] font-bold text-rose-600 hover:underline">डिफ़ॉल्ट करें</button>
+              </div>
+              <div class="admin-photo-preview-frame">
+                <img id="previewPhotoLibrary" src="../src/assets/images/school_library_heritage_1797118123267.jpg" alt="पुस्तकालय प्रीव्यू" />
+              </div>
+              <input type="text" id="cmsPhotoLibrary" data-cms-field="libraryImageUrl" data-cms-group="photos" data-preview-id="previewPhotoLibrary" data-default-src="../src/assets/images/school_library_heritage_1797118123267.jpg" oninput="previewAdminPhotoInput('cmsPhotoLibrary', 'previewPhotoLibrary', '../src/assets/images/school_library_heritage_1797118123267.jpg')" placeholder="https://... या Google Drive फ़ोटो लिंक पेस्ट करें" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+
+            <!-- Photo 4: Principal Photo -->
+            <div class="t-subtle border rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <label for="cmsPhotoPrincipal" class="text-xs font-black">4. प्रधानाध्यापक की फ़ोटो (वैकल्पिक)</label>
+                <button type="button" onclick="resetPhotoSettingInput('cmsPhotoPrincipal', 'previewPhotoPrincipal', '')" class="text-[11px] font-bold text-rose-600 hover:underline">हटाएं</button>
+              </div>
+              <div class="admin-photo-preview-frame flex items-center justify-center">
+                <img id="previewPhotoPrincipal" src="" alt="प्रधानाध्यापक फ़ोटो प्रीव्यू" class="hidden" />
+                <span id="previewPhotoPrincipalEmpty" class="text-[11px] font-bold t-text-muted px-3 text-center">अभी कोई फ़ोटो सेट नहीं है (लिंक डालने पर प्रधानाध्यापक डेस्क पर दिखेगी)</span>
+              </div>
+              <input type="text" id="cmsPhotoPrincipal" data-cms-field="principalPhotoUrl" data-cms-group="photos" data-preview-id="previewPhotoPrincipal" data-default-src="" oninput="previewAdminPhotoInput('cmsPhotoPrincipal', 'previewPhotoPrincipal', '')" placeholder="https://... या Google Drive फ़ोटो लिंक पेस्ट करें" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+
+            <!-- Photo 5: School Logo -->
+            <div class="t-subtle border rounded-2xl p-4 space-y-3 md:col-span-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="cmsPhotoLogo" class="text-xs font-black">5. विद्यालय का आधिकारिक लोगो (School Logo — वैकल्पिक)</label>
+                <button type="button" onclick="resetPhotoSettingInput('cmsPhotoLogo', 'previewPhotoLogo', '')" class="text-[11px] font-bold text-rose-600 hover:underline">डिफ़ॉल्ट प्रतीक चिह्न रखें</button>
+              </div>
+              <div class="flex flex-col sm:flex-row items-center gap-4">
+                <div class="w-20 h-20 rounded-2xl border t-border t-surface flex items-center justify-center overflow-hidden shrink-0">
+                  <img id="previewPhotoLogo" src="" alt="विद्यालय लोगो प्रीव्यू" class="hidden w-full h-full object-contain p-1" />
+                  <span id="previewPhotoLogoEmpty" class="text-sm font-black text-saffron-600">स·वि</span>
+                </div>
+                <div class="flex-1 w-full space-y-1">
+                  <input type="text" id="cmsPhotoLogo" data-cms-field="schoolLogoUrl" data-cms-group="photos" data-preview-id="previewPhotoLogo" data-default-src="" oninput="previewAdminPhotoInput('cmsPhotoLogo', 'previewPhotoLogo', '')" placeholder="https://... PNG/JPG लोगो लिंक (खाली रखने पर 'स·वि' प्रतीक चिह्न दिखेगा)" class="t-surface border w-full rounded-xl px-3 py-2.5 text-xs font-semibold" />
+                  <p class="text-[11px] t-text-muted font-semibold">हेडर, फ़ुटर और मोबाइल मेनू में विद्यालय के लोगो के रूप में प्रदर्शित होगा।</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 2: HOMEPAGE, ABOUT, LEGACY, NCC & FOOTER TEXTS -->
+        <div id="subtab-texts" class="admin-subtab-panel t-surface border rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b t-border pb-4">
+            <div>
+              <h3 class="text-base font-black">मुख्य पृष्ठ, परिचय, इतिहास, एनसीसी एवं फ़ुटर पाठ</h3>
+              <p class="t-text-muted text-xs font-semibold mt-0.5">किसी भी बॉक्स को खाली छोड़ने पर वेबसाइट का मानक हिन्दी पाठ स्वतः प्रदर्शित होगा।</p>
+            </div>
+            <button type="button" data-save-group="texts" onclick="saveSiteContentGroup('texts', this)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow transition">
+              <i class="ph ph-floppy-disk text-base"></i><span>सभी पाठ सहेजें</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="cmsSchoolNameHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">विद्यालय का संक्षिप्त नाम (Header / Title)</label>
+              <input type="text" id="cmsSchoolNameHi" data-cms-field="schoolNameHi" data-cms-group="texts" placeholder="सरस्वती विद्या निकेतन, धनरुआ" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsSchoolOfficialNameHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">आधिकारिक पूर्ण नाम (Subtitle)</label>
+              <input type="text" id="cmsSchoolOfficialNameHi" data-cms-field="schoolOfficialNameHi" data-cms-group="texts" placeholder="राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsEstablishedYear" class="block text-[11px] font-extrabold mb-1 t-text-sec">स्थापना वर्ष</label>
+              <input type="text" id="cmsEstablishedYear" data-cms-field="establishedYear" data-cms-group="texts" placeholder="1942" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsAdmissionSessionHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">नामांकन सत्र बैज (Admission Session)</label>
+              <input type="text" id="cmsAdmissionSessionHi" data-cms-field="admissionSessionHi" data-cms-group="texts" placeholder="शैक्षणिक सत्र 2026–27" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="cmsTickerText" class="block text-[11px] font-extrabold mb-1 t-text-sec">शीर्ष समाचार टिकर पट्टी (Top News Ticker)</label>
+              <input type="text" id="cmsTickerText" data-cms-field="tickerText" data-cms-group="texts" placeholder="वेबसाइट के सबसे ऊपर चलने वाला महत्वपूर्ण संदेश..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsHeroKickerHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">मुख्य बैनर बैज (Hero Kicker)</label>
+              <input type="text" id="cmsHeroKickerHi" data-cms-field="heroKickerHi" data-cms-group="texts" placeholder="स्थापना 1942 · बिहार सरकार एवं BSEB मान्यता प्राप्त" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsHeroHeadlineHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">मुख्य शीर्षक (Hero Main Headline)</label>
+              <input type="text" id="cmsHeroHeadlineHi" data-cms-field="heroHeadlineHi" data-cms-group="texts" placeholder="ज्ञान, संस्कार और आधुनिक शिक्षा का संगम" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="cmsHeroSubheadingHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">मुख्य उप-शीर्षक (Hero Subheading)</label>
+              <textarea id="cmsHeroSubheadingHi" rows="2" data-cms-field="heroSubheadingHi" data-cms-group="texts" placeholder="विद्यालय का मुख्य परिचय वाक्य..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-medium"></textarea>
+            </div>
+            <div>
+              <label for="cmsHeroCardMottoHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">परिसर कार्ड शीर्षक (Hero Photo Caption)</label>
+              <input type="text" id="cmsHeroCardMottoHi" data-cms-field="heroCardMottoHi" data-cms-group="texts" placeholder="अनुशासन, उत्कृष्ट शिक्षा और राष्ट्र निर्माण का संकल्प" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsHeroCardDescHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">परिसर कार्ड विवरण</label>
+              <input type="text" id="cmsHeroCardDescHi" data-cms-field="heroCardDescHi" data-cms-group="texts" placeholder="कक्षा 9वीं से 12वीं तक..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsSmartClassTitleHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">स्मार्ट क्लास कार्ड शीर्षक</label>
+              <input type="text" id="cmsSmartClassTitleHi" data-cms-field="smartClassTitleHi" data-cms-group="texts" placeholder="डिजिटल स्मार्ट क्लासरूम एवं आधुनिक शिक्षण" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsLibraryTitleHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">पुस्तकालय कार्ड शीर्षक</label>
+              <input type="text" id="cmsLibraryTitleHi" data-cms-field="libraryTitleHi" data-cms-group="texts" placeholder="समृद्ध पुस्तकालय एवं 83+ वर्षों की शैक्षणिक परंपरा" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsSmartClassDescHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">स्मार्ट क्लास कार्ड विवरण</label>
+              <textarea id="cmsSmartClassDescHi" rows="2" data-cms-field="smartClassDescHi" data-cms-group="texts" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-medium"></textarea>
+            </div>
+            <div>
+              <label for="cmsLibraryDescHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">पुस्तकालय कार्ड विवरण</label>
+              <textarea id="cmsLibraryDescHi" rows="2" data-cms-field="libraryDescHi" data-cms-group="texts" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-medium"></textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="cmsAboutSchoolTextHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">विद्यालय परिचय (About School Section)</label>
+              <textarea id="cmsAboutSchoolTextHi" rows="3" data-cms-field="aboutSchoolTextHi" data-cms-group="texts" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-medium"></textarea>
+            </div>
+            <div>
+              <label for="cmsLegacyPara1Hi" class="block text-[11px] font-extrabold mb-1 t-text-sec">हमारी विरासत — अनुच्छेद 1 (Legacy Para 1)</label>
+              <textarea id="cmsLegacyPara1Hi" rows="3" data-cms-field="legacyPara1Hi" data-cms-group="texts" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-medium"></textarea>
+            </div>
+            <div>
+              <label for="cmsLegacyPara2Hi" class="block text-[11px] font-extrabold mb-1 t-text-sec">हमारी विरासत — अनुच्छेद 2 (Legacy Para 2)</label>
+              <textarea id="cmsLegacyPara2Hi" rows="3" data-cms-field="legacyPara2Hi" data-cms-group="texts" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-medium"></textarea>
+            </div>
+            <div>
+              <label for="cmsNccUnitInfo" class="block text-[11px] font-extrabold mb-1 t-text-sec">NCC यूनिट नाम / बटालियन</label>
+              <input type="text" id="cmsNccUnitInfo" data-cms-field="nccUnitInfo" data-cms-group="texts" placeholder="29 बिहार बटालियन एनसीसी, दानापुर" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsNccIntroHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">NCC शीर्ष परिचय</label>
+              <input type="text" id="cmsNccIntroHi" data-cms-field="nccIntroHi" data-cms-group="texts" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="cmsNccUnitDescHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">NCC यूनिट विस्तृत विवरण</label>
+              <textarea id="cmsNccUnitDescHi" rows="2" data-cms-field="nccUnitDescHi" data-cms-group="texts" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-medium"></textarea>
+            </div>
+            <div>
+              <label for="cmsFooterCopyrightHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">फ़ुटर कॉपीराइट पाठ</label>
+              <input type="text" id="cmsFooterCopyrightHi" data-cms-field="footerCopyrightHi" data-cms-group="texts" placeholder="© 2026 सरस्वती विद्या निकेतन, वीर ओइयारा, धनरुआ (पटना)..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsDeveloperCreditHi" class="block text-[11px] font-extrabold mb-1 t-text-sec">फ़ुटर पोर्टल श्रेय (Credit Text)</label>
+              <input type="text" id="cmsDeveloperCreditHi" data-cms-field="developerCreditHi" data-cms-group="texts" placeholder="आधिकारिक विद्यालय डिजिटल पोर्टल" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 3: PRINCIPAL, SCHOOL CODES & CONTACT -->
+        <div id="subtab-contact" class="admin-subtab-panel t-surface border rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b t-border pb-4">
+            <div>
+              <h3 class="text-base font-black">प्रधानाध्यापक डेस्क, विद्यालय कोड, पता एवं मानचित्र</h3>
+              <p class="t-text-muted text-xs font-semibold mt-0.5">BSEB कोड, UDISE कोड, प्रधानाध्यापक संदेश तथा संपर्क विवरण यहाँ से सीधे बदलें।</p>
+            </div>
+            <button type="button" data-save-group="contact" onclick="saveSiteContentGroup('contact', this)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow transition">
+              <i class="ph ph-floppy-disk text-base"></i><span>संपर्क व कोड सहेजें</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="cmsBsebSec" class="block text-[11px] font-extrabold mb-1 t-text-sec">BSEB माध्यमिक कोड</label>
+              <input type="text" id="cmsBsebSec" data-cms-field="bsebSecondaryCode" data-cms-group="contact" placeholder="जैसे: 11101" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsBsebHs" class="block text-[11px] font-extrabold mb-1 t-text-sec">BSEB उच्च माध्यमिक (+2) कोड</label>
+              <input type="text" id="cmsBsebHs" data-cms-field="bsebHigherSecondaryCode" data-cms-group="contact" placeholder="जैसे: 11125" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsUdise" class="block text-[11px] font-extrabold mb-1 t-text-sec">UDISE+ कोड</label>
+              <input type="text" id="cmsUdise" data-cms-field="udiseCode" data-cms-group="contact" placeholder="11-अंकीय UDISE कोड" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsPrincipalName" class="block text-[11px] font-extrabold mb-1 t-text-sec">प्रधानाध्यापक का नाम</label>
+              <input type="text" id="cmsPrincipalName" data-cms-field="principalNameHi" data-cms-group="contact" placeholder="प्रधानाध्यापक का नाम" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="cmsPrincipalTitle" class="block text-[11px] font-extrabold mb-1 t-text-sec">प्रधानाध्यापक पदनाम</label>
+              <input type="text" id="cmsPrincipalTitle" data-cms-field="principalTitleHi" data-cms-group="contact" placeholder="प्रभारी प्रधानाध्यापक / प्रधानाध्यापक" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="cmsPrincipalMsg" class="block text-[11px] font-extrabold mb-1 t-text-sec">प्रधानाध्यापक का संदेश (Principal Message)</label>
+              <textarea id="cmsPrincipalMsg" rows="3" data-cms-field="principalMessageHi" data-cms-group="contact" placeholder="विद्यार्थियों और अभिभावकों के नाम संदेश..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-medium"></textarea>
+            </div>
+            <div>
+              <label for="cmsPhone" class="block text-[11px] font-extrabold mb-1 t-text-sec">कार्यालय / व्हाट्सएप हेल्पलाइन नंबर</label>
+              <input type="text" id="cmsPhone" data-cms-field="phoneWhatsApp" data-cms-group="contact" placeholder="+91-XXXXXXXXXX" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsEmail" class="block text-[11px] font-extrabold mb-1 t-text-sec">आधिकारिक ईमेल (Email)</label>
+              <input type="email" id="cmsEmail" data-cms-field="schoolEmail" data-cms-group="contact" placeholder="school@example.com" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cmsTiming" class="block text-[11px] font-extrabold mb-1 t-text-sec">विद्यालय समय (School Timing)</label>
+              <input type="text" id="cmsTiming" data-cms-field="schoolTimingHi" data-cms-group="contact" placeholder="सोमवार – शनिवार: प्रातः 09:30 से 04:00" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="cmsAddress" class="block text-[11px] font-extrabold mb-1 t-text-sec">विद्यालय का पूरा पता</label>
+              <input type="text" id="cmsAddress" data-cms-field="addressHi" data-cms-group="contact" placeholder="वीर ओइयारा, प्रखंड धनरुआ, जिला पटना, बिहार" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-3 md:col-span-1">
+              <label for="cmsGoogleMapsUrl" class="block text-[11px] font-extrabold mb-1 t-text-sec">Google Maps खोलें लिंक</label>
+              <input type="url" id="cmsGoogleMapsUrl" data-cms-field="googleMapsUrl" data-cms-group="contact" placeholder="https://maps.google.com/..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div class="sm:col-span-3 md:col-span-2">
+              <label for="cmsMapEmbedUrl" class="block text-[11px] font-extrabold mb-1 t-text-sec">Google Maps Embed (iframe src) लिंक</label>
+              <input type="url" id="cmsMapEmbedUrl" data-cms-field="mapEmbedUrl" data-cms-group="contact" placeholder="https://maps.google.com/maps?q=...&output=embed" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 4: CLASS-WISE ENROLLMENT NUMBERS -->
+        <div id="subtab-enrollment" class="admin-subtab-panel t-surface border rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b t-border pb-4">
+            <div>
+              <h3 class="text-base font-black">कक्षा-वार छात्र एवं छात्रा नामांकन संख्या (Enrollment Table)</h3>
+              <p class="t-text-muted text-xs font-semibold mt-0.5">कक्षा 9वीं से 12वीं तक छात्र-छात्रा संख्या दर्ज करें — कुल योग वेबसाइट पर स्वतः अपडेट हो जाएगा।</p>
+            </div>
+            <button type="button" data-save-group="enrollment" onclick="saveSiteContentGroup('enrollment', this)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow transition">
+              <i class="ph ph-floppy-disk text-base"></i><span>नामांकन डेटा सहेजें</span>
+            </button>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border t-border">
+            <table class="admin-data-table w-full text-xs text-left">
+              <thead class="t-subtle border-b t-border font-extrabold">
+                <tr>
+                  <th class="px-4 py-3">कक्षा</th>
+                  <th class="px-4 py-3 text-center">छात्र (Boys)</th>
+                  <th class="px-4 py-3 text-center">छात्राएं (Girls)</th>
+                  <th class="px-4 py-3 text-center">कक्षा कुल योग</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y t-border font-bold">
+                <tr>
+                  <td class="px-4 py-2.5 font-extrabold">कक्षा 9वीं (IX)</td>
+                  <td class="px-4 py-2 text-center"><input type="number" min="0" id="cmsEnr9B" data-cms-field="enr9Boys" data-cms-group="enrollment" oninput="updateAdminEnrollmentTotals()" class="t-subtle border rounded-lg px-2.5 py-1.5 w-24 text-center font-bold tabular-nums" /></td>
+                  <td class="px-4 py-2 text-center"><input type="number" min="0" id="cmsEnr9G" data-cms-field="enr9Girls" data-cms-group="enrollment" oninput="updateAdminEnrollmentTotals()" class="t-subtle border rounded-lg px-2.5 py-1.5 w-24 text-center font-bold tabular-nums" /></td>
+                  <td id="adminEnr9Total" class="px-4 py-2 text-center font-black text-saffron-600 tabular-nums">0</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-extrabold">कक्षा 10वीं (X)</td>
+                  <td class="px-4 py-2 text-center"><input type="number" min="0" id="cmsEnr10B" data-cms-field="enr10Boys" data-cms-group="enrollment" oninput="updateAdminEnrollmentTotals()" class="t-subtle border rounded-lg px-2.5 py-1.5 w-24 text-center font-bold tabular-nums" /></td>
+                  <td class="px-4 py-2 text-center"><input type="number" min="0" id="cmsEnr10G" data-cms-field="enr10Girls" data-cms-group="enrollment" oninput="updateAdminEnrollmentTotals()" class="t-subtle border rounded-lg px-2.5 py-1.5 w-24 text-center font-bold tabular-nums" /></td>
+                  <td id="adminEnr10Total" class="px-4 py-2 text-center font-black text-saffron-600 tabular-nums">0</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-extrabold">कक्षा 11वीं (XI)</td>
+                  <td class="px-4 py-2 text-center"><input type="number" min="0" id="cmsEnr11B" data-cms-field="enr11Boys" data-cms-group="enrollment" oninput="updateAdminEnrollmentTotals()" class="t-subtle border rounded-lg px-2.5 py-1.5 w-24 text-center font-bold tabular-nums" /></td>
+                  <td class="px-4 py-2 text-center"><input type="number" min="0" id="cmsEnr11G" data-cms-field="enr11Girls" data-cms-group="enrollment" oninput="updateAdminEnrollmentTotals()" class="t-subtle border rounded-lg px-2.5 py-1.5 w-24 text-center font-bold tabular-nums" /></td>
+                  <td id="adminEnr11Total" class="px-4 py-2 text-center font-black text-saffron-600 tabular-nums">0</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-extrabold">कक्षा 12वीं (XII)</td>
+                  <td class="px-4 py-2 text-center"><input type="number" min="0" id="cmsEnr12B" data-cms-field="enr12Boys" data-cms-group="enrollment" oninput="updateAdminEnrollmentTotals()" class="t-subtle border rounded-lg px-2.5 py-1.5 w-24 text-center font-bold tabular-nums" /></td>
+                  <td class="px-4 py-2 text-center"><input type="number" min="0" id="cmsEnr12G" data-cms-field="enr12Girls" data-cms-group="enrollment" oninput="updateAdminEnrollmentTotals()" class="t-subtle border rounded-lg px-2.5 py-1.5 w-24 text-center font-bold tabular-nums" /></td>
+                  <td id="adminEnr12Total" class="px-4 py-2 text-center font-black text-saffron-600 tabular-nums">0</td>
+                </tr>
+              </tbody>
+              <tfoot class="t-subtle border-t t-border font-black">
+                <tr>
+                  <td class="px-4 py-3">कुल योग (Total)</td>
+                  <td id="adminEnrBoysTotal" class="px-4 py-3 text-center tabular-nums">0</td>
+                  <td id="adminEnrGirlsTotal" class="px-4 py-3 text-center tabular-nums">0</td>
+                  <td id="adminEnrGrandTotal" class="px-4 py-3 text-center text-emerald-600 text-sm tabular-nums">0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- SUBTAB 5: OFFICIAL PORTAL LINKS -->
+        <div id="subtab-portals" class="admin-subtab-panel t-surface border rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b t-border pb-4">
+            <div>
+              <h3 class="text-base font-black">आधिकारिक पोर्टल, व्हाट्सएप एवं ऑनलाइन सेवा लिंक</h3>
+              <p class="t-text-muted text-xs font-semibold mt-0.5">Filo पोर्टल, ऑनलाइन नामांकन, बोनाफाइड प्रमाण पत्र, APAAR ID और व्हाट्सएप चैनल के लिंक यहाँ से बदलें।</p>
+            </div>
+            <button type="button" data-save-group="portals" onclick="saveSiteContentGroup('portals', this)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow transition">
+              <i class="ph ph-floppy-disk text-base"></i><span>पोर्टल लिंक सहेजें</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="cmsFiloUrl" class="block text-[11px] font-extrabold mb-1 t-text-sec">Filo पोर्टल URL (filoPortalUrl)</label>
+              <input type="url" id="cmsFiloUrl" data-cms-field="filoPortalUrl" data-cms-group="portals" placeholder="https://..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="cmsAdmissionUrl" class="block text-[11px] font-extrabold mb-1 t-text-sec">ऑनलाइन नामांकन पोर्टल URL (onlineAdmissionUrl)</label>
+              <input type="url" id="cmsAdmissionUrl" data-cms-field="onlineAdmissionUrl" data-cms-group="portals" placeholder="https://..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="cmsBonafideUrl" class="block text-[11px] font-extrabold mb-1 t-text-sec">बोनाफाइड प्रमाण पत्र पोर्टल URL (bonafidePortalUrl)</label>
+              <input type="url" id="cmsBonafideUrl" data-cms-field="bonafidePortalUrl" data-cms-group="portals" placeholder="https://..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="cmsWhatsappChannelUrl" class="block text-[11px] font-extrabold mb-1 t-text-sec">व्हाट्सएप चैनल URL (whatsappChannelUrl)</label>
+              <input type="url" id="cmsWhatsappChannelUrl" data-cms-field="whatsappChannelUrl" data-cms-group="portals" placeholder="https://whatsapp.com/channel/..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="cmsWhatsappDirectUrl" class="block text-[11px] font-extrabold mb-1 t-text-sec">डायरेक्ट व्हाट्सएप चैट URL (whatsappDirectUrl)</label>
+              <input type="url" id="cmsWhatsappDirectUrl" data-cms-field="whatsappDirectUrl" data-cms-group="portals" placeholder="https://wa.me/91..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="cmsEnquiryFormUrl" class="block text-[11px] font-extrabold mb-1 t-text-sec">पूछताछ / हेल्पडेस्क फ़ॉर्म URL (enquiryFormUrl)</label>
+              <input type="url" id="cmsEnquiryFormUrl" data-cms-field="enquiryFormUrl" data-cms-group="portals" placeholder="https://..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="cmsApaarUrl" class="block text-[11px] font-extrabold mb-1 t-text-sec">APAAR ID स्क्रिप्ट / पोर्टल URL (apaarScriptUrl)</label>
+              <input type="url" id="cmsApaarUrl" data-cms-field="apaarScriptUrl" data-cms-group="portals" placeholder="https://script.google.com/..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
           </div>
         </div>
       </section>
@@ -495,11 +896,21 @@
       <!-- MODULE 5: SETTINGS, FORMS & QUICK LINKS -->
       <section id="mod-settings" class="admin-module-panel space-y-6">
         <div class="t-surface border rounded-3xl p-6 space-y-4">
-          <div>
-            <h2 class="text-lg font-black">वेबसाइट सेटिंग्स (Website Settings)</h2>
-            <p class="t-text-muted text-xs font-semibold mt-0.5">नीचे दिए गए त्वरित बटन पर क्लिक कर प्रमुख स्कूल सेटिंग Key स्वतः भरें, फिर मान (Value) सहेजें:</p>
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-black">वेबसाइट सेटिंग्स (Website Settings — सभी Key-Value)</h2>
+              <p class="t-text-muted text-xs font-semibold mt-0.5">नीचे दिए गए त्वरित बटन पर क्लिक कर प्रमुख स्कूल सेटिंग Key स्वतः भरें, या आसान विज़ुअल संपादक का उपयोग करें:</p>
+            </div>
+            <button type="button" onclick="openAdminModuleByName('content')" class="px-3 py-1.5 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-white text-xs font-extrabold flex items-center gap-1.5 transition shrink-0">
+              <i class="ph ph-layout"></i><span>आसान फ़ोटो व सामग्री संपादक</span>
+            </button>
           </div>
           <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="prefillSettingKey('heroCampusImageUrl')" class="admin-preset-btn t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-bold">मुख्य परिसर फ़ोटो</button>
+            <button type="button" onclick="prefillSettingKey('smartClassImageUrl')" class="admin-preset-btn t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-bold">स्मार्ट क्लास फ़ोटो</button>
+            <button type="button" onclick="prefillSettingKey('libraryImageUrl')" class="admin-preset-btn t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-bold">पुस्तकालय फ़ोटो</button>
+            <button type="button" onclick="prefillSettingKey('principalPhotoUrl')" class="admin-preset-btn t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-bold">प्रधानाध्यापक फ़ोटो</button>
+            <button type="button" onclick="prefillSettingKey('schoolLogoUrl')" class="admin-preset-btn t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-bold">स्कूल लोगो</button>
             <button type="button" onclick="prefillSettingKey('tickerText')" class="admin-preset-btn t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-bold">टिकर संदेश</button>
             <button type="button" onclick="prefillSettingKey('bsebSecondaryCode')" class="admin-preset-btn t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-bold">माध्यमिक कोड</button>
             <button type="button" onclick="prefillSettingKey('bsebHigherSecondaryCode')" class="admin-preset-btn t-subtle border px-2.5 py-1 rounded-lg text-[11px] font-bold">+2 कोड</button>
@@ -522,6 +933,10 @@
             </div>
             <button type="submit" id="addSettingSubmitBtn" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">+ नई सेटिंग जोड़ें</button>
           </form>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t t-border">
+            <span class="text-xs font-extrabold t-text-sec">सभी वेबसाइट सेटिंग कुंजियाँ (Website_Settings)</span>
+            <input type="text" id="adminSettingsSearchInput" oninput="filterAdminTableRows('adminSettingsTbody', this.value)" placeholder="Setting Key या मान खोजें..." class="t-subtle border rounded-xl px-3 py-1.5 text-xs font-bold sm:w-64" />
+          </div>
           <div class="overflow-x-auto rounded-2xl border t-border">
             <table class="admin-data-table w-full text-xs text-left">
               <thead class="t-subtle border-b t-border font-extrabold">
@@ -697,12 +1112,12 @@
               </p>
             </div>
             <div class="flex flex-wrap gap-2 shrink-0">
-              <a href="/api/templates/students-marks.xlsx" download="Students_Marks_Template.xlsx" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow transition">
+              <button type="button" onclick="downloadMarksExcelTemplate()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow transition">
                 <i class="ph ph-file-xls text-base"></i><span>Excel टेम्पलेट (.xlsx) डाउनलोड</span>
-              </a>
-              <a href="/api/templates/students-marks.csv" download="Students_Marks.csv" class="t-subtle border px-3.5 py-2.5 rounded-xl text-xs font-extrabold hover:border-saffron-500 flex items-center gap-1.5 transition">
+              </button>
+              <button type="button" onclick="downloadMarksCsvTemplate()" class="t-subtle border px-3.5 py-2.5 rounded-xl text-xs font-extrabold hover:border-saffron-500 flex items-center gap-1.5 transition">
                 <i class="ph ph-file-csv text-base text-saffron-500"></i><span>CSV टेम्पलेट</span>
-              </a>
+              </button>
             </div>
           </div>
 

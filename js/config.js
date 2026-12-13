@@ -45,6 +45,9 @@ function safeUrl(rawUrl, fallback = "") {
   const trimmed = String(rawUrl || "").trim();
   if (!trimmed) return fallback;
   if (trimmed.startsWith("#") || trimmed.startsWith("/")) return trimmed;
+  if (trimmed.startsWith("src/") || trimmed.startsWith("assets/") || trimmed.startsWith("./") || trimmed.startsWith("../")) {
+    return trimmed;
+  }
   try {
     const parsed = new URL(trimmed, window.location.origin);
     if (parsed.protocol === "https:" || parsed.protocol === "http:" || parsed.protocol === "mailto:") {
@@ -52,6 +55,24 @@ function safeUrl(rawUrl, fallback = "") {
     }
   } catch (e) {}
   return fallback;
+}
+
+/**
+ * Normalizes image URLs and automatically converts Google Drive share links
+ * into direct embeddable image URLs.
+ */
+function normalizeImageUrl(rawUrl, fallback = "") {
+  const trimmed = String(rawUrl || "").trim();
+  if (!trimmed) return fallback;
+  const gdriveFileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+  if (gdriveFileMatch) {
+    return `https://lh3.googleusercontent.com/d/${gdriveFileMatch[1]}`;
+  }
+  const gdriveOpenMatch = trimmed.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([a-zA-Z0-9_-]+)/i);
+  if (gdriveOpenMatch) {
+    return `https://lh3.googleusercontent.com/d/${gdriveOpenMatch[1]}`;
+  }
+  return safeUrl(trimmed, fallback);
 }
 
 /**

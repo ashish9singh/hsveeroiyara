@@ -3,6 +3,7 @@
  * Settings, Forms, Quick Links & Super-Admin User Management (admin/js/settings-manager.js)
  * ============================================================================
  */
+let adminSettingsCache = {};
 let adminFormsCache = [];
 let adminQuickLinksCache = [];
 let adminUsersCache = [];
@@ -23,11 +24,14 @@ function renderAdminSettingsAndUsers(data, session) {
   const isSuperAdmin = role === "Super Admin";
 
   // 1. Website Settings (empty schema keys + live Google Sheets values — zero hardcoded defaults)
+  adminSettingsCache = { ...(data.settings || {}) };
+  populateSiteContentEditor(adminSettingsCache, canEditSettings);
+
   const settingsTbody = document.getElementById("adminSettingsTbody");
   if (settingsTbody) {
     settingsTbody.innerHTML = "";
-    const mergedSettings = { ...getSettingSchemaKeys(), ...(data.settings || {}) };
-    const liveKeys = new Set(Object.keys(data.settings || {}));
+    const mergedSettings = { ...getSettingSchemaKeys(), ...adminSettingsCache };
+    const liveKeys = new Set(Object.keys(adminSettingsCache));
 
     Object.entries(mergedSettings).forEach(([k, v]) => {
       const tr = document.createElement("tr");
@@ -644,3 +648,160 @@ async function submitResetStaffPassword(e) {
     }
   }
 }
+
+/* ============================================================================
+ * Visual Site Content & Photos CMS Editor (#mod-content)
+ * ============================================================================ */
+function switchSiteContentSubtab(subtabId, btnEl) {
+  document.querySelectorAll("#mod-content .admin-subtab-panel").forEach((panel) => {
+    panel.classList.remove("active");
+  });
+  document.querySelectorAll("#mod-content .admin-subtab-btn").forEach((btn) => {
+    btn.classList.remove("active");
+  });
+  const target = document.getElementById(subtabId);
+  if (target) target.classList.add("active");
+  if (btnEl) btnEl.classList.add("active");
+}
+
+function previewAdminPhotoInput(inputId, previewId, defaultSrc) {
+  const input = document.getElementById(inputId);
+  const img = document.getElementById(previewId);
+  const emptyEl = document.getElementById(`${previewId}Empty`);
+  if (!input || !img) return;
+
+  const raw = String(input.value || "").trim();
+  const normalized = raw
+    ? (typeof normalizeImageUrl === "function" ? normalizeImageUrl(raw, "") : raw)
+    : "";
+  const resolved = normalized || defaultSrc || "";
+
+  if (resolved) {
+    img.src = resolved;
+    img.classList.remove("hidden");
+    if (emptyEl) emptyEl.classList.add("hidden");
+    img.onerror = () => {
+      if (defaultSrc && img.getAttribute("src") !== defaultSrc) {
+        img.src = defaultSrc;
+      } else {
+        img.classList.add("hidden");
+        if (emptyEl) emptyEl.classList.remove("hidden");
+      }
+    };
+  } else {
+    img.removeAttribute("src");
+    img.classList.add("hidden");
+    if (emptyEl) emptyEl.classList.remove("hidden");
+  }
+}
+
+function resetPhotoSettingInput(inputId, previewId, defaultSrc) {
+  const input = document.getElementById(inputId);
+  if (input) {
+    input.value = "";
+  }
+  previewAdminPhotoInput(inputId, previewId, defaultSrc);
+  if (typeof showAdminToast === "function") {
+    showAdminToast("डिफ़ॉल्ट फ़ोटो सेट की गई — बदलाव लागू करने हेतु 'सभी फ़ोटो सहेजें' पर क्लिक करें।", "info");
+  }
+}
+
+function updateAdminEnrollmentTotals() {
+  const readNum = (id) => Math.max(0, Number(document.getElementById(id)?.value || 0) || 0);
+  const rows = [
+    { b: readNum("cmsEnr9B"), g: readNum("cmsEnr9G"), totalId: "adminEnr9Total" },
+    { b: readNum("cmsEnr10B"), g: readNum("cmsEnr10G"), totalId: "adminEnr10Total" },
+    { b: readNum("cmsEnr11B"), g: readNum("cmsEnr11G"), totalId: "adminEnr11Total" },
+    { b: readNum("cmsEnr12B"), g: readNum("cmsEnr12G"), totalId: "adminEnr12Total" }
+  ];
+  let totalBoys = 0;
+  let totalGirls = 0;
+  rows.forEach((r) => {
+    totalBoys += r.b;
+    totalGirls += r.g;
+    const cell = document.getElementById(r.totalId);
+    if (cell) cell.textContent = String(r.b + r.g);
+  });
+  const boysEl = document.getElementById("adminEnrBoysTotal");
+  const girlsEl = document.getElementById("adminEnrGirlsTotal");
+  const grandEl = document.getElementById("adminEnrGrandTotal");
+  if (boysEl) boysEl.textContent = String(totalBoys);
+  if (girlsEl) girlsEl.textContent = String(totalGirls);
+  if (grandEl) grandEl.textContent = String(totalBoys + totalGirls);
+}
+
+function populateSiteContentEditor(settingsMap, canEdit) {
+  const map = settingsMap || {};
+  document.querySelectorAll("#mod-content [data-cms-field]").forEach((el) => {
+    const key = el.getAttribute("data-cms-field");
+    if (!key) return;
+    el.value = map[key] !== undefined && map[key] !== null ? String(map[key]) : "";
+    el.disabled = !canEdit;
+
+    const previewId = el.getAttribute("data-preview-id");
+    if (previewId && el.id) {
+      previewAdminPhotoInput(el.id, previewId, el.getAttribute("data-default-src") || "");
+    }
+  });
+
+  document.querySelectorAll("#mod-content [data-save-group]").forEach((btn) => {
+    btn.disabled = !canEdit;
+    btn.classList.toggle("opacity-50", !canEdit);
+  });
+
+  updateAdminEnrollmentTotals();
+}
+
+async function saveSiteContentGroup(groupId, btnEl) {
+  const fields = Array.from(
+    document.querySelectorAll(`#mod-content [data-cms-group="${groupId}"][data-cms-field]`)
+  );
+  if (fields.length === 0) return;
+
+  const updates = [];
+  fields.forEach((el) => {
+    const key = el.getAttribute("data-cms-field");
+    if (!key) return;
+    const nextVal = String(el.value || "").trim();
+    const prevVal = String(adminSettingsCache[key] ?? "").trim();
+    if (nextVal !== prevVal) {
+      updates.push({ key, value: nextVal });
+    }
+  });
+
+  if (updates.length === 0) {
+    showAdminToast("इस अनुभाग में कोई नया बदलाव नहीं किया गया है।", "info");
+    return;
+  }
+
+  clearAdminErrorBanner();
+  const originalHtml = btnEl ? btnEl.innerHTML : "";
+  if (btnEl) {
+    btnEl.disabled = true;
+  }
+
+  try {
+    for (let i = 0; i < updates.length; i++) {
+      const item = updates[i];
+      if (btnEl) {
+        btnEl.textContent = `सहेजा जा रहा है (${i + 1}/${updates.length})...`;
+      }
+      await adminApiRequest({
+        action: "updateSetting",
+        key: item.key,
+        value: item.value
+      });
+    }
+    invalidatePublicCmsCache();
+    await loadAdminDashboardData();
+    showAdminToast(`${updates.length} वेबसाइट सेटिंग्स सफलतापूर्वक सहेजी गईं! लाइव साइट पर तुरंत अपडेट दिखेगा।`, "success");
+  } catch (err) {
+    showAdminErrorBanner("वेबसाइट सामग्री सहेजने में त्रुटि: " + (err.message || err));
+  } finally {
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.innerHTML = originalHtml;
+    }
+  }
+}
+

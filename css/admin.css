@@ -100,3 +100,40 @@
 .role-badge-admin { background: rgba(255, 101, 0, 0.15); color: #ea580c; }
 .role-badge-editor { background: rgba(14, 165, 233, 0.15); color: #0284c7; }
 .role-badge-viewer { background: rgba(100, 116, 139, 0.15); color: #475569; }
+
+.admin-subtab-btn {
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.admin-subtab-btn.active {
+  background: linear-gradient(135deg, #ff6500 0%, #ea580c 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 6px 14px -5px rgba(255, 101, 0, 0.45);
+}
+
+.admin-subtab-panel {
+  display: none;
+}
+
+.admin-subtab-panel.active {
+  display: block;
+}
+
+.admin-photo-preview-frame {
+  position: relative;
+  width: 100%;
+  height: 150px;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(11, 25, 44, 0.08), rgba(255, 101, 0, 0.08));
+  border: 1px solid var(--border-color);
+}
+
+.admin-photo-preview-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+

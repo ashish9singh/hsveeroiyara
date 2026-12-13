@@ -5,6 +5,7 @@
  */
 const ADMIN_MODULE_LABELS = {
   overview: "डैशबोर्ड सारांश",
+  content: "वेबसाइट सामग्री एवं फ़ोटो (Visual CMS)",
   notices: "सूचना प्रबंधन (Notices)",
   teachers: "शिक्षक एवं वर्ग शिक्षक",
   timetable: "समय-सारणी एवं कैलेंडर",
@@ -59,7 +60,10 @@ function filterAdminTableRows(tbodyId, query) {
   rows.forEach((tr) => {
     const isEmptyPlaceholder = tr.children.length === 1 && tr.children[0].hasAttribute("colspan");
     if (isEmptyPlaceholder) return;
-    const text = (tr.textContent || "").toLowerCase();
+    const inputVals = Array.from(tr.querySelectorAll("input, textarea, select"))
+      .map((el) => el.value || "")
+      .join(" ");
+    const text = `${tr.textContent || ""} ${inputVals}`.toLowerCase();
     tr.style.display = !q || text.includes(q) ? "" : "none";
   });
 }
