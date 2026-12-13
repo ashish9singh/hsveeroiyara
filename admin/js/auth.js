@@ -236,7 +236,12 @@ async function exportAdminDataToExcel(type, rows, defaultFilename) {
         "Result_ID", "Academic_Year", "Exam_Name", "Student_Name_English", "Student_Name_Hindi",
         "Verification_Code", "Roll_No", "Class", "Section", "Stream", "Father_Name_Hindi",
         "DOB", "ESK_ID", "PEN_Number", "Hindi", "Sanskrit", "Maths", "Social_Science",
-        "Science", "English", "Is_Published"
+        "Science", "English", "Comp_English",
+        "Elective_1_Subject", "Elective_1_Theory", "Elective_1_Practical",
+        "Elective_2_Subject", "Elective_2_Theory", "Elective_2_Practical",
+        "Elective_3_Subject", "Elective_3_Theory", "Elective_3_Practical",
+        "Additional_Subject", "Additional_Theory", "Additional_Practical",
+        "Is_Published"
       ]
     },
     timetable: {

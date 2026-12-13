@@ -40,6 +40,78 @@ const MARKS_COLUMNS = [
   { key: 'Is_Published', header: 'Is_Published', width: 13 }
 ];
 
+const MARKS_COLUMNS_11_12 = [
+  { key: 'Result_ID', header: 'Result_ID', width: 15 },
+  { key: 'Academic_Year', header: 'Academic_Year', width: 14 },
+  { key: 'Exam_Name', header: 'Exam_Name', width: 34 },
+  { key: 'Student_Name_English', header: 'Student_Name_English', width: 24 },
+  { key: 'Student_Name_Hindi', header: 'Student_Name_Hindi', width: 22 },
+  { key: 'Verification_Code', header: 'Verification_Code', width: 18 },
+  { key: 'Roll_No', header: 'Roll_No', width: 10 },
+  { key: 'Class', header: 'Class', width: 10 },
+  { key: 'Section', header: 'Section', width: 10 },
+  { key: 'Stream', header: 'Stream', width: 13 },
+  { key: 'Father_Name_Hindi', header: 'Father_Name_Hindi', width: 24 },
+  { key: 'DOB', header: 'DOB', width: 14 },
+  { key: 'ESK_ID', header: 'ESK_ID', width: 16 },
+  { key: 'PEN_Number', header: 'PEN_Number', width: 16 },
+  { key: 'Hindi', header: 'Hindi', width: 10 },
+  { key: 'English', header: 'English', width: 10 },
+  { key: 'Elective_1_Subject', header: 'Elective_1_Subject', width: 20 },
+  { key: 'Elective_1_Theory', header: 'Elective_1_Theory', width: 16 },
+  { key: 'Elective_1_Practical', header: 'Elective_1_Practical', width: 18 },
+  { key: 'Elective_2_Subject', header: 'Elective_2_Subject', width: 20 },
+  { key: 'Elective_2_Theory', header: 'Elective_2_Theory', width: 16 },
+  { key: 'Elective_2_Practical', header: 'Elective_2_Practical', width: 18 },
+  { key: 'Elective_3_Subject', header: 'Elective_3_Subject', width: 20 },
+  { key: 'Elective_3_Theory', header: 'Elective_3_Theory', width: 16 },
+  { key: 'Elective_3_Practical', header: 'Elective_3_Practical', width: 18 },
+  { key: 'Additional_Subject', header: 'Additional_Subject', width: 20 },
+  { key: 'Additional_Theory', header: 'Additional_Theory', width: 16 },
+  { key: 'Additional_Practical', header: 'Additional_Practical', width: 18 },
+  { key: 'Is_Published', header: 'Is_Published', width: 13 }
+];
+
+const MARKS_EXPORT_COLUMNS = [
+  ...MARKS_COLUMNS,
+  { key: 'Comp_English', header: 'Comp_English', width: 14 },
+  { key: 'Elective_1_Subject', header: 'Elective_1_Subject', width: 20 },
+  { key: 'Elective_1_Theory', header: 'Elective_1_Theory', width: 16 },
+  { key: 'Elective_1_Practical', header: 'Elective_1_Practical', width: 18 },
+  { key: 'Elective_2_Subject', header: 'Elective_2_Subject', width: 20 },
+  { key: 'Elective_2_Theory', header: 'Elective_2_Theory', width: 16 },
+  { key: 'Elective_2_Practical', header: 'Elective_2_Practical', width: 18 },
+  { key: 'Elective_3_Subject', header: 'Elective_3_Subject', width: 20 },
+  { key: 'Elective_3_Theory', header: 'Elective_3_Theory', width: 16 },
+  { key: 'Elective_3_Practical', header: 'Elective_3_Practical', width: 18 },
+  { key: 'Additional_Subject', header: 'Additional_Subject', width: 20 },
+  { key: 'Additional_Theory', header: 'Additional_Theory', width: 16 },
+  { key: 'Additional_Practical', header: 'Additional_Practical', width: 18 }
+];
+
+const BSEB_PRACTICAL_SUBJECT_KEYS = new Set([
+  'physics', 'chemistry', 'biology', 'computerscience', 'computer', 'cs',
+  'agriculture', 'geography', 'psychology', 'homescience', 'music',
+  'entrepreneurship', 'eps', 'multimedia', 'yoga'
+]);
+
+function isServerPracticalSubject(subjectName) {
+  const norm = String(subjectName || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (!norm) return false;
+  if (BSEB_PRACTICAL_SUBJECT_KEYS.has(norm)) return true;
+  for (const key of BSEB_PRACTICAL_SUBJECT_KEYS) {
+    if (key.length >= 4 && norm.includes(key)) return true;
+  }
+  return false;
+}
+
+function getServerDefaultElectives(stream) {
+  const s = String(stream || '').toUpperCase();
+  if (s === 'ARTS') return ['History', 'Political Science', 'Geography'];
+  if (s === 'COMMERCE') return ['Accountancy', 'Business Studies', 'Entrepreneurship'];
+  return ['Physics', 'Chemistry', 'Mathematics'];
+}
+
 const HEADER_ALIASES = {
   resultid: 'Result_ID',
   academicyear: 'Academic_Year',
@@ -69,6 +141,8 @@ const HEADER_ALIASES = {
   pennumber: 'PEN_Number',
   pen: 'PEN_Number',
   hindi: 'Hindi',
+  comphindi: 'Hindi',
+  compulsoryhindi: 'Hindi',
   sanskrit: 'Sanskrit',
   maths: 'Maths',
   math: 'Maths',
@@ -77,6 +151,53 @@ const HEADER_ALIASES = {
   sst: 'Social_Science',
   science: 'Science',
   english: 'English',
+  compenglish: 'Comp_English',
+  compulsoryenglish: 'Comp_English',
+  elective1subject: 'Elective_1_Subject',
+  elective1name: 'Elective_1_Subject',
+  elec1subject: 'Elective_1_Subject',
+  elective1theory: 'Elective_1_Theory',
+  elec1theory: 'Elective_1_Theory',
+  elective1th: 'Elective_1_Theory',
+  elective1practical: 'Elective_1_Practical',
+  elec1practical: 'Elective_1_Practical',
+  elective1pr: 'Elective_1_Practical',
+  elective1total: 'Elective_1_Total',
+  elective1marks: 'Elective_1_Total',
+  elective2subject: 'Elective_2_Subject',
+  elective2name: 'Elective_2_Subject',
+  elec2subject: 'Elective_2_Subject',
+  elective2theory: 'Elective_2_Theory',
+  elec2theory: 'Elective_2_Theory',
+  elective2th: 'Elective_2_Theory',
+  elective2practical: 'Elective_2_Practical',
+  elec2practical: 'Elective_2_Practical',
+  elective2pr: 'Elective_2_Practical',
+  elective2total: 'Elective_2_Total',
+  elective2marks: 'Elective_2_Total',
+  elective3subject: 'Elective_3_Subject',
+  elective3name: 'Elective_3_Subject',
+  elec3subject: 'Elective_3_Subject',
+  elective3theory: 'Elective_3_Theory',
+  elec3theory: 'Elective_3_Theory',
+  elective3th: 'Elective_3_Theory',
+  elective3practical: 'Elective_3_Practical',
+  elec3practical: 'Elective_3_Practical',
+  elective3pr: 'Elective_3_Practical',
+  elective3total: 'Elective_3_Total',
+  elective3marks: 'Elective_3_Total',
+  additionalsubject: 'Additional_Subject',
+  additionalname: 'Additional_Subject',
+  addsubject: 'Additional_Subject',
+  additionaltheory: 'Additional_Theory',
+  addtheory: 'Additional_Theory',
+  additionalth: 'Additional_Theory',
+  additionalpractical: 'Additional_Practical',
+  addpractical: 'Additional_Practical',
+  additionalpr: 'Additional_Practical',
+  additionaltotal: 'Additional_Total',
+  additionalmarks: 'Additional_Total',
+  subjectdetails: 'Subject_Details',
   ispublished: 'Is_Published',
   published: 'Is_Published'
 };
@@ -127,10 +248,14 @@ function normalizeStreamForClass(classCode, rawStream) {
   return 'Science';
 }
 
-function parseMarkNumber(raw) {
-  if (raw === undefined || raw === null || raw === '') return 0;
-  const n = Number(String(raw).trim());
-  if (!Number.isFinite(n) || n < 0 || n > 100) return null;
+function parseMarkNumber(raw, maxVal = 100) {
+  if (raw === undefined || raw === null || String(raw).trim() === '') return 0;
+  const cleaned = String(raw).trim();
+  if (cleaned === '-' || cleaned === '—' || cleaned.toUpperCase() === 'NA' || cleaned.toUpperCase() === 'N/A') {
+    return 0;
+  }
+  const n = Number(cleaned);
+  if (!Number.isFinite(n) || n < 0 || n > maxVal) return null;
   return Math.round(n * 100) / 100;
 }
 
@@ -197,7 +322,70 @@ function parseCsvMatrix(csvText) {
   return rows;
 }
 
-function validateAndNormalizeMarkRow(rawObj, rowIndex) {
+function parseServerSeniorSlot(subjectName, rawTheory, rawPractical, rawTotal, slotLabel, rowIndex, studentName) {
+  const cleanSub = sanitizeSpreadsheetText(subjectName, 60);
+  const hasPractical = isServerPracticalSubject(cleanSub);
+
+  const hasTh = rawTheory !== undefined && rawTheory !== null && String(rawTheory).trim() !== '';
+  const hasPr = rawPractical !== undefined && rawPractical !== null && String(rawPractical).trim() !== '';
+  const hasTot = rawTotal !== undefined && rawTotal !== null && String(rawTotal).trim() !== '';
+
+  if (!hasTh && !hasPr && hasTot) {
+    const tot = parseMarkNumber(rawTotal, 100);
+    if (tot === null) {
+      return { error: `पंक्ति ${rowIndex} (${studentName}): ${slotLabel} (${cleanSub}) के कुल अंक 0 से 100 के बीच होने चाहिए।` };
+    }
+    return {
+      subject: cleanSub,
+      hasPractical,
+      theoryMax: hasPractical ? 70 : 100,
+      practicalMax: hasPractical ? 30 : 0,
+      theory: hasPractical ? Math.min(tot, 70) : tot,
+      practical: hasPractical ? Math.max(0, Math.round((tot - Math.min(tot, 70)) * 100) / 100) : 0,
+      total: tot
+    };
+  }
+
+  if (hasPractical) {
+    const th = parseMarkNumber(rawTheory, 70);
+    const pr = parseMarkNumber(rawPractical, 30);
+    if (th === null) {
+      return { error: `पंक्ति ${rowIndex} (${studentName}): ${cleanSub} प्रायोगिक विषय है — Theory अंक 0 से 70 के बीच होने चाहिए।` };
+    }
+    if (pr === null) {
+      return { error: `पंक्ति ${rowIndex} (${studentName}): ${cleanSub} प्रायोगिक विषय है — Practical अंक 0 से 30 के बीच होने चाहिए।` };
+    }
+    return {
+      subject: cleanSub,
+      hasPractical: true,
+      theoryMax: 70,
+      practicalMax: 30,
+      theory: th,
+      practical: pr,
+      total: Math.round((th + pr) * 100) / 100
+    };
+  }
+
+  const th = parseMarkNumber(rawTheory, 100);
+  const pr = parseMarkNumber(rawPractical, 30);
+  if (th === null) {
+    return { error: `पंक्ति ${rowIndex} (${studentName}): ${cleanSub} पूर्ण सैद्धांतिक विषय है — अंक 0 से 100 के बीच होने चाहिए।` };
+  }
+  if (pr === null || pr > 0) {
+    return { error: `पंक्ति ${rowIndex} (${studentName}): ${cleanSub} पूर्ण सैद्धांतिक (100 अंक) विषय है — इसमें Practical अंक 0 या खाली होने चाहिए।` };
+  }
+  return {
+    subject: cleanSub,
+    hasPractical: false,
+    theoryMax: 100,
+    practicalMax: 0,
+    theory: th,
+    practical: 0,
+    total: th
+  };
+}
+
+function validateAndNormalizeMarkRow(rawObj, rowIndex, isSeniorTemplate = false) {
   const warnings = [];
   const nameEn = sanitizeSpreadsheetText(rawObj.Student_Name_English, 100).toUpperCase();
   const pinDigits = String(rawObj.Verification_Code ?? '').replace(/\D/g, '');
@@ -210,38 +398,115 @@ function validateAndNormalizeMarkRow(rawObj, rowIndex) {
     return { record: null, warning: `पंक्ति ${rowIndex} (${nameEn}): Verification_Code ठीक 4 अंकों का होना चाहिए (छोड़ दी गई)।` };
   }
 
+  const cls = normalizeClassValue(rawObj.Class || (isSeniorTemplate ? 'XII' : 'X'));
+  const isSeniorClass = cls === 'XI' || cls === 'XII';
+  const stream = normalizeStreamForClass(cls, rawObj.Stream);
+  const resultId = sanitizeSpreadsheetText(rawObj.Result_ID, 40) || `MRK-${Date.now().toString(36).toUpperCase()}-${rowIndex}`;
+
+  const baseRecord = {
+    Result_ID: resultId,
+    Academic_Year: sanitizeSpreadsheetText(rawObj.Academic_Year, 20) || '2026-27',
+    Exam_Name: sanitizeSpreadsheetText(rawObj.Exam_Name, 120) || 'प्रथम त्रैमासिक परीक्षा प्रगति पत्र',
+    Student_Name_English: nameEn,
+    Student_Name_Hindi: sanitizeSpreadsheetText(rawObj.Student_Name_Hindi, 100) || nameEn,
+    Verification_Code: pin,
+    Roll_No: sanitizeSpreadsheetText(rawObj.Roll_No, 20) || '—',
+    Class: cls,
+    Section: sanitizeSpreadsheetText(rawObj.Section, 20) || 'A',
+    Stream: stream,
+    Father_Name_Hindi: sanitizeSpreadsheetText(rawObj.Father_Name_Hindi, 100) || '—',
+    DOB: sanitizeSpreadsheetText(rawObj.DOB, 30) || '—',
+    ESK_ID: sanitizeSpreadsheetText(rawObj.ESK_ID, 40) || '—',
+    PEN_Number: sanitizeSpreadsheetText(rawObj.PEN_Number, 40) || '—',
+    Is_Published: parseBoolFlag(rawObj.Is_Published, true)
+  };
+
+  const hasSeniorColumns =
+    isSeniorTemplate ||
+    rawObj.Elective_1_Subject !== undefined ||
+    rawObj.Elective_1_Theory !== undefined ||
+    rawObj.Comp_English !== undefined;
+
+  if (isSeniorClass && hasSeniorColumns) {
+    const compHindi = parseMarkNumber(rawObj.Hindi, 100);
+    const compEnglish = parseMarkNumber(
+      rawObj.Comp_English !== undefined ? rawObj.Comp_English : rawObj.English,
+      100
+    );
+    if (compHindi === null) {
+      return { record: null, warning: `पंक्ति ${rowIndex} (${nameEn}): अनिवार्य हिन्दी (Hindi) के अंक 0 से 100 के बीच होने चाहिए।` };
+    }
+    if (compEnglish === null) {
+      return { record: null, warning: `पंक्ति ${rowIndex} (${nameEn}): अनिवार्य अंग्रेजी (English) के अंक 0 से 100 के बीच होने चाहिए।` };
+    }
+
+    const defaultElecs = getServerDefaultElectives(stream);
+    const e1 = parseServerSeniorSlot(rawObj.Elective_1_Subject || defaultElecs[0], rawObj.Elective_1_Theory, rawObj.Elective_1_Practical, rawObj.Elective_1_Total ?? rawObj.Maths, 'Elective 1', rowIndex, nameEn);
+    if (e1.error) return { record: null, warning: e1.error };
+    const e2 = parseServerSeniorSlot(rawObj.Elective_2_Subject || defaultElecs[1], rawObj.Elective_2_Theory, rawObj.Elective_2_Practical, rawObj.Elective_2_Total ?? rawObj.Social_Science, 'Elective 2', rowIndex, nameEn);
+    if (e2.error) return { record: null, warning: e2.error };
+    const e3 = parseServerSeniorSlot(rawObj.Elective_3_Subject || defaultElecs[2], rawObj.Elective_3_Theory, rawObj.Elective_3_Practical, rawObj.Elective_3_Total ?? rawObj.Science, 'Elective 3', rowIndex, nameEn);
+    if (e3.error) return { record: null, warning: e3.error };
+
+    const addName = sanitizeSpreadsheetText(rawObj.Additional_Subject, 60);
+    let addSlot = null;
+    if (addName) {
+      const parsedAdd = parseServerSeniorSlot(addName, rawObj.Additional_Theory, rawObj.Additional_Practical, rawObj.Additional_Total, 'Additional', rowIndex, nameEn);
+      if (parsedAdd.error) return { record: null, warning: parsedAdd.error };
+      addSlot = parsedAdd;
+    }
+
+    const detailsObj = {
+      format: 'BSEB_11_12',
+      compHindi: { subject: 'Hindi', theory: compHindi, practical: 0, total: compHindi, hasPractical: false, theoryMax: 100, practicalMax: 0 },
+      compEnglish: { subject: 'English', theory: compEnglish, practical: 0, total: compEnglish, hasPractical: false, theoryMax: 100, practicalMax: 0 },
+      electives: [e1, e2, e3],
+      additional: addSlot
+    };
+
+    return {
+      record: {
+        ...baseRecord,
+        Hindi: compHindi,
+        Sanskrit: compEnglish,
+        Maths: e1.total,
+        Social_Science: e2.total,
+        Science: e3.total,
+        English: addSlot ? addSlot.total : 0,
+        Comp_English: compEnglish,
+        Elective_1_Subject: e1.subject,
+        Elective_1_Theory: e1.theory,
+        Elective_1_Practical: e1.practical,
+        Elective_2_Subject: e2.subject,
+        Elective_2_Theory: e2.theory,
+        Elective_2_Practical: e2.practical,
+        Elective_3_Subject: e3.subject,
+        Elective_3_Theory: e3.theory,
+        Elective_3_Practical: e3.practical,
+        Additional_Subject: addSlot ? addSlot.subject : '',
+        Additional_Theory: addSlot ? addSlot.theory : '',
+        Additional_Practical: addSlot ? addSlot.practical : '',
+        Subject_Details: JSON.stringify(detailsObj)
+      },
+      warning: warnings.length ? warnings.join(' ') : null
+    };
+  }
+
   const subjectKeys = ['Hindi', 'Sanskrit', 'Maths', 'Social_Science', 'Science', 'English'];
   const marks = {};
   for (const key of subjectKeys) {
-    const parsed = parseMarkNumber(rawObj[key]);
+    const parsed = parseMarkNumber(rawObj[key], 100);
     if (parsed === null) {
       return { record: null, warning: `पंक्ति ${rowIndex} (${nameEn}): ${key} के अंक 0 से 100 के बीच होने चाहिए (छोड़ दी गई)।` };
     }
     marks[key] = parsed;
   }
 
-  const cls = normalizeClassValue(rawObj.Class);
-  const stream = normalizeStreamForClass(cls, rawObj.Stream);
-  const resultId = sanitizeSpreadsheetText(rawObj.Result_ID, 40) || `MRK-${Date.now().toString(36).toUpperCase()}-${rowIndex}`;
-
   return {
     record: {
-      Result_ID: resultId,
-      Academic_Year: sanitizeSpreadsheetText(rawObj.Academic_Year, 20) || '2026-27',
-      Exam_Name: sanitizeSpreadsheetText(rawObj.Exam_Name, 120) || 'प्रथम त्रैमासिक परीक्षा प्रगति पत्र',
-      Student_Name_English: nameEn,
-      Student_Name_Hindi: sanitizeSpreadsheetText(rawObj.Student_Name_Hindi, 100) || nameEn,
-      Verification_Code: pin,
-      Roll_No: sanitizeSpreadsheetText(rawObj.Roll_No, 20) || '—',
-      Class: cls,
-      Section: sanitizeSpreadsheetText(rawObj.Section, 20) || 'A',
-      Stream: stream,
-      Father_Name_Hindi: sanitizeSpreadsheetText(rawObj.Father_Name_Hindi, 100) || '—',
-      DOB: sanitizeSpreadsheetText(rawObj.DOB, 30) || '—',
-      ESK_ID: sanitizeSpreadsheetText(rawObj.ESK_ID, 40) || '—',
-      PEN_Number: sanitizeSpreadsheetText(rawObj.PEN_Number, 40) || '—',
+      ...baseRecord,
       ...marks,
-      Is_Published: parseBoolFlag(rawObj.Is_Published, true)
+      Subject_Details: typeof rawObj.Subject_Details === 'string' ? rawObj.Subject_Details.slice(0, 4000) : ''
     },
     warning: warnings.length ? warnings.join(' ') : null
   };
@@ -328,9 +593,15 @@ function upsertRecordIntoLocalStore(rec) {
 // API ROUTES: Excel Template Download, Upload Parsing & Marks Sync/Lookup
 // ============================================================================
 
-// 1. Download formatted Excel (.xlsx) template for Students_Marks
+// 1. Download formatted Excel (.xlsx) template for Students_Marks (supports ?level=9-10 or ?level=11-12)
 app.get('/api/templates/students-marks.xlsx', async (req, res) => {
   try {
+    const isSenior = String(req.query.level || '') === '11-12';
+    const cols = isSenior ? MARKS_COLUMNS_11_12 : MARKS_COLUMNS;
+    const fileName = isSenior
+      ? 'Students_Marks_Class_11_12_Template.xlsx'
+      : 'Students_Marks_Class_9_10_Template.xlsx';
+
     const workbook = new ExcelJS.Workbook();
     workbook.creator = 'Saraswati Vidya Niketan, Dhanarua';
     workbook.created = new Date();
@@ -338,7 +609,7 @@ app.get('/api/templates/students-marks.xlsx', async (req, res) => {
     const sheet = workbook.addWorksheet('Students_Marks', {
       views: [{ state: 'frozen', ySplit: 1 }]
     });
-    sheet.columns = MARKS_COLUMNS;
+    sheet.columns = cols;
 
     const headerRow = sheet.getRow(1);
     headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
@@ -352,36 +623,53 @@ app.get('/api/templates/students-marks.xlsx', async (req, res) => {
 
     const guide = workbook.addWorksheet('Instructions');
     guide.columns = [
-      { header: 'Field / Column', key: 'col', width: 24 },
-      { header: 'Instructions (Hindi / English)', key: 'desc', width: 78 }
+      { header: 'Field / Column', key: 'col', width: 28 },
+      { header: 'Instructions (Hindi / English)', key: 'desc', width: 84 }
     ];
     guide.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
     guide.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF6500' } };
 
-    [
-      { col: 'Result_ID', desc: 'अद्वितीय ID (जैसे MRK-01, MRK-02)। खाली छोड़ने पर सिस्टम स्वतः नया ID बना देगा।' },
-      { col: 'Student_Name_English', desc: 'अनिवार्य — छात्र का पूरा नाम अंग्रेजी CAPITAL अक्षरों में लिखें।' },
-      { col: 'Verification_Code', desc: 'अनिवार्य — ठीक 4 अंकों का सत्यापन पिन या आधार के अंतिम 4 अंक लिखें।' },
-      { col: 'Class', desc: 'IX, X, XI या XII (अथवा 9, 10, 11, 12) लिखें।' },
-      { col: 'Stream', desc: 'कक्षा IX एवं X के लिए General लिखें; कक्षा XI एवं XII के लिए Science, Arts या Commerce लिखें।' },
-      { col: 'Subject Marks (IX-X)', desc: 'कक्षा 9वीं–10वीं: Hindi, Sanskrit, Maths, Social_Science, Science, English में 0 से 100 के बीच अंक भरें।' },
-      { col: 'Subject Marks (XI-XII)', desc: 'कक्षा 11वीं–12वीं: Hindi=हिन्दी, Sanskrit=अंग्रेजी, Maths=Physics/History/Accountancy, Social_Science=Chemistry/Pol.Sci/Business Studies, Science=Math-Bio/Geo-Eco/Ent-Eco, English=Additional (0-100)।' },
-      { col: 'Is_Published', desc: 'परिणाम ऑनलाइन दिखाने के लिए TRUE और छिपाने के लिए FALSE लिखें।' }
-    ].forEach((r) => guide.addRow(r));
+    const guideRows = isSenior
+      ? [
+          { col: 'Class & Stream', desc: 'Class में XI या XII लिखें; Stream में Science, Arts या Commerce लिखें।' },
+          { col: 'Student_Name_English', desc: 'अनिवार्य — छात्र का पूरा नाम अंग्रेजी CAPITAL अक्षरों में लिखें।' },
+          { col: 'Verification_Code', desc: 'अनिवार्य — ठीक 4 अंकों का सत्यापन पिन या आधार के अंतिम 4 अंक लिखें।' },
+          { col: 'Hindi & English (अनिवार्य)', desc: 'दोनों अनिवार्य भाषा विषय हैं — प्रत्येक 100 अंक (पूर्ण सैद्धांतिक)। कुल 200 अंक।' },
+          { col: 'Elective 1, 2, 3 (3 ऐच्छिक)', desc: '3 ऐच्छिक विषय चुनें (प्रत्येक 100 अंक = 300; हिन्दी+अंग्रेजी सहित कुल 500 अंक)।' },
+          { col: 'प्रायोगिक विषय (70 Th + 30 Pr)', desc: 'Physics, Chemistry, Biology, Computer Science, Agriculture, Geography, Psychology, Home Science, Music, Entrepreneurship — Theory (0–70) व Practical (0–30) भरें।' },
+          { col: 'पूर्ण सैद्धांतिक (100 Th)', desc: 'Mathematics, History, Political Science, Economics, Sociology, Philosophy, Accountancy, Business Studies — Theory (0–100) भरें, Practical खाली या 0 छोड़ें।' },
+          { col: 'Additional (वैकल्पिक)', desc: 'यदि अतिरिक्त विषय रखा है तो Additional_Subject/Theory/Practical भरें (यह 500 कुल योग व श्रेणी में शामिल नहीं है)।' },
+          { col: 'Is_Published', desc: 'ऑनलाइन परिणाम दिखाने के लिए TRUE और छिपाने के लिए FALSE लिखें।' }
+        ]
+      : [
+          { col: 'Result_ID', desc: 'अद्वितीय ID (जैसे MRK-01)। खाली छोड़ने पर सिस्टम स्वतः नया ID बना देगा।' },
+          { col: 'Student_Name_English', desc: 'अनिवार्य — छात्र का पूरा नाम अंग्रेजी CAPITAL अक्षरों में लिखें।' },
+          { col: 'Verification_Code', desc: 'अनिवार्य — ठीक 4 अंकों का सत्यापन पिन या आधार के अंतिम 4 अंक लिखें।' },
+          { col: 'Class & Stream', desc: 'Class में IX या X लिखें; Stream में General लिखें।' },
+          { col: '5 मुख्य विषय (500 अंक)', desc: 'Hindi, Sanskrit, Maths, Social_Science, Science में 0 से 100 के बीच अंक भरें।' },
+          { col: 'English (योग से बाहर)', desc: 'English में 0 से 100 के बीच अंक भरें (बिहार बोर्ड मैट्रिक नियम: 500 योग से बाहर)।' },
+          { col: 'Is_Published', desc: 'ऑनलाइन परिणाम दिखाने के लिए TRUE और छिपाने के लिए FALSE लिखें।' }
+        ];
+    guideRows.forEach((r) => guide.addRow(r));
 
     const buffer = await workbook.xlsx.writeBuffer();
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', 'attachment; filename="Students_Marks_Template.xlsx"');
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
     res.send(Buffer.from(buffer));
   } catch (err) {
     res.status(500).json({ ok: false, error: 'Excel टेम्पलेट तैयार करने में त्रुटि हुई।' });
   }
 });
 
-// 2. Download CSV template for Google Sheets Students_Marks tab
+// 2. Download CSV template for Google Sheets Students_Marks tab (supports ?level=11-12)
 app.get('/api/templates/students-marks.csv', (req, res) => {
-  const csvPath = path.join(ROOT_DIR, 'sheets-template', 'Students_Marks.csv');
-  res.download(csvPath, 'Students_Marks.csv');
+  const isSenior = String(req.query.level || '') === '11-12';
+  const csvPath = path.join(
+    ROOT_DIR,
+    'sheets-template',
+    isSenior ? 'Students_Marks_Class_11_12.csv' : 'Students_Marks.csv'
+  );
+  res.download(csvPath, isSenior ? 'Students_Marks_Class_11_12.csv' : 'Students_Marks_Class_9_10.csv');
 });
 
 // 3. Parse uploaded .xlsx or .csv file into validated student mark rows (Admin only)
@@ -418,7 +706,7 @@ app.post('/api/parse-marks-excel', async (req, res) => {
       }
       sheet.eachRow({ includeEmpty: false }, (row) => {
         const vals = [];
-        const maxCol = Math.max(row.cellCount, MARKS_COLUMNS.length);
+        const maxCol = Math.max(row.cellCount, MARKS_COLUMNS_11_12.length);
         for (let c = 1; c <= maxCol; c++) {
           vals.push(extractCellValue(row.getCell(c)));
         }
@@ -445,6 +733,11 @@ app.post('/api/parse-marks-excel', async (req, res) => {
       });
     }
 
+    const isSeniorTemplate =
+      headers.includes('Elective_1_Subject') ||
+      headers.includes('Elective_1_Theory') ||
+      headers.includes('Elective_1_Total');
+
     const validRows = [];
     const warnings = [];
     const maxRows = Math.min(rawMatrix.length, 2001);
@@ -459,13 +752,14 @@ app.post('/api/parse-marks-excel', async (req, res) => {
         if (h) rawObj[h] = cells[idx];
       });
 
-      const { record, warning } = validateAndNormalizeMarkRow(rawObj, r + 1);
+      const { record, warning } = validateAndNormalizeMarkRow(rawObj, r + 1, isSeniorTemplate);
       if (warning) warnings.push(warning);
       if (record) validRows.push(record);
     }
 
     return res.json({
       ok: true,
+      mode: isSeniorTemplate ? '11-12' : '9-10',
       totalParsed: validRows.length,
       warnings,
       rows: validRows
@@ -588,7 +882,7 @@ app.post('/api/export-excel', async (req, res) => {
       marks: {
         sheetName: 'Students_Marks',
         fileName: 'Students_Marks_Export.xlsx',
-        columns: MARKS_COLUMNS
+        columns: MARKS_EXPORT_COLUMNS
       },
       timetable: {
         sheetName: 'Exam_Timetable',

@@ -433,6 +433,144 @@ function inferClassAndStreamFromLabel(label) {
   return { classCode, stream };
 }
 
+function parseSubjectDetailsSafe(rawDetails) {
+  if (!rawDetails) return null;
+  if (typeof rawDetails === "object") return rawDetails;
+  try {
+    const parsed = JSON.parse(String(rawDetails));
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function formatSeniorSubjectDisplayLabel(subjectName, stream, categoryTag) {
+  const clean = String(subjectName || "").trim();
+  if (!clean) return categoryTag || "विषय";
+  const meta = typeof getBsebSubjectMeta === "function" ? getBsebSubjectMeta(clean, stream) : null;
+  const baseLabel = meta && meta.labelHi ? meta.labelHi : clean;
+  return categoryTag ? `${baseLabel} (${categoryTag})` : baseLabel;
+}
+
+function buildSeniorReportCardRows(match) {
+  const stream = match.stream || "Science";
+  const details = match.subjectDetails;
+  const rows = [];
+
+  const isPracticalName = (name) =>
+    typeof isBsebPracticalSubject === "function" ? isBsebPracticalSubject(name) : false;
+
+  const makeRow = (label, paperObj, fallbackTotal, fallbackSubName, excluded) => {
+    const subName = (paperObj && paperObj.subject) || fallbackSubName || "";
+    const hasPractical = paperObj && typeof paperObj.hasPractical === "boolean"
+      ? paperObj.hasPractical
+      : isPracticalName(subName);
+    const hasSplit = paperObj && paperObj.theory !== undefined && paperObj.theory !== "" && paperObj.theory !== null;
+    const theory = hasSplit ? Number(paperObj.theory || 0) : null;
+    const practical = hasSplit && hasPractical ? Number(paperObj.practical || 0) : null;
+    const total = paperObj && paperObj.total !== undefined && paperObj.total !== null
+      ? Number(paperObj.total || 0)
+      : (hasSplit ? Math.round(((theory || 0) + (practical || 0)) * 100) / 100 : Number(fallbackTotal || 0));
+
+    return {
+      label,
+      hasPractical,
+      hasSplit,
+      theoryMax: hasPractical ? 70 : 100,
+      practicalMax: hasPractical ? 30 : 0,
+      theory,
+      practical,
+      total,
+      excluded: Boolean(excluded)
+    };
+  };
+
+  // 1 & 2. Compulsory Language Papers (100 Full Theory each)
+  const compHindiMark = details && details.compHindi ? Number(details.compHindi.total || 0) : Number(match.marks.hindi || 0);
+  const compEnglishMark = details && details.compEnglish
+    ? Number(details.compEnglish.total || 0)
+    : (match.compEnglish !== undefined && match.compEnglish !== "" ? Number(match.compEnglish) : Number(match.marks.sanskrit || 0));
+
+  rows.push({
+    label: "अनिवार्य हिन्दी / Compulsory Hindi (भाषा-1)",
+    hasPractical: false,
+    hasSplit: true,
+    theoryMax: 100,
+    practicalMax: 0,
+    theory: compHindiMark,
+    practical: null,
+    total: compHindiMark,
+    excluded: false
+  });
+  rows.push({
+    label: "अनिवार्य अंग्रेजी / Compulsory English (भाषा-2)",
+    hasPractical: false,
+    hasSplit: true,
+    theoryMax: 100,
+    practicalMax: 0,
+    theory: compEnglishMark,
+    practical: null,
+    total: compEnglishMark,
+    excluded: false
+  });
+
+  // 3, 4, 5. Three Elective Papers (100 marks each; 70+30 for practical or 100 Theory)
+  const defaultElecs = typeof getDefaultInterElectivesForStream === "function"
+    ? getDefaultInterElectivesForStream(stream)
+    : ["Physics", "Chemistry", "Mathematics"];
+  const legacyElecTotals = [match.marks.maths, match.marks.social_science, match.marks.science];
+
+  for (let i = 0; i < 3; i++) {
+    const slotNum = i + 1;
+    let paper = null;
+    if (details && Array.isArray(details.electives) && details.electives[i]) {
+      paper = details.electives[i];
+    } else if (match.electives && match.electives[i] && match.electives[i].subject) {
+      paper = match.electives[i];
+    }
+    const subName = (paper && paper.subject) || defaultElecs[i];
+    const displayLabel = formatSeniorSubjectDisplayLabel(subName, stream, `ऐच्छिक-${slotNum}`);
+    rows.push(makeRow(displayLabel, paper, legacyElecTotals[i], subName, false));
+  }
+
+  // 6. Optional Additional Paper (Excluded from 500 Grand Total & Division)
+  let addPaper = null;
+  if (details && details.additional && details.additional.subject) {
+    addPaper = details.additional;
+  } else if (match.additional && match.additional.subject) {
+    addPaper = match.additional;
+  }
+
+  if (addPaper && addPaper.subject) {
+    const addLabel = formatSeniorSubjectDisplayLabel(addPaper.subject, stream, "अतिरिक्त विषय *");
+    rows.push(makeRow(addLabel, addPaper, match.marks.english, addPaper.subject, true));
+  } else if (Number(match.marks.english || 0) > 0) {
+    rows.push(makeRow("अतिरिक्त विषय / Additional *", null, match.marks.english, "", true));
+  }
+
+  return rows;
+}
+
+function evaluateRowPassAndRemark(row, isSenior) {
+  let isFail = false;
+  if (isSenior && row.hasPractical) {
+    if (row.hasSplit) {
+      isFail = Number(row.theory || 0) < 21 || Number(row.practical || 0) < 12 || Number(row.total || 0) < 33;
+    } else {
+      isFail = Number(row.total || 0) < 33;
+    }
+  } else {
+    isFail = Number(row.total || 0) < 30;
+  }
+
+  if (isFail) {
+    return { isFail: true, remark: "अनुत्तीर्ण / सुधार योग्य" };
+  }
+  const m = Number(row.total || 0);
+  const remark = m >= 90 ? "उत्कृष्ट (Distinction)" : m >= 75 ? "बहुत अच्छा" : m >= 60 ? "प्रथम स्तर" : m >= 45 ? "अच्छा" : "उत्तीर्ण";
+  return { isFail: false, remark };
+}
+
 function normalizeStudentMarkRecord(raw) {
   if (!raw) return null;
   if (raw.marks && raw.nameEnglish) {
@@ -450,6 +588,10 @@ function normalizeStudentMarkRecord(raw) {
       dob: raw.dob || "—",
       eskId: raw.eskId || "—",
       penNumber: raw.penNumber || "—",
+      compEnglish: raw.compEnglish,
+      electives: raw.electives || null,
+      additional: raw.additional || null,
+      subjectDetails: parseSubjectDetailsSafe(raw.subjectDetails || raw.Subject_Details),
       marks: {
         hindi: Number(raw.marks.hindi || 0),
         sanskrit: Number(raw.marks.sanskrit || 0),
@@ -471,6 +613,32 @@ function normalizeStudentMarkRecord(raw) {
   }
   if (sec) classParts.push(`सेक्शन - ${sec}`);
 
+  const buildExplicitSlot = (sub, th, pr, legacyTotal) => {
+    const cleanSub = String(sub || "").trim();
+    if (!cleanSub) return null;
+    const hasPr = typeof isBsebPracticalSubject === "function" ? isBsebPracticalSubject(cleanSub) : false;
+    const hasTh = th !== undefined && th !== null && String(th).trim() !== "";
+    const theoryVal = hasTh ? Number(th) : undefined;
+    const practicalVal = hasPr && pr !== undefined && pr !== null && String(pr).trim() !== "" ? Number(pr) : (hasPr ? 0 : 0);
+    const totalVal = hasTh
+      ? Math.round(((theoryVal || 0) + (hasPr ? practicalVal : 0)) * 100) / 100
+      : Number(legacyTotal || 0);
+    return {
+      subject: cleanSub,
+      hasPractical: hasPr,
+      theory: theoryVal,
+      practical: hasPr ? practicalVal : 0,
+      total: totalVal
+    };
+  };
+
+  const electives = [
+    buildExplicitSlot(raw.Elective_1_Subject, raw.Elective_1_Theory, raw.Elective_1_Practical, raw.Maths),
+    buildExplicitSlot(raw.Elective_2_Subject, raw.Elective_2_Theory, raw.Elective_2_Practical, raw.Social_Science),
+    buildExplicitSlot(raw.Elective_3_Subject, raw.Elective_3_Theory, raw.Elective_3_Practical, raw.Science)
+  ];
+  const additional = buildExplicitSlot(raw.Additional_Subject, raw.Additional_Theory, raw.Additional_Practical, raw.English);
+
   return {
     examName: String(raw.Exam_Name || "प्रथम त्रैमासिक परीक्षा प्रगति पत्र").trim(),
     nameHindi: String(raw.Student_Name_Hindi || raw.Student_Name_English || "").trim(),
@@ -484,6 +652,10 @@ function normalizeStudentMarkRecord(raw) {
     dob: String(raw.DOB || "—").trim(),
     eskId: String(raw.ESK_ID || "—").trim(),
     penNumber: String(raw.PEN_Number || "—").trim(),
+    compEnglish: raw.Comp_English !== undefined && raw.Comp_English !== "" ? Number(raw.Comp_English) : undefined,
+    electives,
+    additional,
+    subjectDetails: parseSubjectDetailsSafe(raw.Subject_Details),
     marks: {
       hindi: Number(raw.Hindi || 0),
       sanskrit: Number(raw.Sanskrit || 0),
@@ -602,40 +774,95 @@ function initReportCardPortal() {
     document.getElementById("rcVerifyId").textContent = `XXXX-${match.verificationCode}`;
     document.getElementById("rcTimestamp").textContent = new Date().toLocaleString("hi-IN");
 
+    const clsUpper = String(match.classCode || "").trim().toUpperCase();
+    const isSenior = clsUpper === "XI" || clsUpper === "XII" || clsUpper === "11" || clsUpper === "12";
     const schema = getReportCardSubjectSchema(match.classCode, match.stream);
+
     const footnoteEl = document.getElementById("rcFootnote");
     if (footnoteEl) {
-      footnoteEl.textContent = schema.footnote;
+      footnoteEl.textContent = isSenior
+        ? "* अनिवार्य हिन्दी + अंग्रेजी (200) एवं 3 ऐच्छिक विषय (300) = कुल 500 अंक। प्रायोगिक विषय: 70 सैद्धांतिक + 30 प्रायोगिक; अतिरिक्त विषय (Additional) कुल योग व श्रेणी में शामिल नहीं है।"
+        : schema.footnote;
     }
 
+    const thead = document.getElementById("marksTableHead");
     const tbody = document.getElementById("marksTableBody");
     tbody.innerHTML = "";
     let grandTotal = 0;
+    let failed = false;
 
-    schema.subjects.forEach((sub) => {
-      const mark = Number(match.marks[sub.key] || 0);
-      if (!sub.excluded) grandTotal += mark;
-      const remark = mark >= 90 ? "उत्कृष्ट" : mark >= 75 ? "बहुत अच्छा" : mark >= 50 ? "अच्छा" : mark >= 30 ? "उत्तीर्ण" : "सुधार योग्य";
+    if (isSenior) {
+      if (thead) {
+        thead.innerHTML = `
+          <tr class="bg-red-50 font-bold text-center">
+            <th class="border border-slate-800 px-3 py-2 text-left">विषय विवरण (BSEB इंटर +2)</th>
+            <th class="border border-slate-800 px-2.5 py-2">सैद्धांतिक (Theory)</th>
+            <th class="border border-slate-800 px-2.5 py-2">प्रायोगिक (Practical)</th>
+            <th class="border border-slate-800 px-2.5 py-2">कुल प्राप्तांक (100)</th>
+            <th class="border border-slate-800 px-2.5 py-2">अभ्युक्ति</th>
+          </tr>
+        `;
+      }
 
-      const tr = document.createElement("tr");
-      tr.className = sub.excluded ? "bg-slate-50 italic text-slate-500 text-center" : "text-center";
-      tr.innerHTML = `
-        <td class="border border-slate-800 px-3 py-2 text-left">${escapeHtml(sub.label)}</td>
-        <td class="border border-slate-800 px-3 py-2">100</td>
-        <td class="border border-slate-800 px-3 py-2 font-bold">${escapeHtml(mark)}</td>
-        <td class="border border-slate-800 px-3 py-2 text-xs">${escapeHtml(remark)}</td>
-      `;
-      tbody.appendChild(tr);
-    });
+      const seniorRows = buildSeniorReportCardRows(match);
+      seniorRows.forEach((row) => {
+        if (!row.excluded) grandTotal += Number(row.total || 0);
+        const evalRes = evaluateRowPassAndRemark(row, true);
+        if (!row.excluded && evalRes.isFail) failed = true;
 
+        const theoryCell = row.hasSplit
+          ? `${escapeHtml(row.theory)} / ${row.theoryMax}`
+          : (row.hasPractical ? `— / 70` : `${escapeHtml(row.total)} / 100`);
+        const practicalCell = row.hasPractical
+          ? (row.hasSplit ? `${escapeHtml(row.practical)} / 30` : `— / 30`)
+          : "लागू नहीं";
+
+        const tr = document.createElement("tr");
+        tr.className = row.excluded ? "bg-slate-50 italic text-slate-500 text-center" : "text-center";
+        tr.innerHTML = `
+          <td class="border border-slate-800 px-3 py-2 text-left">${escapeHtml(row.label)}</td>
+          <td class="border border-slate-800 px-2.5 py-2">${theoryCell}</td>
+          <td class="border border-slate-800 px-2.5 py-2">${practicalCell}</td>
+          <td class="border border-slate-800 px-2.5 py-2 font-bold">${escapeHtml(row.total)}</td>
+          <td class="border border-slate-800 px-2.5 py-2 text-xs ${evalRes.isFail && !row.excluded ? "text-red-600 font-bold" : ""}">${escapeHtml(evalRes.remark)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    } else {
+      if (thead) {
+        thead.innerHTML = `
+          <tr class="bg-red-50 font-bold text-center">
+            <th class="border border-slate-800 px-3 py-2 text-left">विषय विवरण</th>
+            <th class="border border-slate-800 px-3 py-2">अधिकतम अंक</th>
+            <th class="border border-slate-800 px-3 py-2">प्राप्तांक</th>
+            <th class="border border-slate-800 px-3 py-2">अभ्युक्ति</th>
+          </tr>
+        `;
+      }
+
+      schema.subjects.forEach((sub) => {
+        const mark = Number(match.marks[sub.key] || 0);
+        if (!sub.excluded) grandTotal += mark;
+        const evalRes = evaluateRowPassAndRemark({ total: mark, hasPractical: false }, false);
+        if (!sub.excluded && evalRes.isFail) failed = true;
+
+        const tr = document.createElement("tr");
+        tr.className = sub.excluded ? "bg-slate-50 italic text-slate-500 text-center" : "text-center";
+        tr.innerHTML = `
+          <td class="border border-slate-800 px-3 py-2 text-left">${escapeHtml(sub.label)}</td>
+          <td class="border border-slate-800 px-3 py-2">100</td>
+          <td class="border border-slate-800 px-3 py-2 font-bold">${escapeHtml(mark)}</td>
+          <td class="border border-slate-800 px-3 py-2 text-xs ${evalRes.isFail && !sub.excluded ? "text-red-600 font-bold" : ""}">${escapeHtml(evalRes.remark)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    grandTotal = Math.round(grandTotal * 100) / 100;
     const pctNum = grandTotal / 5;
     const pct = pctNum.toFixed(2);
     document.getElementById("rcGrandTotal").textContent = `${grandTotal} / 500`;
     document.getElementById("rcPercentage").textContent = `${pct}%`;
-
-    const failed = schema.subjects
-      .filter((sub) => !sub.excluded)
-      .some((sub) => Number(match.marks[sub.key] || 0) < 30);
 
     const resEl = document.getElementById("rcResult");
     resEl.textContent = failed ? "अनुत्तीर्ण (FAIL)" : "उत्तीर्ण (PASS)";

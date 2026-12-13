@@ -110,3 +110,95 @@ const SYLLABUS_DATABASE = [
   { stream: "11-12-com", code: "222", subject: "कंप्यूटर विज्ञान (Computer Science - I.Com)", marks: "70 सैद्धांतिक + 30 प्रायोगिक", units: "कंप्यूटर अनुप्रयोग, स्प्रेडशीट एवं डेटा विश्लेषण, C++/Python प्रोग्रामिंग, DBMS/SQL तथा ई-कॉमर्स एवं नेटवर्किंग" },
   { stream: "11-12-com", code: "105 / 106", subject: "अनिवार्य भाषा (अंग्रेजी एवं हिन्दी)", marks: "100 + 100 सैद्धांतिक", units: "Rainbow Part I/II (अंग्रेजी) एवं दिगंत भाग 1/2 (हिन्दी)" }
 ];
+
+/**
+ * Official BSEB Intermediate (Class XI & XII) Subject Rules:
+ * - Compulsory Languages (200): Hindi (100 Theory) + English (100 Theory)
+ * - 3 Electives (300 -> Total 500) + 1 Optional Additional (100, excluded from 500)
+ * - Practical Papers: 70 Theory + 30 Practical = 100
+ * - Full Theory Papers: 100 Theory + 0 Practical = 100
+ */
+const BSEB_INTER_SUBJECTS = {
+  Science: [
+    { name: "Physics", labelHi: "भौतिकी (Physics)", code: "117", hasPractical: true, theoryMax: 70, practicalMax: 30 },
+    { name: "Chemistry", labelHi: "रसायनशास्त्र (Chemistry)", code: "118", hasPractical: true, theoryMax: 70, practicalMax: 30 },
+    { name: "Mathematics", labelHi: "गणित (Mathematics)", code: "121", hasPractical: false, theoryMax: 100, practicalMax: 0 },
+    { name: "Biology", labelHi: "जीवविज्ञान (Biology)", code: "119", hasPractical: true, theoryMax: 70, practicalMax: 30 },
+    { name: "Computer Science", labelHi: "कंप्यूटर विज्ञान (Computer Science)", code: "122", hasPractical: true, theoryMax: 70, practicalMax: 30 },
+    { name: "Agriculture", labelHi: "कृषि विज्ञान (Agriculture)", code: "120", hasPractical: true, theoryMax: 70, practicalMax: 30 }
+  ],
+  Arts: [
+    { name: "History", labelHi: "इतिहास (History)", code: "321", hasPractical: false, theoryMax: 100, practicalMax: 0 },
+    { name: "Political Science", labelHi: "राजनीति विज्ञान (Political Science)", code: "322", hasPractical: false, theoryMax: 100, practicalMax: 0 },
+    { name: "Geography", labelHi: "भूगोल (Geography)", code: "323", hasPractical: true, theoryMax: 70, practicalMax: 30 },
+    { name: "Economics", labelHi: "अर्थशास्त्र (Economics)", code: "326", hasPractical: false, theoryMax: 100, practicalMax: 0 },
+    { name: "Psychology", labelHi: "मनोविज्ञान (Psychology)", code: "324", hasPractical: true, theoryMax: 70, practicalMax: 30 },
+    { name: "Sociology", labelHi: "समाजशास्त्र (Sociology)", code: "325", hasPractical: false, theoryMax: 100, practicalMax: 0 },
+    { name: "Home Science", labelHi: "गृह विज्ञान (Home Science)", code: "319", hasPractical: true, theoryMax: 70, practicalMax: 30 },
+    { name: "Music", labelHi: "संगीत (Music)", code: "318", hasPractical: true, theoryMax: 70, practicalMax: 30 },
+    { name: "Philosophy", labelHi: "दर्शनशास्त्र (Philosophy)", code: "320", hasPractical: false, theoryMax: 100, practicalMax: 0 },
+    { name: "Computer Science", labelHi: "कंप्यूटर विज्ञान (Computer Science)", code: "328", hasPractical: true, theoryMax: 70, practicalMax: 30 },
+    { name: "Mathematics", labelHi: "गणित (Mathematics)", code: "327", hasPractical: false, theoryMax: 100, practicalMax: 0 }
+  ],
+  Commerce: [
+    { name: "Accountancy", labelHi: "लेखाशास्त्र (Accountancy)", code: "220", hasPractical: false, theoryMax: 100, practicalMax: 0 },
+    { name: "Business Studies", labelHi: "व्यावसायिक अध्ययन (Business Studies)", code: "219", hasPractical: false, theoryMax: 100, practicalMax: 0 },
+    { name: "Entrepreneurship", labelHi: "उद्यमिता (Entrepreneurship)", code: "218", hasPractical: true, theoryMax: 70, practicalMax: 30 },
+    { name: "Economics", labelHi: "अर्थशास्त्र (Economics)", code: "221", hasPractical: false, theoryMax: 100, practicalMax: 0 },
+    { name: "Computer Science", labelHi: "कंप्यूटर विज्ञान (Computer Science)", code: "222", hasPractical: true, theoryMax: 70, practicalMax: 30 },
+    { name: "Mathematics", labelHi: "गणित (Mathematics)", code: "223", hasPractical: false, theoryMax: 100, practicalMax: 0 }
+  ]
+};
+
+const BSEB_PRACTICAL_SUBJECT_KEYWORDS = [
+  "physics", "भौतिकी",
+  "chemistry", "रसायन",
+  "biology", "जीवविज्ञान",
+  "computer", "कंप्यूटर", "multimedia", "web tech",
+  "geography", "भूगोल",
+  "psychology", "मनोविज्ञान",
+  "home science", "homescience", "गृह विज्ञान",
+  "music", "संगीत",
+  "entrepreneurship", "उद्यमिता",
+  "agriculture", "कृषि",
+  "yoga", "योग"
+];
+
+function isBsebPracticalSubject(subjectName) {
+  const s = String(subjectName || "").trim().toLowerCase();
+  if (!s) return false;
+  if (/\b(cs|eps|bio)\b/.test(s)) return true;
+  return BSEB_PRACTICAL_SUBJECT_KEYWORDS.some((kw) => s.includes(kw));
+}
+
+function getBsebSubjectMeta(subjectName, stream) {
+  const raw = String(subjectName || "").trim();
+  const norm = raw.toLowerCase();
+  const list = BSEB_INTER_SUBJECTS[stream] || [
+    ...BSEB_INTER_SUBJECTS.Science,
+    ...BSEB_INTER_SUBJECTS.Arts,
+    ...BSEB_INTER_SUBJECTS.Commerce
+  ];
+  const found = list.find(
+    (item) => item.name.toLowerCase() === norm || item.labelHi.toLowerCase().includes(norm)
+  );
+  if (found) return found;
+
+  const hasPractical = isBsebPracticalSubject(raw);
+  return {
+    name: raw || "Elective",
+    labelHi: raw || "ऐच्छिक विषय",
+    code: "",
+    hasPractical,
+    theoryMax: hasPractical ? 70 : 100,
+    practicalMax: hasPractical ? 30 : 0
+  };
+}
+
+function getDefaultInterElectivesForStream(stream) {
+  const st = String(stream || "Science").trim();
+  if (st === "Arts") return ["History", "Political Science", "Geography"];
+  if (st === "Commerce") return ["Accountancy", "Business Studies", "Entrepreneurship"];
+  return ["Physics", "Chemistry", "Mathematics"];
+}
+

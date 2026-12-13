@@ -28,7 +28,21 @@ const STUDENTS_MARKS_HEADERS = [
   "Social_Science",
   "Science",
   "English",
-  "Is_Published"
+  "Is_Published",
+  "Comp_English",
+  "Elective_1_Subject",
+  "Elective_1_Theory",
+  "Elective_1_Practical",
+  "Elective_2_Subject",
+  "Elective_2_Theory",
+  "Elective_2_Practical",
+  "Elective_3_Subject",
+  "Elective_3_Theory",
+  "Elective_3_Practical",
+  "Additional_Subject",
+  "Additional_Theory",
+  "Additional_Practical",
+  "Subject_Details"
 ];
 
 function sanitizeGasCellText(value) {
@@ -46,6 +60,19 @@ function ensureStudentsMarksSheet() {
     sheet = ss.insertSheet("Students_Marks");
     sheet.getRange(1, 1, 1, STUDENTS_MARKS_HEADERS.length).setValues([STUDENTS_MARKS_HEADERS]);
     sheet.setFrozenRows(1);
+    return sheet;
+  }
+
+  // Auto-append any missing Class 11-12 columns to Row 1 without touching existing rows
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const existingHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) {
+    return String(h || "").trim();
+  });
+  const missing = STUDENTS_MARKS_HEADERS.filter(function (h) {
+    return existingHeaders.indexOf(h) === -1;
+  });
+  if (missing.length > 0) {
+    sheet.getRange(1, lastCol + 1, 1, missing.length).setValues([missing]);
   }
   return sheet;
 }
@@ -63,11 +90,24 @@ function normalizeGasMarkRecord(raw) {
   const isSenior = cls === "XI" || cls === "XII";
   const stream = isSenior ? (sanitizeGasCellText(raw.Stream) || "Science") : "General";
 
-  function clampMark(v) {
-    const n = Number(v || 0);
-    if (!isFinite(n) || n < 0 || n > 100) return 0;
+  function clampMark(v, maxVal) {
+    const cap = maxVal || 100;
+    if (v === undefined || v === null || String(v).trim() === "") return 0;
+    const n = Number(v);
+    if (!isFinite(n) || n < 0 || n > cap) return 0;
     return Math.round(n * 100) / 100;
   }
+
+  function optionalMark(v, maxVal) {
+    if (v === undefined || v === null || String(v).trim() === "") return "";
+    return clampMark(v, maxVal);
+  }
+
+  // Safely store Subject_Details JSON string without stripping leading '{'
+  const rawDetails = raw.Subject_Details !== undefined && raw.Subject_Details !== null
+    ? String(raw.Subject_Details).trim()
+    : "";
+  const safeDetails = rawDetails && rawDetails.charAt(0) === "{" ? rawDetails.slice(0, 4000) : "";
 
   return {
     Result_ID: sanitizeGasCellText(raw.Result_ID),
@@ -84,13 +124,27 @@ function normalizeGasMarkRecord(raw) {
     DOB: sanitizeGasCellText(raw.DOB) || "—",
     ESK_ID: sanitizeGasCellText(raw.ESK_ID) || "—",
     PEN_Number: sanitizeGasCellText(raw.PEN_Number) || "—",
-    Hindi: clampMark(raw.Hindi),
-    Sanskrit: clampMark(raw.Sanskrit),
-    Maths: clampMark(raw.Maths),
-    Social_Science: clampMark(raw.Social_Science),
-    Science: clampMark(raw.Science),
-    English: clampMark(raw.English),
-    Is_Published: raw.Is_Published !== false && String(raw.Is_Published).toUpperCase() !== "FALSE"
+    Hindi: clampMark(raw.Hindi, 100),
+    Sanskrit: clampMark(raw.Sanskrit, 100),
+    Maths: clampMark(raw.Maths, 100),
+    Social_Science: clampMark(raw.Social_Science, 100),
+    Science: clampMark(raw.Science, 100),
+    English: clampMark(raw.English, 100),
+    Is_Published: raw.Is_Published !== false && String(raw.Is_Published).toUpperCase() !== "FALSE",
+    Comp_English: isSenior ? optionalMark(raw.Comp_English !== undefined ? raw.Comp_English : raw.Sanskrit, 100) : "",
+    Elective_1_Subject: isSenior ? sanitizeGasCellText(raw.Elective_1_Subject) : "",
+    Elective_1_Theory: isSenior ? optionalMark(raw.Elective_1_Theory, 100) : "",
+    Elective_1_Practical: isSenior ? optionalMark(raw.Elective_1_Practical, 30) : "",
+    Elective_2_Subject: isSenior ? sanitizeGasCellText(raw.Elective_2_Subject) : "",
+    Elective_2_Theory: isSenior ? optionalMark(raw.Elective_2_Theory, 100) : "",
+    Elective_2_Practical: isSenior ? optionalMark(raw.Elective_2_Practical, 30) : "",
+    Elective_3_Subject: isSenior ? sanitizeGasCellText(raw.Elective_3_Subject) : "",
+    Elective_3_Theory: isSenior ? optionalMark(raw.Elective_3_Theory, 100) : "",
+    Elective_3_Practical: isSenior ? optionalMark(raw.Elective_3_Practical, 30) : "",
+    Additional_Subject: isSenior ? sanitizeGasCellText(raw.Additional_Subject) : "",
+    Additional_Theory: isSenior ? optionalMark(raw.Additional_Theory, 100) : "",
+    Additional_Practical: isSenior ? optionalMark(raw.Additional_Practical, 30) : "",
+    Subject_Details: isSenior ? safeDetails : ""
   };
 }
 

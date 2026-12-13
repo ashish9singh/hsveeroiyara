@@ -1103,28 +1103,56 @@
       <section id="mod-marks" class="admin-module-panel space-y-6">
         <!-- Excel Template Download & Bulk Upload Card -->
         <div class="t-surface border rounded-3xl p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b t-border pb-4">
+          <div class="border-b t-border pb-4 space-y-3">
             <div>
               <span class="text-xs font-extrabold text-amber-600">Google Sheets टैब: Students_Marks</span>
-              <h2 class="text-lg font-black mt-0.5">डिजिटल अंकपत्र — Excel टेम्पलेट एवं बल्क अपलोड सिंक</h2>
+              <h2 class="text-lg font-black mt-0.5">डिजिटल अंकपत्र — कक्षा 9–10 एवं 11–12 Excel / CSV टेम्पलेट व बल्क सिंक</h2>
               <p class="t-text-muted text-xs font-semibold mt-1">
-                नीचे से Excel (.xlsx) टेम्पलेट डाउनलोड करें, सभी छात्रों के अंक भरें और फ़ाइल अपलोड कर एक ही बार में पूरा डेटा सिंक करें।
+                कक्षा के अनुसार सही टेम्पलेट डाउनलोड करें, अंक भरें और नीचे अपलोड करें — सिस्टम स्वतः 9–10 या 11–12 प्रारूप पहचानकर बिना त्रुटि सिंक करेगा।
               </p>
             </div>
-            <div class="flex flex-wrap gap-2 shrink-0">
-              <button type="button" onclick="downloadMarksExcelTemplate()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow transition">
-                <i class="ph ph-file-xls text-base"></i><span>Excel टेम्पलेट (.xlsx) डाउनलोड</span>
-              </button>
-              <button type="button" onclick="downloadMarksCsvTemplate()" class="t-subtle border px-3.5 py-2.5 rounded-xl text-xs font-extrabold hover:border-saffron-500 flex items-center gap-1.5 transition">
-                <i class="ph ph-file-csv text-base text-saffron-500"></i><span>CSV टेम्पलेट</span>
-              </button>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+              <!-- Template Card 1: Class 9-10 -->
+              <div class="t-subtle border rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-black text-emerald-700">कक्षा 9वीं एवं 10वीं (BSEB मैट्रिक)</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700">5 मुख्य (500) + अंग्रेजी*</span>
+                </div>
+                <p class="text-[11px] t-text-muted font-semibold">हिन्दी, संस्कृत, गणित, सामाजिक विज्ञान, विज्ञान (कुल 500) तथा अनिवार्य अंग्रेजी (100)।</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="downloadMarksExcelTemplate('9-10')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
+                    <i class="ph ph-file-xls text-base"></i><span>9–10 Excel (.xlsx)</span>
+                  </button>
+                  <button type="button" onclick="downloadMarksCsvTemplate('9-10')" class="t-surface border px-3 py-2 rounded-xl text-xs font-extrabold hover:border-saffron-500 flex items-center gap-1.5 transition">
+                    <i class="ph ph-file-csv text-base text-saffron-500"></i><span>9–10 CSV</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Template Card 2: Class 11-12 -->
+              <div class="t-subtle border rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-black text-indigo-700">कक्षा 11वीं एवं 12वीं (BSEB इंटर +2)</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700">70+30 प्रायोगिक / 100 सैद्धांतिक</span>
+                </div>
+                <p class="text-[11px] t-text-muted font-semibold">अनिवार्य हिन्दी + अंग्रेजी (200) + 3 ऐच्छिक विषय (300 = कुल 500) + 1 वैकल्पिक अतिरिक्त विषय (100)।</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="downloadMarksExcelTemplate('11-12')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
+                    <i class="ph ph-file-xls text-base"></i><span>11–12 Excel (.xlsx)</span>
+                  </button>
+                  <button type="button" onclick="downloadMarksCsvTemplate('11-12')" class="t-surface border px-3 py-2 rounded-xl text-xs font-extrabold hover:border-indigo-500 flex items-center gap-1.5 transition">
+                    <i class="ph ph-file-csv text-base text-indigo-600"></i><span>11–12 CSV</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
           <div class="t-subtle border border-dashed border-amber-500/50 rounded-2xl p-4 sm:p-5 space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
               <div class="md:col-span-6">
-                <label for="marksExcelFileInput" class="block text-xs font-extrabold mb-1.5">भरी हुई Excel (.xlsx) या CSV फ़ाइल चुनें *</label>
+                <label for="marksExcelFileInput" class="block text-xs font-extrabold mb-1.5">भरी हुई Excel (.xlsx) या CSV फ़ाइल चुनें (9–10 या 11–12 दोनों समर्थित) *</label>
                 <input type="file" id="marksExcelFileInput" accept=".xlsx,.csv" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold" />
               </div>
               <div class="md:col-span-3">
@@ -1147,7 +1175,7 @@
               <div id="marksPreviewWarnings" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 text-xs font-semibold space-y-1"></div>
               <div class="overflow-x-auto rounded-xl border t-border max-h-56">
                 <table class="w-full text-[11px] text-left">
-                  <thead class="t-surface border-b t-border font-extrabold sticky top-0">
+                  <thead id="marksPreviewThead" class="t-surface border-b t-border font-extrabold sticky top-0">
                     <tr>
                       <th class="px-2.5 py-2">नाम (English)</th>
                       <th class="px-2.5 py-2">पिन</th>
@@ -1195,7 +1223,7 @@
             </div>
             <div>
               <label for="markStreamInput" class="block text-[11px] font-extrabold mb-1">संकाय (कक्षा 11–12)</label>
-              <select id="markStreamInput" disabled class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold disabled:opacity-55">
+              <select id="markStreamInput" onchange="handleMarkStreamChange()" disabled class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold disabled:opacity-55">
                 <option value="General">लागू नहीं (कक्षा 9–10)</option>
                 <option value="Science">विज्ञान (Science)</option>
                 <option value="Arts">कला (Arts)</option>
@@ -1230,37 +1258,137 @@
               <label for="markExamNameInput" class="block text-[11px] font-extrabold mb-1">परीक्षा का नाम</label>
               <input type="text" id="markExamNameInput" value="प्रथम त्रैमासिक परीक्षा प्रगति पत्र" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
             </div>
-            <div>
-              <label for="markHindiInput" class="block text-[11px] font-extrabold mb-1">हिन्दी (0–100) *</label>
-              <input type="number" id="markHindiInput" min="0" max="100" required oninput="updateLiveMarkSummaryPreview()" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+
+            <!-- Class 9-10 Subject Marks Grid -->
+            <div id="marksSection9to10" class="sm:col-span-4 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div>
+                <label for="markHindiInput" class="block text-[11px] font-extrabold mb-1">हिन्दी (0–100) *</label>
+                <input type="number" id="markHindiInput" min="0" max="100" required oninput="updateLiveMarkSummaryPreview()" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+              </div>
+              <div>
+                <label for="markSanskritInput" class="block text-[11px] font-extrabold mb-1">संस्कृत (0–100) *</label>
+                <input type="number" id="markSanskritInput" min="0" max="100" required oninput="updateLiveMarkSummaryPreview()" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+              </div>
+              <div>
+                <label for="markMathsInput" class="block text-[11px] font-extrabold mb-1">गणित (0–100) *</label>
+                <input type="number" id="markMathsInput" min="0" max="100" required oninput="updateLiveMarkSummaryPreview()" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+              </div>
+              <div>
+                <label for="markSstInput" class="block text-[11px] font-extrabold mb-1">सामाजिक विज्ञान (0–100) *</label>
+                <input type="number" id="markSstInput" min="0" max="100" required oninput="updateLiveMarkSummaryPreview()" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+              </div>
+              <div>
+                <label for="markScienceInput" class="block text-[11px] font-extrabold mb-1">विज्ञान (0–100) *</label>
+                <input type="number" id="markScienceInput" min="0" max="100" required oninput="updateLiveMarkSummaryPreview()" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+              </div>
+              <div>
+                <label for="markEnglishInput" class="block text-[11px] font-extrabold mb-1">अंग्रेजी (0–100, योग से बाहर) *</label>
+                <input type="number" id="markEnglishInput" min="0" max="100" required oninput="updateLiveMarkSummaryPreview()" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+              </div>
             </div>
-            <div>
-              <label for="markSanskritInput" class="block text-[11px] font-extrabold mb-1">संस्कृत (0–100) *</label>
-              <input type="number" id="markSanskritInput" min="0" max="100" required oninput="updateLiveMarkSummaryPreview()" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+
+            <!-- Class 11-12 Intermediate Subject Marks Grid (Compulsory Hindi/English + 3 Electives + 1 Optional Additional) -->
+            <div id="marksSection11to12" class="hidden sm:col-span-4 space-y-3 pt-1">
+              <div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 text-[11px] font-bold text-indigo-700">
+                BSEB कक्षा 11–12 नियम: हिन्दी व अंग्रेजी अनिवार्य भाषा (100+100) + 3 ऐच्छिक विषय (कुल 500) + 1 वैकल्पिक अतिरिक्त विषय (100)। प्रायोगिक विषय में 70 सैद्धांतिक + 30 प्रायोगिक एवं पूर्ण सैद्धांतिक विषय में 100 अंक स्वतः लागू होते हैं।
+              </div>
+
+              <!-- Compulsory Languages -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="t-subtle border rounded-2xl p-3 space-y-1.5">
+                  <label for="markCompHindiInput" class="block text-[11px] font-extrabold">अनिवार्य भाषा 1: हिन्दी (पूर्ण सैद्धांतिक 0–100) *</label>
+                  <input type="number" id="markCompHindiInput" min="0" max="100" placeholder="0–100" oninput="updateLiveMarkSummaryPreview()" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+                </div>
+                <div class="t-subtle border rounded-2xl p-3 space-y-1.5">
+                  <label for="markCompEnglishInput" class="block text-[11px] font-extrabold">अनिवार्य भाषा 2: अंग्रेजी (पूर्ण सैद्धांतिक 0–100) *</label>
+                  <input type="number" id="markCompEnglishInput" min="0" max="100" placeholder="0–100" oninput="updateLiveMarkSummaryPreview()" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+                </div>
+              </div>
+
+              <!-- 3 Elective Papers -->
+              <div class="grid grid-cols-1 gap-3">
+                <div class="t-subtle border rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                  <div class="sm:col-span-6">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <label for="markElec1Sub" class="text-[11px] font-extrabold">ऐच्छिक विषय 1 (Elective 1) *</label>
+                      <span id="markElec1ModeBadge" class="text-[10px] font-extrabold text-indigo-600"></span>
+                    </div>
+                    <select id="markElec1Sub" onchange="handleSeniorSubjectChange(1)" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold"></select>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="markElec1Th" class="block text-[11px] font-extrabold mb-1">सैद्धांतिक (Theory)</label>
+                    <input type="number" id="markElec1Th" min="0" max="70" oninput="updateLiveMarkSummaryPreview()" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="markElec1Pr" class="block text-[11px] font-extrabold mb-1">प्रायोगिक (Practical)</label>
+                    <input type="number" id="markElec1Pr" min="0" max="30" oninput="updateLiveMarkSummaryPreview()" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums disabled:opacity-45" />
+                  </div>
+                </div>
+
+                <div class="t-subtle border rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                  <div class="sm:col-span-6">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <label for="markElec2Sub" class="text-[11px] font-extrabold">ऐच्छिक विषय 2 (Elective 2) *</label>
+                      <span id="markElec2ModeBadge" class="text-[10px] font-extrabold text-indigo-600"></span>
+                    </div>
+                    <select id="markElec2Sub" onchange="handleSeniorSubjectChange(2)" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold"></select>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="markElec2Th" class="block text-[11px] font-extrabold mb-1">सैद्धांतिक (Theory)</label>
+                    <input type="number" id="markElec2Th" min="0" max="70" oninput="updateLiveMarkSummaryPreview()" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="markElec2Pr" class="block text-[11px] font-extrabold mb-1">प्रायोगिक (Practical)</label>
+                    <input type="number" id="markElec2Pr" min="0" max="30" oninput="updateLiveMarkSummaryPreview()" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums disabled:opacity-45" />
+                  </div>
+                </div>
+
+                <div class="t-subtle border rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                  <div class="sm:col-span-6">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <label for="markElec3Sub" class="text-[11px] font-extrabold">ऐच्छिक विषय 3 (Elective 3) *</label>
+                      <span id="markElec3ModeBadge" class="text-[10px] font-extrabold text-indigo-600"></span>
+                    </div>
+                    <select id="markElec3Sub" onchange="handleSeniorSubjectChange(3)" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold"></select>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="markElec3Th" class="block text-[11px] font-extrabold mb-1">सैद्धांतिक (Theory)</label>
+                    <input type="number" id="markElec3Th" min="0" max="100" oninput="updateLiveMarkSummaryPreview()" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="markElec3Pr" class="block text-[11px] font-extrabold mb-1">प्रायोगिक (Practical)</label>
+                    <input type="number" id="markElec3Pr" min="0" max="30" oninput="updateLiveMarkSummaryPreview()" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums disabled:opacity-45" />
+                  </div>
+                </div>
+
+                <!-- Optional Additional Paper -->
+                <div class="t-subtle border border-dashed rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                  <div class="sm:col-span-6">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <label for="markAddSub" class="text-[11px] font-extrabold">अतिरिक्त विषय (Additional — वैकल्पिक)</label>
+                      <span id="markAddModeBadge" class="text-[10px] font-extrabold t-text-muted"></span>
+                    </div>
+                    <select id="markAddSub" onchange="handleSeniorSubjectChange(4)" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold"></select>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="markAddTh" class="block text-[11px] font-extrabold mb-1">सैद्धांतिक (Theory)</label>
+                    <input type="number" id="markAddTh" min="0" max="100" oninput="updateLiveMarkSummaryPreview()" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums disabled:opacity-45" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="markAddPr" class="block text-[11px] font-extrabold mb-1">प्रायोगिक (Practical)</label>
+                    <input type="number" id="markAddPr" min="0" max="30" oninput="updateLiveMarkSummaryPreview()" class="t-surface border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums disabled:opacity-45" />
+                  </div>
+                </div>
+              </div>
             </div>
-            <div>
-              <label for="markMathsInput" class="block text-[11px] font-extrabold mb-1">गणित (0–100) *</label>
-              <input type="number" id="markMathsInput" min="0" max="100" required oninput="updateLiveMarkSummaryPreview()" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
-            </div>
-            <div>
-              <label for="markSstInput" class="block text-[11px] font-extrabold mb-1">सामाजिक विज्ञान (0–100) *</label>
-              <input type="number" id="markSstInput" min="0" max="100" required oninput="updateLiveMarkSummaryPreview()" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
-            </div>
-            <div>
-              <label for="markScienceInput" class="block text-[11px] font-extrabold mb-1">विज्ञान (0–100) *</label>
-              <input type="number" id="markScienceInput" min="0" max="100" required oninput="updateLiveMarkSummaryPreview()" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
-            </div>
-            <div>
-              <label for="markEnglishInput" class="block text-[11px] font-extrabold mb-1">अंग्रेजी (0–100) *</label>
-              <input type="number" id="markEnglishInput" min="0" max="100" required oninput="updateLiveMarkSummaryPreview()" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
-            </div>
+
             <!-- Live Calculated BSEB Marks Preview Strip -->
             <div id="markLivePreview" class="sm:col-span-4 t-subtle border rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div class="flex flex-wrap items-center gap-x-5 gap-y-1 font-bold">
                 <span>योग (500): <strong id="markPreviewTotal" class="text-emerald-600 font-black tabular-nums">0 / 500</strong></span>
                 <span>प्रतिशत: <strong id="markPreviewPct" class="text-saffron-600 font-black tabular-nums">0.0%</strong></span>
                 <span>श्रेणी: <strong id="markPreviewDiv" class="font-black">—</strong></span>
-                <span class="t-text-muted">अंग्रेजी: <strong id="markPreviewEng" class="t-text tabular-nums">0 / 100</strong></span>
+                <span class="t-text-muted"><span id="markPreviewExtraLabel">अंग्रेजी</span>: <strong id="markPreviewEng" class="t-text tabular-nums">0 / 100</strong></span>
               </div>
               <span class="text-[10px] font-semibold t-text-muted">BSEB 500-अंक योग स्वतः गणना</span>
             </div>

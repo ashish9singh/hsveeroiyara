@@ -101,25 +101,55 @@ function updateLiveMarkSummaryPreview() {
   const pctEl = document.getElementById("markPreviewPct");
   const divEl = document.getElementById("markPreviewDiv");
   const engEl = document.getElementById("markPreviewEng");
+  const extraLabelEl = document.getElementById("markPreviewExtraLabel");
   if (!totalEl || !pctEl || !divEl) return;
 
-  const hi = Math.max(0, Math.min(100, Number(document.getElementById("markHindiInput")?.value || 0)));
-  const sk = Math.max(0, Math.min(100, Number(document.getElementById("markSanskritInput")?.value || 0)));
-  const ma = Math.max(0, Math.min(100, Number(document.getElementById("markMathsInput")?.value || 0)));
-  const ss = Math.max(0, Math.min(100, Number(document.getElementById("markSstInput")?.value || 0)));
-  const sc = Math.max(0, Math.min(100, Number(document.getElementById("markScienceInput")?.value || 0)));
-  const en = Math.max(0, Math.min(100, Number(document.getElementById("markEnglishInput")?.value || 0)));
+  const cls = document.getElementById("markClassInput")?.value || "IX";
+  const isSenior = cls === "XI" || cls === "XII";
 
-  const anyEntered = [
-    "markHindiInput",
-    "markSanskritInput",
-    "markMathsInput",
-    "markSstInput",
-    "markScienceInput",
-    "markEnglishInput"
-  ].some((id) => String(document.getElementById(id)?.value || "").trim() !== "");
+  let total = 0;
+  let extraVal = 0;
+  let anyEntered = false;
 
-  const total = hi + sk + ma + ss + sc;
+  if (isSenior) {
+    const readVal = (id, maxV) => {
+      const el = document.getElementById(id);
+      if (!el || el.disabled) return 0;
+      const s = String(el.value || "").trim();
+      if (s !== "") anyEntered = true;
+      return Math.max(0, Math.min(maxV, Number(s || 0)));
+    };
+    const compHi = readVal("markCompHindiInput", 100);
+    const compEn = readVal("markCompEnglishInput", 100);
+    const e1 = Math.min(100, readVal("markElec1Th", 100) + readVal("markElec1Pr", 30));
+    const e2 = Math.min(100, readVal("markElec2Th", 100) + readVal("markElec2Pr", 30));
+    const e3 = Math.min(100, readVal("markElec3Th", 100) + readVal("markElec3Pr", 30));
+    const addSub = document.getElementById("markAddSub")?.value || "";
+    extraVal = addSub ? Math.min(100, readVal("markAddTh", 100) + readVal("markAddPr", 30)) : 0;
+    total = Math.round((compHi + compEn + e1 + e2 + e3) * 100) / 100;
+    if (extraLabelEl) extraLabelEl.textContent = addSub ? `अतिरिक्त (${addSub})` : "अतिरिक्त विषय";
+  } else {
+    const hi = Math.max(0, Math.min(100, Number(document.getElementById("markHindiInput")?.value || 0)));
+    const sk = Math.max(0, Math.min(100, Number(document.getElementById("markSanskritInput")?.value || 0)));
+    const ma = Math.max(0, Math.min(100, Number(document.getElementById("markMathsInput")?.value || 0)));
+    const ss = Math.max(0, Math.min(100, Number(document.getElementById("markSstInput")?.value || 0)));
+    const sc = Math.max(0, Math.min(100, Number(document.getElementById("markScienceInput")?.value || 0)));
+    const en = Math.max(0, Math.min(100, Number(document.getElementById("markEnglishInput")?.value || 0)));
+
+    anyEntered = [
+      "markHindiInput",
+      "markSanskritInput",
+      "markMathsInput",
+      "markSstInput",
+      "markScienceInput",
+      "markEnglishInput"
+    ].some((id) => String(document.getElementById(id)?.value || "").trim() !== "");
+
+    total = Math.round((hi + sk + ma + ss + sc) * 100) / 100;
+    extraVal = en;
+    if (extraLabelEl) extraLabelEl.textContent = "अंग्रेजी";
+  }
+
   const pct = (total / 5).toFixed(1);
 
   let division = "—";
@@ -133,7 +163,7 @@ function updateLiveMarkSummaryPreview() {
   totalEl.textContent = `${total} / 500`;
   pctEl.textContent = `${pct}%`;
   divEl.textContent = division;
-  if (engEl) engEl.textContent = `${en} / 100`;
+  if (engEl) engEl.textContent = `${extraVal} / 100`;
 }
 
 function prefillSettingKey(settingKey) {
