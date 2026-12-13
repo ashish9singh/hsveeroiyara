@@ -24,13 +24,27 @@ function applyWebsiteSettingsToDom(settingsMap) {
   document.querySelectorAll("[data-setting]").forEach((el) => {
     const key = el.getAttribute("data-setting");
     const rawVal = s[key];
-    const hasVal = rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== "";
+    const trimmedVal = rawVal !== undefined && rawVal !== null ? String(rawVal).trim() : "";
+
+    if (!el.hasAttribute("data-initial-text")) {
+      const initTxt = (el.textContent || "").trim();
+      if (initTxt && initTxt !== "—") {
+        el.setAttribute("data-initial-text", initTxt);
+      }
+    }
+
+    const fallbackText =
+      (el.hasAttribute("data-default") ? el.getAttribute("data-default") : null) ??
+      (el.hasAttribute("data-empty") ? el.getAttribute("data-empty") : null) ??
+      (el.hasAttribute("data-initial-text") ? el.getAttribute("data-initial-text") : null);
+
+    const hasVal = trimmedVal !== "" && !(trimmedVal === "—" && fallbackText && fallbackText !== "—");
 
     if (el.tagName === "A" && key.endsWith("Url")) {
       const fallbackUrl = (typeof OFFICIAL_PORTAL_URLS !== "undefined" && OFFICIAL_PORTAL_URLS[key])
         ? OFFICIAL_PORTAL_URLS[key]
         : (el.getAttribute("data-default-href") || "");
-      const candidate = hasVal ? rawVal : fallbackUrl;
+      const candidate = hasVal ? trimmedVal : fallbackUrl;
       const cleaned = candidate ? safeUrl(candidate, "") : "";
       if (cleaned) {
         el.href = cleaned;
@@ -42,11 +56,9 @@ function applyWebsiteSettingsToDom(settingsMap) {
         el.setAttribute("aria-disabled", "true");
       }
     } else if (hasVal) {
-      el.textContent = String(rawVal).trim();
-    } else if (el.hasAttribute("data-default")) {
-      el.textContent = el.getAttribute("data-default") || "";
-    } else if (el.hasAttribute("data-empty")) {
-      el.textContent = el.getAttribute("data-empty") || "";
+      el.textContent = trimmedVal;
+    } else if (fallbackText !== null) {
+      el.textContent = fallbackText;
     } else {
       el.textContent = "—";
     }
