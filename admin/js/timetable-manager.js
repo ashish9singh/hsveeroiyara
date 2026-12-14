@@ -8,6 +8,7 @@
 let adminTimetableCache = [];
 let adminCalendarCache = [];
 let adminTimetableSettingsCache = {};
+let adminTimetableMetaMap = {};
 
 function isAdminSeniorClass(cls) {
   const norm = String(cls || "").trim().toUpperCase();
@@ -17,13 +18,20 @@ function isAdminSeniorClass(cls) {
 function getResolvedAdminRowStream(row) {
   if (!row || !isAdminSeniorClass(row.Class)) return "GENERAL";
   if (typeof resolveSeniorTimetableStream === "function") {
-    return resolveSeniorTimetableStream(row);
+    return resolveSeniorTimetableStream(row, adminTimetableMetaMap);
   }
   const s = String(row.Stream || row.Section || "").trim().toUpperCase();
   if (s.includes("SCI")) return "SCIENCE";
   if (s.includes("ART")) return "ARTS";
   if (s.includes("COM")) return "COMMERCE";
   return "ALL";
+}
+
+function getResolvedAdminRowExamName(row, fallbackExam) {
+  if (typeof resolveTimetableRowExamName === "function") {
+    return resolveTimetableRowExamName(row, adminTimetableMetaMap, fallbackExam);
+  }
+  return String((row && row.Exam_Name) || fallbackExam || "").trim();
 }
 
 function formatAdminStreamBadge(row) {
@@ -34,16 +42,135 @@ function formatAdminStreamBadge(row) {
   if (resolved === "SCIENCE") return '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-700 text-[11px] font-extrabold">Science</span>';
   if (resolved === "ARTS") return '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 text-[11px] font-extrabold">Arts</span>';
   if (resolved === "COMMERCE") return '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 text-[11px] font-extrabold">Commerce</span>';
-  return '<span class="px-2 py-0.5 rounded bg-slate-500/15 text-slate-600 text-[11px] font-extrabold">All Streams</span>';
+  if (resolved === "ALL") return '<span class="px-2 py-0.5 rounded bg-slate-500/15 text-slate-600 text-[11px] font-extrabold">All Streams</span>';
+  return `<span class="px-2 py-0.5 rounded bg-saffron-500/15 text-saffron-600 text-[11px] font-extrabold">${escapeHtml(resolved)}</span>`;
+}
+
+async function persistTimetableRowMetaMap() {
+  try {
+    await adminApiRequest({
+      action: "updateSetting",
+      key: "timetableRowMeta",
+      value: JSON.stringify(adminTimetableMetaMap)
+    });
+    adminTimetableSettingsCache.timetableRowMeta = JSON.stringify(adminTimetableMetaMap);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function quickUpdateAdminTimetableStream(timetableId, newStream, selectEl) {
+  const row = adminTimetableCache.find((r) => String(r.Timetable_ID) === String(timetableId));
+  if (!row) return;
+  const cleanStream = String(newStream || "All").trim() || "All";
+  const prevStream = getResolvedAdminRowStream(row);
+  if (selectEl) selectEl.disabled = true;
+
+  clearAdminErrorBanner();
+  try {
+    const existingExam = getResolvedAdminRowExamName(row, "");
+    adminTimetableMetaMap[timetableId] = {
+      stream: cleanStream,
+      examName: existingExam
+    };
+    const metaSaved = await persistTimetableRowMetaMap();
+
+    await adminApiRequest({
+      action: "upsertTimetable",
+      record: {
+        Timetable_ID: row.Timetable_ID,
+        Exam_Name: existingExam,
+        Class: row.Class,
+        Stream: cleanStream,
+        Section: cleanStream,
+        Date_Or_Day: row.Date_Or_Day || row.Day || "",
+        First_Sitting: row.First_Sitting || row.Subject || "",
+        Second_Sitting: row.Second_Sitting || "",
+        Academic_Year: row.Academic_Year || "2026-27",
+        Is_Active: true
+      }
+    });
+
+    row.Stream = cleanStream;
+    row.Section = cleanStream;
+    invalidatePublicCmsCache();
+    showAdminToast(
+      metaSaved
+        ? `संकाय "${cleanStream}" सफलतापूर्वक अपडेट किया गया!`
+        : `संकाय "${cleanStream}" सहेजा गया!`,
+      "success"
+    );
+  } catch (err) {
+    if (selectEl) {
+      selectEl.value = prevStream === "SCIENCE" ? "Science" : prevStream === "ARTS" ? "Arts" : prevStream === "COMMERCE" ? "Commerce" : "All";
+    }
+    showAdminErrorBanner("संकाय बदलने में त्रुटि: " + (err.message || err));
+  } finally {
+    if (selectEl) selectEl.disabled = false;
+  }
+}
+
+function syncTimetableTimeSwitcherUi(showTimeBool, canEdit) {
+  const showTimeEl = document.getElementById("ttShowTimeToggle");
+  const switchBtn = document.getElementById("ttTimeSwitcherBtn");
+  const switchThumb = document.getElementById("ttTimeSwitcherThumb");
+  const statusText = document.getElementById("ttShowTimeStatusText");
+  const timeWrap = document.getElementById("ttTimeInputsWrap");
+  const hiddenNotice = document.getElementById("ttTimeHiddenNotice");
+
+  if (showTimeEl) {
+    showTimeEl.checked = Boolean(showTimeBool);
+    if (canEdit !== undefined) showTimeEl.disabled = !canEdit;
+  }
+  if (switchBtn) {
+    switchBtn.setAttribute("aria-checked", showTimeBool ? "true" : "false");
+    switchBtn.classList.toggle("bg-emerald-600", Boolean(showTimeBool));
+    switchBtn.classList.toggle("bg-slate-400", !showTimeBool);
+    if (canEdit !== undefined) {
+      switchBtn.disabled = !canEdit;
+      switchBtn.classList.toggle("opacity-50", !canEdit);
+      switchBtn.classList.toggle("cursor-not-allowed", !canEdit);
+    }
+  }
+  if (switchThumb) {
+    switchThumb.classList.toggle("translate-x-6", Boolean(showTimeBool));
+    switchThumb.classList.toggle("translate-x-1", !showTimeBool);
+  }
+  if (statusText) {
+    statusText.textContent = showTimeBool ? "ON — वेबसाइट पर दिख रहा है" : "OFF — वेबसाइट पर छिपा है";
+    statusText.className = showTimeBool
+      ? "text-[10px] font-extrabold text-emerald-600"
+      : "text-[10px] font-extrabold text-slate-500";
+  }
+  if (timeWrap) {
+    timeWrap.classList.toggle("opacity-55", !showTimeBool);
+  }
+  if (hiddenNotice) {
+    hiddenNotice.classList.toggle("hidden", Boolean(showTimeBool));
+  }
+
+  const firstTimeVal = String(document.getElementById("ttFirstTimeInput")?.value || adminTimetableSettingsCache.timetableFirstSittingTime || "").trim() || "09:30 AM – 12:45 PM";
+  const secondTimeVal = String(document.getElementById("ttSecondTimeInput")?.value || adminTimetableSettingsCache.timetableSecondSittingTime || "").trim() || "02:00 PM – 05:15 PM";
+  const firstLbl = document.getElementById("ttFirstInputLabel");
+  const secondLbl = document.getElementById("ttSecondInputLabel");
+  if (firstLbl) {
+    firstLbl.textContent = showTimeBool && firstTimeVal ? `प्रथम पाली विषय (${firstTimeVal}) *` : "प्रथम पाली विषय *";
+  }
+  if (secondLbl) {
+    secondLbl.textContent = showTimeBool && secondTimeVal ? `द्वितीय पाली विषय (${secondTimeVal})` : "द्वितीय पाली विषय";
+  }
 }
 
 function populateTimetableDisplaySettings(settingsMap, canEdit) {
   adminTimetableSettingsCache = settingsMap && typeof settingsMap === "object" ? { ...settingsMap } : {};
+  adminTimetableMetaMap = typeof parseTimetableRowMeta === "function"
+    ? parseTimetableRowMeta(adminTimetableSettingsCache.timetableRowMeta)
+    : {};
 
   const examNameEl = document.getElementById("ttGlobalExamNameInput");
   const firstTimeEl = document.getElementById("ttFirstTimeInput");
   const secondTimeEl = document.getElementById("ttSecondTimeInput");
-  const showTimeEl = document.getElementById("ttShowTimeToggle");
   const saveBtn = document.getElementById("ttSettingsSaveBtn");
 
   const examNameVal = String(adminTimetableSettingsCache.timetableExamName || "").trim();
@@ -66,28 +193,50 @@ function populateTimetableDisplaySettings(settingsMap, canEdit) {
     secondTimeEl.value = secondTimeVal;
     secondTimeEl.disabled = !canEdit;
   }
-  if (showTimeEl) {
-    showTimeEl.checked = showTimeBool;
-    showTimeEl.disabled = !canEdit;
-  }
   if (saveBtn) {
     saveBtn.disabled = !canEdit;
     saveBtn.classList.toggle("opacity-50", !canEdit);
   }
 
-  const firstLbl = document.getElementById("ttFirstInputLabel");
-  const secondLbl = document.getElementById("ttSecondInputLabel");
-  if (firstLbl) {
-    firstLbl.textContent = showTimeBool && firstTimeVal ? `प्रथम पाली विषय (${firstTimeVal}) *` : "प्रथम पाली विषय *";
-  }
-  if (secondLbl) {
-    secondLbl.textContent = showTimeBool && secondTimeVal ? `द्वितीय पाली विषय (${secondTimeVal})` : "द्वितीय पाली विषय";
-  }
+  syncTimetableTimeSwitcherUi(showTimeBool, canEdit);
 
   const rowExamInput = document.getElementById("ttExamNameInput");
   const editId = document.getElementById("ttEditId")?.value || "";
   if (rowExamInput && !editId && !rowExamInput.value.trim() && examNameVal) {
     rowExamInput.placeholder = `डिफ़ॉल्ट: ${examNameVal}`;
+  }
+}
+
+async function toggleTimetableTimeVisibility() {
+  const showTimeEl = document.getElementById("ttShowTimeToggle");
+  const switchBtn = document.getElementById("ttTimeSwitcherBtn");
+  if (!showTimeEl || (switchBtn && switchBtn.disabled)) return;
+
+  const prevVal = Boolean(showTimeEl.checked);
+  const nextVal = !prevVal;
+  syncTimetableTimeSwitcherUi(nextVal);
+  if (switchBtn) switchBtn.disabled = true;
+
+  clearAdminErrorBanner();
+  try {
+    await adminApiRequest({
+      action: "updateSetting",
+      key: "timetableShowTime",
+      value: nextVal ? "true" : "false"
+    });
+    adminTimetableSettingsCache.timetableShowTime = nextVal ? "true" : "false";
+    invalidatePublicCmsCache();
+    showAdminToast(
+      nextVal
+        ? "समय स्विच ON: अब वेबसाइट पर परीक्षा समय दिखेगा।"
+        : "समय स्विच OFF: अब वेबसाइट पर परीक्षा समय छिपा दिया गया है।",
+      "success"
+    );
+  } catch (err) {
+    syncTimetableTimeSwitcherUi(prevVal);
+    showAdminErrorBanner("समय स्विच बदलने में त्रुटि: " + (err.message || err));
+  } finally {
+    if (switchBtn) switchBtn.disabled = false;
   }
 }
 
@@ -174,16 +323,43 @@ function renderAdminTimetableAndCalendar(timetables, events, canWrite, canDelete
       adminTimetableCache.forEach((r) => {
         const tr = document.createElement("tr");
         tr.className = "hover:bg-saffron-500/5";
-        const rowExam = String(r.Exam_Name || "").trim() || defaultExamName || "—";
+        const rowExam = getResolvedAdminRowExamName(r, defaultExamName) || "—";
+        const isSeniorRow = isAdminSeniorClass(r.Class);
+        const resolvedStream = getResolvedAdminRowStream(r);
         tr.innerHTML = `
           <td class="px-3 py-2 text-[11px] font-bold t-text-sec max-w-[150px] truncate" title="${escapeHtml(rowExam)}">${escapeHtml(rowExam)}</td>
           <td class="px-3 py-2 font-extrabold">${escapeHtml(r.Class || "")}</td>
-          <td class="px-3 py-2 whitespace-nowrap">${formatAdminStreamBadge(r)}</td>
+          <td class="px-3 py-2 whitespace-nowrap tt-stream-cell">${formatAdminStreamBadge(r)}</td>
           <td class="px-3 py-2 text-xs font-bold">${escapeHtml(r.Date_Or_Day || r.Day || "")}</td>
           <td class="px-3 py-2 text-xs">${escapeHtml(r.First_Sitting || r.Subject || "")}</td>
           <td class="px-3 py-2 text-xs">${escapeHtml(r.Second_Sitting || "—")}</td>
           <td class="px-3 py-2 text-right space-x-1.5 whitespace-nowrap"></td>
         `;
+        if (isSeniorRow && canWrite && r.Timetable_ID) {
+          const streamCell = tr.querySelector(".tt-stream-cell");
+          if (streamCell) {
+            const currentVal = resolvedStream === "SCIENCE"
+              ? "Science"
+              : resolvedStream === "ARTS"
+                ? "Arts"
+                : resolvedStream === "COMMERCE"
+                  ? "Commerce"
+                  : "All";
+            const sel = document.createElement("select");
+            sel.className = "t-subtle border rounded-lg px-2 py-1 text-[11px] font-extrabold cursor-pointer";
+            sel.setAttribute("aria-label", "संकाय बदलें");
+            sel.innerHTML = `
+              <option value="Science">Science</option>
+              <option value="Arts">Arts</option>
+              <option value="Commerce">Commerce</option>
+              <option value="All">All Streams</option>
+            `;
+            sel.value = currentVal;
+            sel.addEventListener("change", () => quickUpdateAdminTimetableStream(r.Timetable_ID, sel.value, sel));
+            streamCell.innerHTML = "";
+            streamCell.appendChild(sel);
+          }
+        }
         const actionCell = tr.lastElementChild;
         if (canWrite) {
           const editBtn = document.createElement("button");
@@ -257,7 +433,7 @@ function fillTimetableEdit(timetableId) {
   document.getElementById("ttEditId").value = row.Timetable_ID || "";
   const examEl = document.getElementById("ttExamNameInput");
   if (examEl) {
-    examEl.value = String(row.Exam_Name || "").trim();
+    examEl.value = getResolvedAdminRowExamName(row, "");
   }
   document.getElementById("ttClassInput").value = row.Class || "IX";
   handleAdminTimetableClassChange();
@@ -314,10 +490,11 @@ async function saveTimetableEntry(e) {
       streamVal = "All";
     }
 
-    await adminApiRequest({
+    const editId = document.getElementById("ttEditId").value.trim();
+    const res = await adminApiRequest({
       action: "upsertTimetable",
       record: {
-        Timetable_ID: document.getElementById("ttEditId").value.trim(),
+        Timetable_ID: editId,
         Exam_Name: examName,
         Class: cls,
         Stream: streamVal,
@@ -329,6 +506,16 @@ async function saveTimetableEntry(e) {
         Is_Active: true
       }
     });
+
+    const savedId = String((res && res.id) || editId || "").trim();
+    if (savedId) {
+      adminTimetableMetaMap[savedId] = {
+        stream: streamVal,
+        examName: rawExamName
+      };
+      await persistTimetableRowMetaMap();
+    }
+
     invalidatePublicCmsCache();
     resetTimetableForm();
     await loadAdminDashboardData();
@@ -357,6 +544,10 @@ async function deleteTimetableRow(timetableId, label) {
   clearAdminErrorBanner();
   try {
     await adminApiRequest({ action: "deleteTimetable", timetableId });
+    if (adminTimetableMetaMap && Object.prototype.hasOwnProperty.call(adminTimetableMetaMap, timetableId)) {
+      delete adminTimetableMetaMap[timetableId];
+      await persistTimetableRowMetaMap();
+    }
     invalidatePublicCmsCache();
     await loadAdminDashboardData();
     showAdminToast("समय-सारणी पंक्ति सफलतापूर्वक हटा दी गई!", "success");

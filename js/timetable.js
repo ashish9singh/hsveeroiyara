@@ -10,6 +10,7 @@
 let timetableList = [];
 let activeTimetableClass = "";
 let activeTimetableStream = "ALL";
+let timetableRowMetaMap = {};
 let timetableDisplaySettings = {
   examName: "",
   firstSittingTime: "09:30 AM – 12:45 PM",
@@ -35,7 +36,8 @@ function getTimetableStreamLabel(streamCode) {
   if (norm === "SCIENCE") return "विज्ञान (Science)";
   if (norm === "ARTS") return "कला (Arts)";
   if (norm === "COMMERCE") return "वाणिज्य (Commerce)";
-  return "सभी संकाय";
+  if (norm === "ALL") return "सभी संकाय";
+  return String(streamCode || "सभी संकाय").trim();
 }
 
 function getTimetableStreamBadgeClass(streamCode) {
@@ -43,7 +45,8 @@ function getTimetableStreamBadgeClass(streamCode) {
   if (norm === "SCIENCE") return "bg-sky-500/15 text-sky-700";
   if (norm === "ARTS") return "bg-amber-500/15 text-amber-700";
   if (norm === "COMMERCE") return "bg-emerald-500/15 text-emerald-700";
-  return "bg-slate-500/15 text-slate-600";
+  if (norm === "ALL") return "bg-slate-500/15 text-slate-600";
+  return "bg-saffron-500/15 text-saffron-600";
 }
 
 function getTimetableClassButtonLabel(classCode) {
@@ -56,9 +59,16 @@ function getTimetableClassButtonLabel(classCode) {
 
 function getTimetableRowStream(row) {
   if (typeof resolveSeniorTimetableStream === "function") {
-    return resolveSeniorTimetableStream(row);
+    return resolveSeniorTimetableStream(row, timetableRowMetaMap);
   }
   return normalizeTimetableStream((row && (row.Stream || row.Section)) || "ALL");
+}
+
+function getTimetableRowExamName(row, fallbackName = "") {
+  if (typeof resolveTimetableRowExamName === "function") {
+    return resolveTimetableRowExamName(row, timetableRowMetaMap, fallbackName);
+  }
+  return String((row && row.Exam_Name) || fallbackName || "").trim();
 }
 
 function applyTimetableDisplaySettings(settingsMap) {
@@ -72,6 +82,10 @@ function applyTimetableDisplaySettings(settingsMap) {
     : (typeof isTruthyFlag === "function"
       ? isTruthyFlag(rawShow, true)
       : !["false", "0", "no", "off", "hide"].includes(String(rawShow).trim().toLowerCase()));
+
+  timetableRowMetaMap = typeof parseTimetableRowMeta === "function"
+    ? parseTimetableRowMeta(s.timetableRowMeta)
+    : {};
 
   timetableDisplaySettings = {
     examName: rawExam,
@@ -162,7 +176,7 @@ function resolveDisplayedExamTitle(rows) {
   const distinctRowExams = Array.from(
     new Set(
       (Array.isArray(rows) ? rows : [])
-        .map((r) => String(r.Exam_Name || "").trim())
+        .map((r) => getTimetableRowExamName(r, ""))
         .filter(Boolean)
     )
   );
@@ -270,7 +284,7 @@ function renderTimetableByClass(classCode) {
     const tr = document.createElement("tr");
     const rowStream = getTimetableRowStream(r);
     const examCell = showExamColumn
-      ? `<td class="px-4 py-3 text-xs font-bold t-text-sec">${escapeHtml(r.Exam_Name || timetableDisplaySettings.examName || "—")}</td>`
+      ? `<td class="px-4 py-3 text-xs font-bold t-text-sec">${escapeHtml(getTimetableRowExamName(r, timetableDisplaySettings.examName) || "—")}</td>`
       : "";
     const streamBadge = isSenior
       ? `<td class="px-4 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md ${getTimetableStreamBadgeClass(rowStream)} text-[11px] font-extrabold">${escapeHtml(getTimetableStreamLabel(rowStream))}</span></td>`
@@ -306,7 +320,7 @@ function downloadTimeTableFile() {
   const examTh = showExamColumn ? "<th>परीक्षा का नाम</th>" : "";
   const streamTh = isSenior ? "<th>संकाय (Stream)</th>" : "";
   const rowsHtml = rows.map((r) => {
-    const examTd = showExamColumn ? `<td>${escapeHtml(r.Exam_Name || timetableDisplaySettings.examName || "—")}</td>` : "";
+    const examTd = showExamColumn ? `<td>${escapeHtml(getTimetableRowExamName(r, timetableDisplaySettings.examName) || "—")}</td>` : "";
     const streamTd = isSenior ? `<td>${escapeHtml(getTimetableStreamLabel(getTimetableRowStream(r)))}</td>` : "";
     return `<tr><td><strong>${escapeHtml(r.Date_Or_Day || r.Day || "")}</strong></td>${examTd}${streamTd}<td>${escapeHtml(r.First_Sitting || r.Subject || "")}</td><td>${escapeHtml(r.Second_Sitting || "—")}</td></tr>`;
   }).join("");

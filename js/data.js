@@ -74,7 +74,8 @@ const CMS_SETTINGS_SCHEMA = {
   timetableExamName: "",
   timetableFirstSittingTime: "",
   timetableSecondSittingTime: "",
-  timetableShowTime: ""
+  timetableShowTime: "",
+  timetableRowMeta: ""
 };
 
 // Official school service portal endpoints (can be overridden anytime via Admin Website Settings)
@@ -208,44 +209,74 @@ function getDefaultInterElectivesForStream(stream) {
 }
 
 /**
- * Resolves the BSEB Senior Secondary stream (SCIENCE / ARTS / COMMERCE / ALL)
- * from explicit Stream/Section fields, falling back to official BSEB subject
- * codes & subject names when older sheet rows have blank or "All" stream.
+ * Safely parses the Admin-saved JSON map of per-row timetable metadata
+ * ({ [Timetable_ID]: { stream, examName } }) stored in Website_Settings.
  */
-function inferTimetableStreamFromSubjects(firstSitting, secondSitting) {
-  const text = `${firstSitting || ""} ${secondSitting || ""}`.trim();
-  if (!text) return "ALL";
-  const lower = text.toLowerCase();
+function parseTimetableRowMeta(rawMeta) {
+  if (!rawMeta) return {};
+  if (typeof rawMeta === "object" && !Array.isArray(rawMeta)) return rawMeta;
+  try {
+    const parsed = JSON.parse(String(rawMeta));
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
 
-  const matchesScience =
-    /\b(117|118|119|120|121|122)\b/.test(text) ||
-    /(physics|chemistry|biology|agriculture|भौतिकी|रसायन|जीवविज्ञान|कृषि|i\.?\s*sc)/i.test(lower);
-  const matchesCommerce =
-    /\b(218|219|220|221|222|223)\b/.test(text) ||
-    /(accountancy|accounts|business\s*studies|\bbst\b|entrepreneurship|\beps\b|लेखाशास्त्र|व्यवसाय|व्यावसायिक|उद्यमिता|i\.?\s*com)/i.test(lower);
-  const matchesArts =
-    /\b(318|319|320|321|322|323|324|325|326|327|328)\b/.test(text) ||
-    /(philosophy|political|pol\.?\s*sc|history|geography|sociology|psychology|home\s*science|music|इतिहास|राजनीति|भूगोल|समाजशास्त्र|मनोविज्ञान|दर्शनशास्त्र|गृह\s*विज्ञान|संगीत|i\.?\s*a\b)/i.test(lower);
+/**
+ * Normalizes a user-fed Senior Secondary stream string into canonical codes
+ * (SCIENCE / ARTS / COMMERCE / ALL) while preserving any custom user label.
+ */
+function normalizeUserTimetableStream(rawStream) {
+  const raw = String(rawStream || "").trim();
+  if (!raw) return "";
+  const upper = raw.toUpperCase();
+  if (upper === "ALL" || upper === "ALL STREAMS" || upper === "GENERAL" || upper === "COMMON" || upper === "सभी संकाय") {
+    return "ALL";
+  }
+  if (upper.includes("SCI") || upper === "I.SC" || upper === "ISC" || upper.includes("विज्ञान")) return "SCIENCE";
+  if (upper.includes("ART") || upper === "I.A" || upper === "IA" || upper.includes("कला")) return "ARTS";
+  if (upper.includes("COM") || upper === "I.COM" || upper === "ICOM" || upper.includes("वाणिज्य")) return "COMMERCE";
+  return raw;
+}
 
-  const count = (matchesScience ? 1 : 0) + (matchesCommerce ? 1 : 0) + (matchesArts ? 1 : 0);
-  if (count === 1) {
-    if (matchesScience) return "SCIENCE";
-    if (matchesCommerce) return "COMMERCE";
-    if (matchesArts) return "ARTS";
+/**
+ * Resolves a timetable row's Stream strictly from user-fed data:
+ * 1) Sheet's Stream column
+ * 2) Admin CMS timetableRowMeta entry for this Timetable_ID
+ * 3) Sheet's Section column
+ * Never guesses from hardcoded subject codes.
+ */
+function resolveSeniorTimetableStream(row, metaMap) {
+  if (!row || typeof row !== "object") return "ALL";
+  const id = String(row.Timetable_ID || "").trim();
+  const metaEntry = id && metaMap && typeof metaMap === "object" ? metaMap[id] : null;
+  const candidates = [
+    row.Stream,
+    metaEntry && metaEntry.stream,
+    row.Section
+  ];
+  for (let i = 0; i < candidates.length; i++) {
+    const val = normalizeUserTimetableStream(candidates[i]);
+    if (val) return val;
   }
   return "ALL";
 }
 
-function resolveSeniorTimetableStream(row) {
-  if (!row || typeof row !== "object") return "ALL";
-  const candidates = [row.Stream, row.Section];
-  for (let i = 0; i < candidates.length; i++) {
-    const s = String(candidates[i] || "").trim().toUpperCase();
-    if (!s || s === "ALL" || s === "ALL STREAMS" || s === "GENERAL" || s === "COMMON") continue;
-    if (s.includes("SCI") || s === "I.SC" || s === "ISC") return "SCIENCE";
-    if (s.includes("ART") || s === "I.A" || s === "IA") return "ARTS";
-    if (s.includes("COM") || s === "I.COM" || s === "ICOM") return "COMMERCE";
-  }
-  return inferTimetableStreamFromSubjects(row.First_Sitting || row.Subject, row.Second_Sitting);
+/**
+ * Resolves a timetable row's Exam Name strictly from user-fed data:
+ * 1) Sheet's Exam_Name column
+ * 2) Admin CMS timetableRowMeta entry for this Timetable_ID
+ * 3) Optional fallback exam name
+ */
+function resolveTimetableRowExamName(row, metaMap, fallbackExamName) {
+  if (!row || typeof row !== "object") return String(fallbackExamName || "").trim();
+  const direct = String(row.Exam_Name || "").trim();
+  if (direct) return direct;
+  const id = String(row.Timetable_ID || "").trim();
+  const metaEntry = id && metaMap && typeof metaMap === "object" ? metaMap[id] : null;
+  const fromMeta = metaEntry ? String(metaEntry.examName || "").trim() : "";
+  if (fromMeta) return fromMeta;
+  return String(fallbackExamName || "").trim();
 }
 

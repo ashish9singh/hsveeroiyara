@@ -791,16 +791,29 @@
       <section id="mod-timetable" class="admin-module-panel space-y-6">
         <!-- Exam Name & Sitting Time CMS Settings Bar -->
         <div class="t-surface border rounded-3xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-3 border-b t-border pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b t-border pb-3">
             <div>
               <h2 class="text-base sm:text-lg font-black flex items-center gap-2">
                 <i class="ph ph-clock text-saffron-500"></i><span>परीक्षा का नाम एवं पाली समय सेटिंग्स (Timetable CMS)</span>
               </h2>
-              <p class="t-text-muted text-xs font-semibold mt-0.5">यहाँ से मुख्य परीक्षा का नाम, प्रथम व द्वितीय पाली का समय संपादित करें तथा वेबसाइट पर समय दिखाएं या छिपाएं।</p>
+              <p class="t-text-muted text-xs font-semibold mt-0.5">यहाँ से मुख्य परीक्षा का नाम, प्रथम व द्वितीय पाली का समय संपादित करें तथा स्विच से वेबसाइट पर समय ON / OFF करें।</p>
             </div>
-            <button type="button" id="ttSettingsSaveBtn" onclick="saveTimetableDisplaySettings(this)" class="px-4 py-2 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow transition shrink-0">
-              <i class="ph ph-floppy-disk text-base"></i><span>परीक्षा नाम व समय सहेजें</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <!-- Prominent Instant ON/OFF Time Switcher -->
+              <div class="flex items-center gap-2.5 t-subtle border rounded-2xl px-3 py-1.5">
+                <div class="text-left leading-tight">
+                  <div class="text-[11px] font-black">समय दिखाएं (Show Time)</div>
+                  <div id="ttShowTimeStatusText" class="text-[10px] font-extrabold text-emerald-600">ON — वेबसाइट पर दिख रहा है</div>
+                </div>
+                <input type="checkbox" id="ttShowTimeToggle" checked class="sr-only" />
+                <button type="button" id="ttTimeSwitcherBtn" role="switch" aria-checked="true" aria-label="वेबसाइट पर परीक्षा समय दिखाएं या छिपाएं" onclick="toggleTimetableTimeVisibility()" class="relative inline-flex h-7 w-12 items-center rounded-full bg-emerald-600 transition-colors focus:outline-none focus:ring-2 focus:ring-saffron-500/60 shrink-0">
+                  <span id="ttTimeSwitcherThumb" class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform translate-x-6"></span>
+                </button>
+              </div>
+              <button type="button" id="ttSettingsSaveBtn" onclick="saveTimetableDisplaySettings(this)" class="px-4 py-2.5 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow transition shrink-0">
+                <i class="ph ph-floppy-disk text-base"></i><span>परीक्षा नाम व समय सहेजें</span>
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
@@ -808,21 +821,20 @@
               <label for="ttGlobalExamNameInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">मुख्य परीक्षा का नाम (Exam Name / Title)</label>
               <input type="text" id="ttGlobalExamNameInput" placeholder="जैसे: वार्षिक / त्रैमासिक परीक्षा 2026" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
             </div>
-            <div class="sm:col-span-3">
-              <label for="ttFirstTimeInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">प्रथम पाली समय (1st Sitting Time)</label>
-              <input type="text" id="ttFirstTimeInput" placeholder="09:30 AM – 12:45 PM" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
-            </div>
-            <div class="sm:col-span-3">
-              <label for="ttSecondTimeInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">द्वितीय पाली समय (2nd Sitting Time)</label>
-              <input type="text" id="ttSecondTimeInput" placeholder="02:00 PM – 05:15 PM" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="flex items-center gap-2 t-subtle border rounded-xl px-3 py-2 text-xs font-extrabold cursor-pointer select-none">
-                <input type="checkbox" id="ttShowTimeToggle" checked class="w-4 h-4 accent-saffron-500 rounded" />
-                <span>समय दिखाएं</span>
-              </label>
+            <div id="ttTimeInputsWrap" class="sm:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3 transition-opacity">
+              <div>
+                <label for="ttFirstTimeInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">प्रथम पाली समय (1st Sitting Time)</label>
+                <input type="text" id="ttFirstTimeInput" placeholder="09:30 AM – 12:45 PM" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label for="ttSecondTimeInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">द्वितीय पाली समय (2nd Sitting Time)</label>
+                <input type="text" id="ttSecondTimeInput" placeholder="02:00 PM – 05:15 PM" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+              </div>
             </div>
           </div>
+          <p id="ttTimeHiddenNotice" class="hidden text-[11px] font-bold text-amber-600 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2">
+            समय स्विच OFF है — पब्लिक वेबसाइट, प्रिंट और डाउनलोड में केवल "प्रथम पाली" व "द्वितीय पाली" दिखेगा (समय नहीं दिखेगा)। दोबारा दिखाने के लिए ऊपर स्विच ON करें।
+          </p>
         </div>
 
         <div class="t-surface border rounded-3xl p-6 space-y-4">
@@ -1576,17 +1588,17 @@
     </div>
   </div>
 
-  <script src="../js/config.js"></script>
-  <script src="../js/data.js"></script>
-  <script src="../js/theme.js"></script>
-  <script src="../js/chatbot.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/notice-manager.js"></script>
-  <script src="js/teacher-manager.js"></script>
-  <script src="js/timetable-manager.js"></script>
-  <script src="js/marks-manager.js"></script>
-  <script src="js/gallery-manager.js"></script>
-  <script src="js/settings-manager.js"></script>
-  <script src="js/dashboard.js"></script>
+  <script src="../js/config.js?v=202609"></script>
+  <script src="../js/data.js?v=202609"></script>
+  <script src="../js/theme.js?v=202609"></script>
+  <script src="../js/chatbot.js?v=202609"></script>
+  <script src="js/auth.js?v=202609"></script>
+  <script src="js/notice-manager.js?v=202609"></script>
+  <script src="js/teacher-manager.js?v=202609"></script>
+  <script src="js/timetable-manager.js?v=202609"></script>
+  <script src="js/marks-manager.js?v=202609"></script>
+  <script src="js/gallery-manager.js?v=202609"></script>
+  <script src="js/settings-manager.js?v=202609"></script>
+  <script src="js/dashboard.js?v=202609"></script>
 </body>
 </html>
