@@ -2,13 +2,20 @@
  * ============================================================================
  * Examination Timetable Module (js/timetable.js)
  * ============================================================================
- * Renders classes, streams, and exam rows exclusively from Admin CMS data.
+ * Renders classes, streams, exam name, and configurable sitting times
+ * exclusively from Admin CMS data.
  * Supports Stream (Science / Arts / Commerce) strictly for Class XI & XII;
  * Class IX & X do not have streams.
  */
 let timetableList = [];
 let activeTimetableClass = "";
 let activeTimetableStream = "ALL";
+let timetableDisplaySettings = {
+  examName: "",
+  firstSittingTime: "09:30 AM – 12:45 PM",
+  secondSittingTime: "02:00 PM – 05:15 PM",
+  showTime: true
+};
 
 function isSeniorSecondaryTimetableClass(classCode) {
   return classCode === "XI" || classCode === "XII";
@@ -31,6 +38,14 @@ function getTimetableStreamLabel(streamCode) {
   return "सभी संकाय";
 }
 
+function getTimetableStreamBadgeClass(streamCode) {
+  const norm = normalizeTimetableStream(streamCode);
+  if (norm === "SCIENCE") return "bg-sky-500/15 text-sky-700";
+  if (norm === "ARTS") return "bg-amber-500/15 text-amber-700";
+  if (norm === "COMMERCE") return "bg-emerald-500/15 text-emerald-700";
+  return "bg-slate-500/15 text-slate-600";
+}
+
 function getTimetableClassButtonLabel(classCode) {
   if (classCode === "IX") return "कक्षा 9वीं (Class 9)";
   if (classCode === "X") return "कक्षा 10वीं (Class 10)";
@@ -40,7 +55,44 @@ function getTimetableClassButtonLabel(classCode) {
 }
 
 function getTimetableRowStream(row) {
-  return normalizeTimetableStream(row.Stream || row.Section || "ALL");
+  if (typeof resolveSeniorTimetableStream === "function") {
+    return resolveSeniorTimetableStream(row);
+  }
+  return normalizeTimetableStream((row && (row.Stream || row.Section)) || "ALL");
+}
+
+function applyTimetableDisplaySettings(settingsMap) {
+  const s = settingsMap && typeof settingsMap === "object" ? settingsMap : {};
+  const rawExam = s.timetableExamName !== undefined ? String(s.timetableExamName || "").trim() : "";
+  const rawFirst = s.timetableFirstSittingTime !== undefined ? String(s.timetableFirstSittingTime || "").trim() : "";
+  const rawSecond = s.timetableSecondSittingTime !== undefined ? String(s.timetableSecondSittingTime || "").trim() : "";
+  const rawShow = s.timetableShowTime;
+  const showTime = rawShow === undefined || rawShow === null || String(rawShow).trim() === ""
+    ? true
+    : (typeof isTruthyFlag === "function"
+      ? isTruthyFlag(rawShow, true)
+      : !["false", "0", "no", "off", "hide"].includes(String(rawShow).trim().toLowerCase()));
+
+  timetableDisplaySettings = {
+    examName: rawExam,
+    firstSittingTime: rawFirst || "09:30 AM – 12:45 PM",
+    secondSittingTime: rawSecond || "02:00 PM – 05:15 PM",
+    showTime
+  };
+
+  if (typeof document !== "undefined" && document.getElementById("timetableTableBody")) {
+    renderTimetableByClass(activeTimetableClass);
+  }
+}
+
+function getTimetableSittingHeaders() {
+  const show = Boolean(timetableDisplaySettings.showTime);
+  const firstTime = String(timetableDisplaySettings.firstSittingTime || "").trim();
+  const secondTime = String(timetableDisplaySettings.secondSittingTime || "").trim();
+  return {
+    firstHeader: show && firstTime ? `प्रथम पाली (${firstTime})` : "प्रथम पाली",
+    secondHeader: show && secondTime ? `द्वितीय पाली (${secondTime})` : "द्वितीय पाली"
+  };
 }
 
 function getAvailableTimetableClasses() {
@@ -106,19 +158,49 @@ function getFilteredTimetableRows(classCode, streamCode) {
   });
 }
 
+function resolveDisplayedExamTitle(rows) {
+  const distinctRowExams = Array.from(
+    new Set(
+      (Array.isArray(rows) ? rows : [])
+        .map((r) => String(r.Exam_Name || "").trim())
+        .filter(Boolean)
+    )
+  );
+  const globalExam = String(timetableDisplaySettings.examName || "").trim();
+  return {
+    distinctRowExams,
+    showExamColumn: distinctRowExams.length > 1,
+    activeExamName: distinctRowExams.length === 1 ? distinctRowExams[0] : globalExam
+  };
+}
+
 function renderTimetableByClass(classCode) {
   const availableClasses = getAvailableTimetableClasses();
   const tbody = document.getElementById("timetableTableBody");
   const subtitle = document.getElementById("ttActiveSubtitle");
+  const banner = document.getElementById("ttExamBanner");
   const streamBar = document.getElementById("ttStreamFilterBar");
   const streamColHeader = document.getElementById("ttStreamColHeader");
+  const examColHeader = document.getElementById("ttExamColHeader");
+  const firstSittingHeader = document.getElementById("ttFirstSittingHeader");
+  const secondSittingHeader = document.getElementById("ttSecondSittingHeader");
   if (!tbody) return;
+
+  const { firstHeader, secondHeader } = getTimetableSittingHeaders();
+  if (firstSittingHeader) firstSittingHeader.textContent = firstHeader;
+  if (secondSittingHeader) secondSittingHeader.textContent = secondHeader;
 
   if (availableClasses.length === 0) {
     activeTimetableClass = "";
     renderDynamicTimetableTabs();
     if (streamBar) streamBar.classList.add("hidden");
     if (streamColHeader) streamColHeader.classList.add("hidden");
+    if (examColHeader) examColHeader.classList.add("hidden");
+    if (banner) {
+      banner.textContent = timetableDisplaySettings.examName
+        ? `बिहार विद्यालय परीक्षा समिति, पटना • ${timetableDisplaySettings.examName}`
+        : "बिहार विद्यालय परीक्षा समिति, पटना • परीक्षा कार्यक्रम";
+    }
     if (subtitle) {
       subtitle.textContent = "अभी कोई परीक्षा समय-सारणी प्रकाशित नहीं की गई है।";
     }
@@ -140,18 +222,31 @@ function renderTimetableByClass(classCode) {
   activeTimetableClass = normalizedTarget;
   renderDynamicTimetableTabs();
 
+  const rows = getFilteredTimetableRows(normalizedTarget, activeTimetableStream);
+  const { showExamColumn, activeExamName } = resolveDisplayedExamTitle(rows);
+
   if (streamBar) {
     streamBar.classList.toggle("hidden", !isSenior);
   }
   if (streamColHeader) {
     streamColHeader.classList.toggle("hidden", !isSenior);
   }
+  if (examColHeader) {
+    examColHeader.classList.toggle("hidden", !showExamColumn);
+  }
+
+  if (banner) {
+    banner.textContent = activeExamName
+      ? `बिहार विद्यालय परीक्षा समिति, पटना • ${activeExamName}`
+      : "बिहार विद्यालय परीक्षा समिति, पटना • परीक्षा कार्यक्रम";
+  }
 
   if (subtitle) {
     const streamSuffix = isSenior && activeTimetableStream !== "ALL"
       ? ` — ${getTimetableStreamLabel(activeTimetableStream)}`
       : "";
-    subtitle.textContent = `${getTimetableClassButtonLabel(normalizedTarget)} परीक्षा कार्यक्रम${streamSuffix}`;
+    const examPrefix = activeExamName ? `${activeExamName} • ` : "";
+    subtitle.textContent = `${examPrefix}${getTimetableClassButtonLabel(normalizedTarget)} परीक्षा कार्यक्रम${streamSuffix}`;
   }
 
   if (isSenior) {
@@ -163,22 +258,26 @@ function renderTimetableByClass(classCode) {
     });
   }
 
-  const rows = getFilteredTimetableRows(normalizedTarget, activeTimetableStream);
   tbody.innerHTML = "";
 
   if (rows.length === 0) {
-    const colSpan = isSenior ? 4 : 3;
+    const colSpan = 3 + (isSenior ? 1 : 0) + (showExamColumn ? 1 : 0);
     tbody.innerHTML = `<tr><td colspan="${colSpan}" class="p-6 text-center t-text-muted">इस कक्षा / संकाय के लिए अभी समय-सारणी उपलब्ध नहीं है।</td></tr>`;
     return;
   }
 
   rows.forEach((r) => {
     const tr = document.createElement("tr");
+    const rowStream = getTimetableRowStream(r);
+    const examCell = showExamColumn
+      ? `<td class="px-4 py-3 text-xs font-bold t-text-sec">${escapeHtml(r.Exam_Name || timetableDisplaySettings.examName || "—")}</td>`
+      : "";
     const streamBadge = isSenior
-      ? `<td class="px-4 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md bg-saffron-500/15 text-saffron-600 text-[11px] font-extrabold">${escapeHtml(getTimetableStreamLabel(getTimetableRowStream(r)))}</span></td>`
+      ? `<td class="px-4 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md ${getTimetableStreamBadgeClass(rowStream)} text-[11px] font-extrabold">${escapeHtml(getTimetableStreamLabel(rowStream))}</span></td>`
       : "";
     tr.innerHTML = `
-      <td class="px-4 py-3 font-extrabold">${escapeHtml(r.Date_Or_Day || r.Day || "")}</td>
+      <td class="px-4 py-3 font-extrabold whitespace-nowrap">${escapeHtml(r.Date_Or_Day || r.Day || "")}</td>
+      ${examCell}
       ${streamBadge}
       <td class="px-4 py-3">${escapeHtml(r.First_Sitting || r.Subject || "")}</td>
       <td class="px-4 py-3">${escapeHtml(r.Second_Sitting || "—")}</td>
@@ -199,14 +298,19 @@ function printCurrentTimeTable() {
 
 function downloadTimeTableFile() {
   const title = document.getElementById("ttActiveSubtitle")?.textContent || "परीक्षा समय-सारणी";
+  const bannerText = document.getElementById("ttExamBanner")?.textContent || "बिहार विद्यालय परीक्षा समिति, पटना • परीक्षा कार्यक्रम";
   const isSenior = isSeniorSecondaryTimetableClass(activeTimetableClass);
   const rows = getFilteredTimetableRows(activeTimetableClass, activeTimetableStream);
+  const { showExamColumn } = resolveDisplayedExamTitle(rows);
+  const { firstHeader, secondHeader } = getTimetableSittingHeaders();
+  const examTh = showExamColumn ? "<th>परीक्षा का नाम</th>" : "";
   const streamTh = isSenior ? "<th>संकाय (Stream)</th>" : "";
   const rowsHtml = rows.map((r) => {
+    const examTd = showExamColumn ? `<td>${escapeHtml(r.Exam_Name || timetableDisplaySettings.examName || "—")}</td>` : "";
     const streamTd = isSenior ? `<td>${escapeHtml(getTimetableStreamLabel(getTimetableRowStream(r)))}</td>` : "";
-    return `<tr><td><strong>${escapeHtml(r.Date_Or_Day || r.Day || "")}</strong></td>${streamTd}<td>${escapeHtml(r.First_Sitting || r.Subject || "")}</td><td>${escapeHtml(r.Second_Sitting || "—")}</td></tr>`;
+    return `<tr><td><strong>${escapeHtml(r.Date_Or_Day || r.Day || "")}</strong></td>${examTd}${streamTd}<td>${escapeHtml(r.First_Sitting || r.Subject || "")}</td><td>${escapeHtml(r.Second_Sitting || "—")}</td></tr>`;
   }).join("");
-  const docContent = `<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>body{font-family:sans-serif;padding:24px;color:#0f172a}h1{color:#0b192c;font-size:20px;margin-bottom:4px}p{color:#475569;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left}th{background:#f1f5f9}</style></head><body><h1>सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)</h1><p><strong>${escapeHtml(title)}</strong></p><table><thead><tr><th>परीक्षा की तिथि / दिन</th>${streamTh}<th>प्रथम पाली</th><th>द्वितीय पाली</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+  const docContent = `<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>body{font-family:sans-serif;padding:24px;color:#0f172a}h1{color:#0b192c;font-size:20px;margin-bottom:4px}.banner{color:#ea580c;font-size:12px;font-weight:700;margin:0 0 6px}p{color:#475569;font-size:13px;margin:0 0 12px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left}th{background:#f1f5f9}</style></head><body><div class="banner">${escapeHtml(bannerText)}</div><h1>सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा, धनरुआ (पटना)</h1><p><strong>${escapeHtml(title)}</strong></p><table><thead><tr><th>परीक्षा की तिथि / दिन</th>${examTh}${streamTh}<th>${escapeHtml(firstHeader)}</th><th>${escapeHtml(secondHeader)}</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
   const blob = new Blob([docContent], { type: "text/html;charset=utf-8" });
   const objectUrl = URL.createObjectURL(blob);
   const link = document.createElement("a");

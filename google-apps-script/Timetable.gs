@@ -14,11 +14,13 @@ function handleUpsertTimetable(session, record) {
     throw new Error("कक्षा और तिथि/दिन अनिवार्य हैं।");
   }
   ensureSheetColumn("Timetable", "Stream");
+  ensureSheetColumn("Timetable", "Exam_Name");
   if (record.Class === "IX" || record.Class === "X") {
     record.Stream = "General";
   } else if (!record.Stream) {
     record.Stream = "All";
   }
+  record.Exam_Name = String(record.Exam_Name || "").trim();
   const id = upsertSheetRowById("Timetable", "Timetable_ID", record, "TT");
   appendActivityLog(session.adminId, "UPSERT_TIMETABLE", "Timetable", id, "SUCCESS");
   return jsonResponse({ ok: true, id: id });

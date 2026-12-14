@@ -69,7 +69,12 @@ const CMS_SETTINGS_SCHEMA = {
   enr11Boys: "",
   enr11Girls: "",
   enr12Boys: "",
-  enr12Girls: ""
+  enr12Girls: "",
+  // 9. Examination Timetable Display & Sitting Timing Controls
+  timetableExamName: "",
+  timetableFirstSittingTime: "",
+  timetableSecondSittingTime: "",
+  timetableShowTime: ""
 };
 
 // Official school service portal endpoints (can be overridden anytime via Admin Website Settings)
@@ -200,5 +205,47 @@ function getDefaultInterElectivesForStream(stream) {
   if (st === "Arts") return ["History", "Political Science", "Geography"];
   if (st === "Commerce") return ["Accountancy", "Business Studies", "Entrepreneurship"];
   return ["Physics", "Chemistry", "Mathematics"];
+}
+
+/**
+ * Resolves the BSEB Senior Secondary stream (SCIENCE / ARTS / COMMERCE / ALL)
+ * from explicit Stream/Section fields, falling back to official BSEB subject
+ * codes & subject names when older sheet rows have blank or "All" stream.
+ */
+function inferTimetableStreamFromSubjects(firstSitting, secondSitting) {
+  const text = `${firstSitting || ""} ${secondSitting || ""}`.trim();
+  if (!text) return "ALL";
+  const lower = text.toLowerCase();
+
+  const matchesScience =
+    /\b(117|118|119|120|121|122)\b/.test(text) ||
+    /(physics|chemistry|biology|agriculture|भौतिकी|रसायन|जीवविज्ञान|कृषि|i\.?\s*sc)/i.test(lower);
+  const matchesCommerce =
+    /\b(218|219|220|221|222|223)\b/.test(text) ||
+    /(accountancy|accounts|business\s*studies|\bbst\b|entrepreneurship|\beps\b|लेखाशास्त्र|व्यवसाय|व्यावसायिक|उद्यमिता|i\.?\s*com)/i.test(lower);
+  const matchesArts =
+    /\b(318|319|320|321|322|323|324|325|326|327|328)\b/.test(text) ||
+    /(philosophy|political|pol\.?\s*sc|history|geography|sociology|psychology|home\s*science|music|इतिहास|राजनीति|भूगोल|समाजशास्त्र|मनोविज्ञान|दर्शनशास्त्र|गृह\s*विज्ञान|संगीत|i\.?\s*a\b)/i.test(lower);
+
+  const count = (matchesScience ? 1 : 0) + (matchesCommerce ? 1 : 0) + (matchesArts ? 1 : 0);
+  if (count === 1) {
+    if (matchesScience) return "SCIENCE";
+    if (matchesCommerce) return "COMMERCE";
+    if (matchesArts) return "ARTS";
+  }
+  return "ALL";
+}
+
+function resolveSeniorTimetableStream(row) {
+  if (!row || typeof row !== "object") return "ALL";
+  const candidates = [row.Stream, row.Section];
+  for (let i = 0; i < candidates.length; i++) {
+    const s = String(candidates[i] || "").trim().toUpperCase();
+    if (!s || s === "ALL" || s === "ALL STREAMS" || s === "GENERAL" || s === "COMMON") continue;
+    if (s.includes("SCI") || s === "I.SC" || s === "ISC") return "SCIENCE";
+    if (s.includes("ART") || s === "I.A" || s === "IA") return "ARTS";
+    if (s.includes("COM") || s === "I.COM" || s === "ICOM") return "COMMERCE";
+  }
+  return inferTimetableStreamFromSubjects(row.First_Sitting || row.Subject, row.Second_Sitting);
 }
 

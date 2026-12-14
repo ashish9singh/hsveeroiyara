@@ -41,13 +41,13 @@
   </script>
 
   <!-- Modular CSS Architecture -->
-  <link rel="stylesheet" href="css/variables.css?v=202606" />
-  <link rel="stylesheet" href="css/base.css?v=202606" />
-  <link rel="stylesheet" href="css/layout.css?v=202606" />
-  <link rel="stylesheet" href="css/components.css?v=202606" />
-  <link rel="stylesheet" href="css/animations.css?v=202606" />
-  <link rel="stylesheet" href="css/responsive.css?v=202606" />
-  <link rel="stylesheet" href="css/print.css?v=202606" />
+  <link rel="stylesheet" href="css/variables.css?v=202607" />
+  <link rel="stylesheet" href="css/base.css?v=202607" />
+  <link rel="stylesheet" href="css/layout.css?v=202607" />
+  <link rel="stylesheet" href="css/components.css?v=202607" />
+  <link rel="stylesheet" href="css/animations.css?v=202607" />
+  <link rel="stylesheet" href="css/responsive.css?v=202607" />
+  <link rel="stylesheet" href="css/print.css?v=202607" />
 </head>
 
 <body class="antialiased selection:bg-saffron-500 selection:text-white">
@@ -889,7 +889,7 @@
       <div id="timetablePrintBox" class="t-surface border rounded-3xl p-6 sm:p-8 space-y-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b t-border pb-4">
           <div>
-            <span class="text-xs font-extrabold text-saffron-500">बिहार विद्यालय परीक्षा समिति, पटना • सितम्बर 2026</span>
+            <span id="ttExamBanner" class="text-xs font-extrabold text-saffron-500">बिहार विद्यालय परीक्षा समिति, पटना • परीक्षा कार्यक्रम</span>
             <h2 class="text-2xl sm:text-3xl font-black mt-1">परीक्षा समय-सारणी (Time Table)</h2>
             <p id="ttActiveSubtitle" class="t-text-sec text-xs sm:text-sm mt-1 font-semibold"></p>
           </div>
@@ -919,9 +919,10 @@
             <thead class="t-subtle border-b t-border font-extrabold">
               <tr>
                 <th class="px-4 py-3">परीक्षा की तिथि / दिन</th>
+                <th id="ttExamColHeader" class="hidden px-4 py-3">परीक्षा का नाम</th>
                 <th id="ttStreamColHeader" class="hidden px-4 py-3">संकाय (Stream)</th>
-                <th class="px-4 py-3">प्रथम पाली (09:30 AM – 12:45 PM)</th>
-                <th class="px-4 py-3">द्वितीय पाली (02:00 PM – 05:15 PM)</th>
+                <th id="ttFirstSittingHeader" class="px-4 py-3">प्रथम पाली (09:30 AM – 12:45 PM)</th>
+                <th id="ttSecondSittingHeader" class="px-4 py-3">द्वितीय पाली (02:00 PM – 05:15 PM)</th>
               </tr>
             </thead>
             <tbody id="timetableTableBody" class="divide-y t-border font-semibold"></tbody>
@@ -1410,18 +1411,18 @@
   </div>
 
   <!-- Modular JS Scripts -->
-  <script src="js/config.js?v=202606"></script>
-  <script src="js/data.js?v=202606"></script>
-  <script src="js/theme.js?v=202606"></script>
-  <script src="js/navigation.js?v=202606"></script>
-  <script src="js/notices.js?v=202606"></script>
-  <script src="js/teachers.js?v=202606"></script>
-  <script src="js/timetable.js?v=202606"></script>
-  <script src="js/academics.js?v=202606"></script>
-  <script src="js/gallery.js?v=202606"></script>
-  <script src="js/integrations.js?v=202606"></script>
-  <script src="js/pwa.js?v=202606"></script>
-  <script src="js/chatbot.js?v=202606"></script>
-  <script src="js/main.js?v=202606"></script>
+  <script src="js/config.js?v=202607"></script>
+  <script src="js/data.js?v=202607"></script>
+  <script src="js/theme.js?v=202607"></script>
+  <script src="js/navigation.js?v=202607"></script>
+  <script src="js/notices.js?v=202607"></script>
+  <script src="js/teachers.js?v=202607"></script>
+  <script src="js/timetable.js?v=202607"></script>
+  <script src="js/academics.js?v=202607"></script>
+  <script src="js/gallery.js?v=202607"></script>
+  <script src="js/integrations.js?v=202607"></script>
+  <script src="js/pwa.js?v=202607"></script>
+  <script src="js/chatbot.js?v=202607"></script>
+  <script src="js/main.js?v=202607"></script>
 </body>
 </html>

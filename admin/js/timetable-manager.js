@@ -7,20 +7,129 @@
  */
 let adminTimetableCache = [];
 let adminCalendarCache = [];
+let adminTimetableSettingsCache = {};
 
 function isAdminSeniorClass(cls) {
-  return cls === "XI" || cls === "XII";
+  const norm = String(cls || "").trim().toUpperCase();
+  return norm === "XI" || norm === "XII" || norm === "11" || norm === "12";
 }
 
-function formatAdminStreamBadge(cls, rawStream) {
-  if (!isAdminSeniorClass(cls)) {
+function getResolvedAdminRowStream(row) {
+  if (!row || !isAdminSeniorClass(row.Class)) return "GENERAL";
+  if (typeof resolveSeniorTimetableStream === "function") {
+    return resolveSeniorTimetableStream(row);
+  }
+  const s = String(row.Stream || row.Section || "").trim().toUpperCase();
+  if (s.includes("SCI")) return "SCIENCE";
+  if (s.includes("ART")) return "ARTS";
+  if (s.includes("COM")) return "COMMERCE";
+  return "ALL";
+}
+
+function formatAdminStreamBadge(row) {
+  if (!row || !isAdminSeniorClass(row.Class)) {
     return '<span class="t-text-muted text-[11px]">—</span>';
   }
-  const s = String(rawStream || "").trim().toUpperCase();
-  if (s.includes("SCI")) return '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-700 text-[11px] font-extrabold">Science</span>';
-  if (s.includes("ART")) return '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 text-[11px] font-extrabold">Arts</span>';
-  if (s.includes("COM")) return '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 text-[11px] font-extrabold">Commerce</span>';
+  const resolved = getResolvedAdminRowStream(row);
+  if (resolved === "SCIENCE") return '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-700 text-[11px] font-extrabold">Science</span>';
+  if (resolved === "ARTS") return '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 text-[11px] font-extrabold">Arts</span>';
+  if (resolved === "COMMERCE") return '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 text-[11px] font-extrabold">Commerce</span>';
   return '<span class="px-2 py-0.5 rounded bg-slate-500/15 text-slate-600 text-[11px] font-extrabold">All Streams</span>';
+}
+
+function populateTimetableDisplaySettings(settingsMap, canEdit) {
+  adminTimetableSettingsCache = settingsMap && typeof settingsMap === "object" ? { ...settingsMap } : {};
+
+  const examNameEl = document.getElementById("ttGlobalExamNameInput");
+  const firstTimeEl = document.getElementById("ttFirstTimeInput");
+  const secondTimeEl = document.getElementById("ttSecondTimeInput");
+  const showTimeEl = document.getElementById("ttShowTimeToggle");
+  const saveBtn = document.getElementById("ttSettingsSaveBtn");
+
+  const examNameVal = String(adminTimetableSettingsCache.timetableExamName || "").trim();
+  const firstTimeVal = String(adminTimetableSettingsCache.timetableFirstSittingTime || "").trim() || "09:30 AM – 12:45 PM";
+  const secondTimeVal = String(adminTimetableSettingsCache.timetableSecondSittingTime || "").trim() || "02:00 PM – 05:15 PM";
+  const showTimeRaw = adminTimetableSettingsCache.timetableShowTime;
+  const showTimeBool = showTimeRaw === undefined || showTimeRaw === null || String(showTimeRaw).trim() === ""
+    ? true
+    : isTruthyFlag(showTimeRaw, true);
+
+  if (examNameEl) {
+    examNameEl.value = examNameVal;
+    examNameEl.disabled = !canEdit;
+  }
+  if (firstTimeEl) {
+    firstTimeEl.value = firstTimeVal;
+    firstTimeEl.disabled = !canEdit;
+  }
+  if (secondTimeEl) {
+    secondTimeEl.value = secondTimeVal;
+    secondTimeEl.disabled = !canEdit;
+  }
+  if (showTimeEl) {
+    showTimeEl.checked = showTimeBool;
+    showTimeEl.disabled = !canEdit;
+  }
+  if (saveBtn) {
+    saveBtn.disabled = !canEdit;
+    saveBtn.classList.toggle("opacity-50", !canEdit);
+  }
+
+  const firstLbl = document.getElementById("ttFirstInputLabel");
+  const secondLbl = document.getElementById("ttSecondInputLabel");
+  if (firstLbl) {
+    firstLbl.textContent = showTimeBool && firstTimeVal ? `प्रथम पाली विषय (${firstTimeVal}) *` : "प्रथम पाली विषय *";
+  }
+  if (secondLbl) {
+    secondLbl.textContent = showTimeBool && secondTimeVal ? `द्वितीय पाली विषय (${secondTimeVal})` : "द्वितीय पाली विषय";
+  }
+
+  const rowExamInput = document.getElementById("ttExamNameInput");
+  const editId = document.getElementById("ttEditId")?.value || "";
+  if (rowExamInput && !editId && !rowExamInput.value.trim() && examNameVal) {
+    rowExamInput.placeholder = `डिफ़ॉल्ट: ${examNameVal}`;
+  }
+}
+
+async function saveTimetableDisplaySettings(btnEl) {
+  const examName = String(document.getElementById("ttGlobalExamNameInput")?.value || "").trim();
+  const firstTime = String(document.getElementById("ttFirstTimeInput")?.value || "").trim();
+  const secondTime = String(document.getElementById("ttSecondTimeInput")?.value || "").trim();
+  const showTime = document.getElementById("ttShowTimeToggle")?.checked ? "true" : "false";
+
+  const updates = [
+    { key: "timetableExamName", value: examName },
+    { key: "timetableFirstSittingTime", value: firstTime },
+    { key: "timetableSecondSittingTime", value: secondTime },
+    { key: "timetableShowTime", value: showTime }
+  ];
+
+  clearAdminErrorBanner();
+  const origHtml = btnEl ? btnEl.innerHTML : "";
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = "सहेजा जा रहा है...";
+  }
+
+  try {
+    for (let i = 0; i < updates.length; i++) {
+      await adminApiRequest({
+        action: "updateSetting",
+        key: updates[i].key,
+        value: updates[i].value
+      });
+    }
+    invalidatePublicCmsCache();
+    await loadAdminDashboardData();
+    showAdminToast("परीक्षा का नाम एवं पाली समय सेटिंग्स सफलतापूर्वक सहेजी गईं!", "success");
+  } catch (err) {
+    showAdminErrorBanner("समय-सारणी सेटिंग्स सहेजने में त्रुटि: " + (err.message || err));
+  } finally {
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.innerHTML = origHtml;
+    }
+  }
 }
 
 function handleAdminTimetableClassChange() {
@@ -47,23 +156,29 @@ function handleAdminTimetableClassChange() {
   }
 }
 
-function renderAdminTimetableAndCalendar(timetables, events, canWrite, canDelete) {
+function renderAdminTimetableAndCalendar(timetables, events, canWrite, canDelete, settingsMap) {
   adminTimetableCache = Array.isArray(timetables) ? timetables : [];
   adminCalendarCache = Array.isArray(events) ? events : [];
+  if (settingsMap !== undefined) {
+    populateTimetableDisplaySettings(settingsMap, canWrite);
+  }
+
+  const defaultExamName = String(adminTimetableSettingsCache.timetableExamName || "").trim();
 
   const ttBody = document.getElementById("adminTimetableTbody");
   if (ttBody) {
     ttBody.innerHTML = "";
     if (adminTimetableCache.length === 0) {
-      ttBody.innerHTML = '<tr><td colspan="6" class="p-5 text-center t-text-muted">अभी कोई समय-सारणी पंक्ति दर्ज नहीं है। ऊपर से नई पंक्ति जोड़ें।</td></tr>';
+      ttBody.innerHTML = '<tr><td colspan="7" class="p-5 text-center t-text-muted">अभी कोई समय-सारणी पंक्ति दर्ज नहीं है। ऊपर से नई पंक्ति जोड़ें।</td></tr>';
     } else {
       adminTimetableCache.forEach((r) => {
         const tr = document.createElement("tr");
         tr.className = "hover:bg-saffron-500/5";
-        const rowStream = r.Stream || r.Section || "";
+        const rowExam = String(r.Exam_Name || "").trim() || defaultExamName || "—";
         tr.innerHTML = `
+          <td class="px-3 py-2 text-[11px] font-bold t-text-sec max-w-[150px] truncate" title="${escapeHtml(rowExam)}">${escapeHtml(rowExam)}</td>
           <td class="px-3 py-2 font-extrabold">${escapeHtml(r.Class || "")}</td>
-          <td class="px-3 py-2 whitespace-nowrap">${formatAdminStreamBadge(r.Class, rowStream)}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${formatAdminStreamBadge(r)}</td>
           <td class="px-3 py-2 text-xs font-bold">${escapeHtml(r.Date_Or_Day || r.Day || "")}</td>
           <td class="px-3 py-2 text-xs">${escapeHtml(r.First_Sitting || r.Subject || "")}</td>
           <td class="px-3 py-2 text-xs">${escapeHtml(r.Second_Sitting || "—")}</td>
@@ -140,15 +255,19 @@ function fillTimetableEdit(timetableId) {
   const row = adminTimetableCache.find((r) => String(r.Timetable_ID) === String(timetableId));
   if (!row) return;
   document.getElementById("ttEditId").value = row.Timetable_ID || "";
+  const examEl = document.getElementById("ttExamNameInput");
+  if (examEl) {
+    examEl.value = String(row.Exam_Name || "").trim();
+  }
   document.getElementById("ttClassInput").value = row.Class || "IX";
   handleAdminTimetableClassChange();
 
   const streamEl = document.getElementById("ttStreamInput");
   if (streamEl && isAdminSeniorClass(row.Class)) {
-    const raw = String(row.Stream || row.Section || "All").trim().toUpperCase();
-    if (raw.includes("SCI")) streamEl.value = "Science";
-    else if (raw.includes("ART")) streamEl.value = "Arts";
-    else if (raw.includes("COM")) streamEl.value = "Commerce";
+    const resolved = getResolvedAdminRowStream(row);
+    if (resolved === "SCIENCE") streamEl.value = "Science";
+    else if (resolved === "ARTS") streamEl.value = "Arts";
+    else if (resolved === "COMMERCE") streamEl.value = "Commerce";
     else streamEl.value = "All";
   }
 
@@ -180,20 +299,32 @@ async function saveTimetableEntry(e) {
 
   try {
     const cls = document.getElementById("ttClassInput").value;
-    const streamVal = isAdminSeniorClass(cls)
+    const firstSub = document.getElementById("ttFirstInput").value.trim();
+    const secondSub = document.getElementById("ttSecondInput").value.trim();
+    const rawExamName = String(document.getElementById("ttExamNameInput")?.value || "").trim();
+    const defaultExamName = String(adminTimetableSettingsCache.timetableExamName || "").trim();
+    const examName = rawExamName || defaultExamName;
+
+    let streamVal = isAdminSeniorClass(cls)
       ? (document.getElementById("ttStreamInput")?.value || "All")
       : "General";
+
+    // If Admin left "All" on XI/XII but entered a clearly stream-specific subject, keep user's explicit choice unless empty
+    if (isAdminSeniorClass(cls) && !streamVal) {
+      streamVal = "All";
+    }
 
     await adminApiRequest({
       action: "upsertTimetable",
       record: {
         Timetable_ID: document.getElementById("ttEditId").value.trim(),
+        Exam_Name: examName,
         Class: cls,
         Stream: streamVal,
         Section: isAdminSeniorClass(cls) ? streamVal : "All",
         Date_Or_Day: document.getElementById("ttDayInput").value.trim(),
-        First_Sitting: document.getElementById("ttFirstInput").value.trim(),
-        Second_Sitting: document.getElementById("ttSecondInput").value.trim(),
+        First_Sitting: firstSub,
+        Second_Sitting: secondSub,
         Academic_Year: "2026-27",
         Is_Active: true
       }

@@ -233,7 +233,7 @@ async function loadAdminDashboardData() {
 
     renderAdminNoticesTable(noticesArr, canWrite, canDelete);
     renderAdminTeachersAndClasses(teachersArr, classesArr, canDelete, canDelete);
-    renderAdminTimetableAndCalendar(timetableArr, calendarArr, canWrite, canDelete);
+    renderAdminTimetableAndCalendar(timetableArr, calendarArr, canWrite, canDelete, d.settings || {});
     renderAdminSettingsAndUsers(d, session);
 
     if (typeof renderAdminMarksTable === "function") {

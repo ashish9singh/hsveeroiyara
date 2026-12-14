@@ -154,6 +154,11 @@ function applyWebsiteSettingsToDom(settingsMap) {
     tickerBar.classList.toggle("hidden", !hasTicker);
   }
 
+  // Apply Timetable CMS display settings (exam name, sitting times, show/hide time toggle)
+  if (typeof applyTimetableDisplaySettings === "function") {
+    applyTimetableDisplaySettings(s);
+  }
+
   // Auto-calculate class-wise and grand enrollment totals strictly from Admin Website_Settings
   const parseOptionalInt = (k) => {
     const raw = s[k];

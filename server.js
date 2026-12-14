@@ -889,6 +889,7 @@ app.post('/api/export-excel', async (req, res) => {
         fileName: 'Exam_Timetable_Export.xlsx',
         columns: [
           { key: 'Timetable_ID', header: 'Timetable_ID', width: 15 },
+          { key: 'Exam_Name', header: 'Exam_Name', width: 28 },
           { key: 'Class', header: 'Class', width: 10 },
           { key: 'Stream', header: 'Stream', width: 14 },
           { key: 'Date_Or_Day', header: 'Date_Or_Day', width: 26 },

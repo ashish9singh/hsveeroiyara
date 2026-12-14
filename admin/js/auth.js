@@ -246,7 +246,7 @@ async function exportAdminDataToExcel(type, rows, defaultFilename) {
     },
     timetable: {
       sheetName: "Exam_Timetable",
-      keys: ["Timetable_ID", "Class", "Stream", "Date_Or_Day", "First_Sitting", "Second_Sitting", "Academic_Year"]
+      keys: ["Timetable_ID", "Exam_Name", "Class", "Stream", "Date_Or_Day", "First_Sitting", "Second_Sitting", "Academic_Year"]
     },
     teachers: {
       sheetName: "Teachers",
