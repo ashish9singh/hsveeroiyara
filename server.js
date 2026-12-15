@@ -70,6 +70,12 @@ const marksQrLimiter = createRateLimiter({
   message: 'QR जनरेशन सीमा पार हो गई है। कृपया 1 मिनट बाद पुनः प्रयास करें।'
 });
 
+const enquirySubmitLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: 'आपने हाल ही में कई पूछताछ अनुरोध भेजे हैं। कृपया 15 मिनट बाद पुनः प्रयास करें।'
+});
+
 // ============================================================================
 // Constants & Helpers for Students_Marks Excel Template, Parsing & Sync Store
 // ============================================================================
@@ -1240,6 +1246,78 @@ app.delete('/api/admin/alumni/:id', async (req, res) => {
   localAlumniStore.delete(id);
   persistLocalAlumniStore();
   res.json({ ok: true });
+});
+
+// 10. Help & Enquiry Dialog Fallback API (Public Rate-Limited POST, Authenticated Admin GET)
+const ENQUIRIES_STORE_PATH = path.join(ROOT_DIR, 'data', 'enquiries-store.json');
+const localEnquiriesStore = new Map();
+
+function loadLocalEnquiriesStore() {
+  try {
+    if (!fs.existsSync(ENQUIRIES_STORE_PATH)) return;
+    const raw = JSON.parse(fs.readFileSync(ENQUIRIES_STORE_PATH, 'utf8'));
+    if (Array.isArray(raw)) {
+      raw.forEach((item) => {
+        if (item && item.Enquiry_ID) localEnquiriesStore.set(String(item.Enquiry_ID), item);
+      });
+    }
+  } catch (e) {}
+}
+
+function persistLocalEnquiriesStore() {
+  try {
+    fs.mkdirSync(path.dirname(ENQUIRIES_STORE_PATH), { recursive: true });
+    fs.writeFileSync(ENQUIRIES_STORE_PATH, JSON.stringify(Array.from(localEnquiriesStore.values()), null, 2), 'utf8');
+  } catch (e) {}
+}
+
+loadLocalEnquiriesStore();
+
+app.post('/api/enquiries/submit', enquirySubmitLimiter, (req, res) => {
+  const rec = (req.body && req.body.record) || req.body || {};
+  // Anti-spam honeypot: silently accept & discard bot submissions
+  if (String(rec._hp || rec.website || '').trim()) {
+    return res.json({ ok: true, id: 'ENQ-FILTERED' });
+  }
+  const fullName = sanitizeSpreadsheetText(rec.Full_Name || rec.name, 100);
+  const role = sanitizeSpreadsheetText(rec.Role || rec.role || 'अभिभावक (Parent/Guardian)', 60);
+  const phoneDigits = String(rec.Phone || rec.phone || '').replace(/\D/g, '').slice(-10);
+  const email = sanitizeSpreadsheetText(rec.Email || rec.email, 120);
+  const classInfo = sanitizeSpreadsheetText(rec.Class_Info || rec.classInfo || 'लागू नहीं', 60);
+  const topic = sanitizeSpreadsheetText(rec.Topic || rec.topic, 100);
+  const message = sanitizeSpreadsheetText(rec.Message || rec.message, 500);
+
+  if (!fullName || !topic || message.length < 5) {
+    return res.status(400).json({ ok: false, error: 'कृपया पूरा नाम, पूछताछ का विषय एवं अपना प्रश्न दर्ज करें।' });
+  }
+  if (phoneDigits.length < 10) {
+    return res.status(400).json({ ok: false, error: 'कृपया मान्य 10-अंकीय मोबाइल / व्हाट्सएप नंबर दर्ज करें।' });
+  }
+
+  const id = `ENQ-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
+  const nowStr = new Date().toISOString().slice(0, 19).replace('T', ' ');
+  const stored = {
+    Enquiry_ID: id,
+    Submitted_At: nowStr,
+    Full_Name: fullName,
+    Role: role,
+    Phone: phoneDigits,
+    Email: email,
+    Class_Info: classInfo,
+    Topic: topic,
+    Message: message,
+    Status: 'New',
+    Admin_Notes: ''
+  };
+  localEnquiriesStore.set(id, stored);
+  persistLocalEnquiriesStore();
+  res.json({ ok: true, id, submittedAt: nowStr });
+});
+
+app.get('/api/admin/enquiries', async (req, res) => {
+  const admin = await verifyAdminRequest(req, res);
+  if (!admin) return;
+  res.json({ ok: true, enquiries: Array.from(localEnquiriesStore.values()).reverse() });
 });
 
 // ============================================================================

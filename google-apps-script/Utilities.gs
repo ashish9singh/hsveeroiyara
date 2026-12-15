@@ -111,6 +111,7 @@ function setupAllSchoolCmsSheets() {
     Quick_Links: ["Link_ID", "Link_Title", "Link_URL", "Category", "Description", "Is_Active"],
     Gallery: ["Image_ID", "Title", "Category", "Image_URL", "Event_Date", "Caption", "Is_Active"],
     Alumni: ["Alumni_ID", "Alumni_Name", "Father_Name", "Batch_Year", "Last_Class", "Service_Status", "Post_Held", "Organization", "Current_Location", "Phone", "Email", "School_Record_Ref", "Alumni_Message", "Is_Verified", "Verified_By", "Submitted_Date"],
+    Enquiries: ["Enquiry_ID", "Submitted_At", "Full_Name", "Role", "Phone", "Email", "Class_Info", "Topic", "Message", "Status", "Admin_Notes"],
     Website_Settings: ["Setting_Key", "Setting_Value"],
     Admin_Users: ["Admin_ID", "Admin_Name", "Username", "Role", "Is_Active", "Created_Date", "Last_Login"],
     Activity_Log: ["Log_ID", "Admin_ID", "Action", "Module", "Record_ID", "Timestamp", "Status"]

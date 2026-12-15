@@ -112,6 +112,7 @@ window.addEventListener("DOMContentLoaded", () => {
   if (typeof initPwaFeatures === "function") initPwaFeatures();
 
   if (typeof initAlumniRegistrationForm === "function") initAlumniRegistrationForm();
+  if (typeof initEnquiryModalForm === "function") initEnquiryModalForm();
   renderSyllabusCards();
 
   // Only run blank-default initial render if no cached CMS payload exists yet

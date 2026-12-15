@@ -65,6 +65,7 @@ function doGet(e) {
           settings: typeof getPublicSettingsMap === "function" && typeof handleUpsertGallery === "function",
           marks: typeof handleServerResultLookup === "function" && typeof handleBulkUpsertStudentMarks === "function",
           alumni: typeof getPublicAlumni === "function" && typeof handleSubmitAlumni === "function" && typeof handleUpsertAlumni === "function",
+          enquiries: typeof handleSubmitEnquiry === "function",
           auth: typeof handleAdminLogin === "function" && typeof requireAuthorizedRole === "function"
         }
       });
@@ -91,6 +92,9 @@ function doPost(e) {
     if (action === "submitAlumni" || action === "submitAlumniRegistration") {
       return handleSubmitAlumni(body.record);
     }
+    if (action === "submitEnquiry") {
+      return handleSubmitEnquiry(body.record);
+    }
 
     // 2. Admin Authentication
     if (action === "adminLogin") {
@@ -113,6 +117,7 @@ function doPost(e) {
         quickLinks: getSheetObjects("Quick_Links"),
         gallery: getSheetObjects("Gallery"),
         alumni: (typeof getAllAlumniForAdmin === "function") ? getAllAlumniForAdmin() : getSheetObjects("Alumni").reverse(),
+        enquiries: (typeof getAllEnquiriesForAdmin === "function") ? getAllEnquiriesForAdmin() : [],
         studentMarks: getSheetObjects("Students_Marks"),
         settings: getPublicSettingsMap(),
         activityLogs: getSheetObjects("Activity_Log").reverse()
@@ -271,6 +276,14 @@ function doPost(e) {
       const out = handleDeleteAlumni(session, body.alumniId);
       bustCache();
       return out;
+    }
+    if (action === "updateEnquiryStatus") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor"]);
+      return handleUpdateEnquiryStatus(session, body.enquiryId, body.status, body.adminNotes);
+    }
+    if (action === "deleteEnquiry") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
+      return handleDeleteEnquiry(session, body.enquiryId);
     }
     if (action === "changeAdminPassword") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor", "Viewer"]);
