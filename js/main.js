@@ -131,6 +131,10 @@ window.addEventListener("DOMContentLoaded", () => {
   if (typeof handleLocationHashRoute === "function") {
     handleLocationHashRoute();
   }
+if (typeof initAlumniRegistrationForm === "function") initAlumniRegistrationForm();
+if (typeof renderVerifiedAlumniScroller === "function") renderVerifiedAlumniScroller();
+
+  
 });
 
 window.addEventListener("load", () => {
