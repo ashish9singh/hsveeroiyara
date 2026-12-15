@@ -81,3 +81,10 @@
     transform: none !important;
   }
 }
+@keyframes alumni-vertical-scroll {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+.alumni-scroll-viewport:hover #alumniScrollTrack {
+  animation-play-state: paused !important;
+}
