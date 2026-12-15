@@ -225,6 +225,13 @@ function applyCmsPayload(payload) {
     teacherProfilesList = Array.isArray(payload.teachers) ? payload.teachers : [];
   }
 
+  if (Array.isArray(payload.alumni)) {
+  verifiedAlumniList = payload.alumni;
+  if (typeof renderVerifiedAlumniScroller === "function") {
+    renderVerifiedAlumniScroller();
+  }
+}
+
   if (typeof galleryList !== "undefined") {
     galleryList = Array.isArray(payload.gallery) ? payload.gallery : [];
   }
