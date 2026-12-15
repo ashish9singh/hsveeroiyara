@@ -75,7 +75,8 @@ const CMS_SETTINGS_SCHEMA = {
   timetableFirstSittingTime: "",
   timetableSecondSittingTime: "",
   timetableShowTime: "",
-  timetableRowMeta: ""
+  timetableRowMeta: "",
+  alumniDirectoryJson: ""
 };
 
 // Official school service portal endpoints (can be overridden anytime via Admin Website Settings)
@@ -278,5 +279,20 @@ function resolveTimetableRowExamName(row, metaMap, fallbackExamName) {
   const fromMeta = metaEntry ? String(metaEntry.examName || "").trim() : "";
   if (fromMeta) return fromMeta;
   return String(fallbackExamName || "").trim();
+}
+
+/**
+ * Safely parses Alumni records stored in Website_Settings.alumniDirectoryJson
+ * (enables immediate zero-redeploy Admin Alumni publishing across GitHub Pages & Express).
+ */
+function parseAlumniDirectoryJson(rawJson) {
+  if (!rawJson) return [];
+  if (Array.isArray(rawJson)) return rawJson.filter((item) => item && typeof item === "object");
+  try {
+    const parsed = JSON.parse(String(rawJson));
+    return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item === "object") : [];
+  } catch (e) {
+    return [];
+  }
 }
 

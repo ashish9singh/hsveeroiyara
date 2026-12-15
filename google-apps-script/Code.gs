@@ -22,6 +22,7 @@ function doGet(e) {
           forms: getSheetObjects("Downloads_Forms").filter(function (f) { return f.Is_Active !== false && f.Is_Active !== "FALSE"; }),
           quickLinks: getSheetObjects("Quick_Links").filter(function (q) { return q.Is_Active !== false && q.Is_Active !== "FALSE"; }),
           gallery: getSheetObjects("Gallery").filter(function (g) { return g.Is_Active !== false && g.Is_Active !== "FALSE"; }),
+          alumni: getPublicAlumni(),
           settings: getPublicSettingsMap()
         }
       });
@@ -45,6 +46,9 @@ function doPost(e) {
     if (action === "lookupStudentResult") {
       return handleServerResultLookup(body.studentName, body.verificationCode);
     }
+    if (action === "submitAlumni") {
+      return handleSubmitAlumni(body.record);
+    }
 
     // 2. Admin Authentication
     if (action === "adminLogin") {
@@ -66,6 +70,7 @@ function doPost(e) {
         forms: getSheetObjects("Downloads_Forms"),
         quickLinks: getSheetObjects("Quick_Links"),
         gallery: getSheetObjects("Gallery"),
+        alumni: getAllAlumniForAdmin(),
         studentMarks: getSheetObjects("Students_Marks"),
         settings: getPublicSettingsMap(),
         activityLogs: getSheetObjects("Activity_Log").reverse()
@@ -160,6 +165,18 @@ function doPost(e) {
     if (action === "deleteGallery") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
       return handleDeleteGallery(session, body.imageId);
+    }
+    if (action === "upsertAlumni") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor"]);
+      return handleUpsertAlumni(session, body.record);
+    }
+    if (action === "verifyAlumni") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
+      return handleVerifyAlumni(session, body.alumniId, body.isVerified);
+    }
+    if (action === "deleteAlumni") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
+      return handleDeleteAlumni(session, body.alumniId);
     }
     if (action === "changeAdminPassword") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor", "Viewer"]);

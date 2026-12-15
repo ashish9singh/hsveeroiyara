@@ -7,7 +7,7 @@
  * strict Network-only bypass for sensitive API / Apps Script requests.
  */
 
-const CACHE_NAME = 'svn-dhanarua-shell-v13';
+const CACHE_NAME = 'svn-dhanarua-shell-v14';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -36,6 +36,7 @@ const PRECACHE_ASSETS = [
   '/js/timetable.js',
   '/js/academics.js',
   '/js/gallery.js',
+  '/js/alumni.js',
   '/js/integrations.js',
   '/js/pwa.js',
   '/js/chatbot.js',

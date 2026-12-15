@@ -88,6 +88,10 @@
         <span class="flex items-center gap-2.5"><i class="ph ph-images text-lg text-purple-500"></i><span>फोटो गैलरी</span></span>
         <span id="sideCountGallery" class="admin-sidebar-count">0</span>
       </button>
+      <button type="button" data-module="alumni" onclick="switchAdminModule('alumni', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-between gap-2">
+        <span class="flex items-center gap-2.5"><i class="ph ph-student text-lg text-teal-600"></i><span>पूर्ववर्ती छात्र (Alumni)</span></span>
+        <span id="sideCountAlumni" class="admin-sidebar-count">0</span>
+      </button>
       <button type="button" data-module="settings" onclick="switchAdminModule('settings', this)" class="admin-sidebar-btn t-surface border w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-between gap-2">
         <span class="flex items-center gap-2.5"><i class="ph ph-sliders text-lg text-sky-500"></i><span>सेटिंग्स, प्रपत्र व पोर्टल</span></span>
       </button>
@@ -163,6 +167,9 @@
             </button>
             <button type="button" onclick="openAdminModuleByName('gallery')" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
               <i class="ph ph-images"></i><span>फोटो गैलरी</span>
+            </button>
+            <button type="button" onclick="openAdminModuleByName('alumni')" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i class="ph ph-student"></i><span>पूर्ववर्ती छात्र (Alumni)</span>
             </button>
             <button type="button" onclick="openAdminModuleByName('settings')" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
               <i class="ph ph-sliders"></i><span>सेटिंग्स, प्रपत्र व पोर्टल</span>
@@ -1544,6 +1551,135 @@
           </div>
         </div>
       </section>
+
+      <!-- MODULE 9: ALUMNI CORNER MANAGEMENT -->
+      <section id="mod-alumni" class="admin-module-panel space-y-6">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="t-surface border rounded-2xl p-4">
+            <span class="text-[11px] font-bold t-text-muted">कुल अभिलेख</span>
+            <div id="adminAlumniTotalStat" class="text-2xl font-black mt-1 tabular-nums">0</div>
+          </div>
+          <div class="t-surface border rounded-2xl p-4">
+            <span class="text-[11px] font-bold t-text-muted">सत्यापित (लाइव)</span>
+            <div id="adminAlumniVerifiedStat" class="text-2xl font-black text-emerald-600 mt-1 tabular-nums">0</div>
+          </div>
+          <div class="t-surface border rounded-2xl p-4">
+            <span class="text-[11px] font-bold t-text-muted">लंबित सत्यापन</span>
+            <div id="adminAlumniPendingStat" class="text-2xl font-black text-amber-600 mt-1 tabular-nums">0</div>
+          </div>
+        </div>
+
+        <div class="t-surface border rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 id="adminAlumniFormHeading" class="text-lg font-black">पूर्ववर्ती छात्र जोड़ें / संपादित करें (Alumni CMS)</h2>
+              <p class="t-text-muted text-xs font-semibold mt-0.5">प्रशासक यहाँ से सीधे पूर्ववर्ती छात्र जोड़ सकते हैं या पब्लिक फ़ॉर्म से आए आवेदनों को सत्यापित (Verify) कर लाइव वेबसाइट पर प्रकाशित कर सकते हैं।</p>
+            </div>
+            <button type="button" onclick="exportAlumniToExcel()" class="t-subtle border px-3 py-1.5 rounded-xl text-xs font-extrabold hover:border-emerald-500 flex items-center gap-1.5 transition shrink-0">
+              <i class="ph ph-file-xls text-emerald-600 text-sm"></i><span>Excel निर्यात (.xlsx)</span>
+            </button>
+          </div>
+
+          <form id="adminAlumniForm" onsubmit="saveAdminAlumniRecord(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="hidden" id="admAlmEditId" />
+            <div>
+              <label for="admAlmName" class="block text-[11px] font-extrabold mb-1 t-text-sec">पूरा नाम *</label>
+              <input type="text" id="admAlmName" required placeholder="उदाहरण: श्री राम प्रवेश सिंह" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="admAlmFather" class="block text-[11px] font-extrabold mb-1 t-text-sec">पिता का नाम</label>
+              <input type="text" id="admAlmFather" placeholder="Father's Name" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="admAlmBatch" class="block text-[11px] font-extrabold mb-1 t-text-sec">उत्तीर्ण बैच वर्ष *</label>
+              <input type="number" id="admAlmBatch" min="1942" max="2030" required placeholder="उदाहरण: 1998" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+            </div>
+            <div>
+              <label for="admAlmClass" class="block text-[11px] font-extrabold mb-1 t-text-sec">अंतिम कक्षा</label>
+              <select id="admAlmClass" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold">
+                <option value="कक्षा 10वीं (Matric)">कक्षा 10वीं (Matric)</option>
+                <option value="कक्षा 12वीं - विज्ञान (I.Sc)">कक्षा 12वीं - विज्ञान (I.Sc)</option>
+                <option value="कक्षा 12वीं - कला (I.A)">कक्षा 12वीं - कला (I.A)</option>
+                <option value="कक्षा 12वीं - वाणिज्य (I.Com)">कक्षा 12वीं - वाणिज्य (I.Com)</option>
+              </select>
+            </div>
+            <div>
+              <label for="admAlmStatus" class="block text-[11px] font-extrabold mb-1 t-text-sec">सेवा स्थिति</label>
+              <select id="admAlmStatus" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold">
+                <option value="Currently Serving">वर्तमान में कार्यरत (Currently Serving)</option>
+                <option value="Retired">सेवानिवृत्त (Retired)</option>
+                <option value="Self-Employed / Business">व्यवसाय / स्वरोजगार (Business)</option>
+                <option value="Higher Studies / Research">उच्च अध्ययन / शोध (Higher Studies)</option>
+                <option value="Social Service / Homemaker">समाज सेवा / गृहिणी</option>
+              </select>
+            </div>
+            <div>
+              <label for="admAlmPost" class="block text-[11px] font-extrabold mb-1 t-text-sec">पद (Post Held) *</label>
+              <input type="text" id="admAlmPost" required placeholder="Retd. Headmaster / Officer" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="admAlmOrg" class="block text-[11px] font-extrabold mb-1 t-text-sec">विभाग / संस्था</label>
+              <input type="text" id="admAlmOrg" placeholder="बिहार शिक्षा विभाग / भारतीय सेना" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="admAlmLocation" class="block text-[11px] font-extrabold mb-1 t-text-sec">वर्तमान शहर / राज्य</label>
+              <input type="text" id="admAlmLocation" placeholder="पटना, बिहार" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="admAlmPhone" class="block text-[11px] font-extrabold mb-1 t-text-sec">मोबाइल (गोपनीय)</label>
+              <input type="tel" id="admAlmPhone" maxlength="10" placeholder="10-अंकीय मोबाइल" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold tabular-nums" />
+            </div>
+            <div>
+              <label for="admAlmEmail" class="block text-[11px] font-extrabold mb-1 t-text-sec">ईमेल (वैकल्पिक)</label>
+              <input type="email" id="admAlmEmail" placeholder="name@example.com" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="admAlmRecordRef" class="block text-[11px] font-extrabold mb-1 t-text-sec">अभिलेख संदर्भ (Roll / TC)</label>
+              <input type="text" id="admAlmRecordRef" placeholder="वैकल्पिक संदर्भ" class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div class="flex items-end">
+              <label class="flex items-center gap-2 t-subtle border rounded-xl px-3 py-2 text-xs font-extrabold cursor-pointer w-full">
+                <input type="checkbox" id="admAlmVerified" checked class="w-4 h-4 accent-emerald-600 rounded" />
+                <span>सत्यापित कर तुरंत लाइव दिखाएं</span>
+              </label>
+            </div>
+            <div class="sm:col-span-3">
+              <label for="admAlmMessage" class="block text-[11px] font-extrabold mb-1 t-text-sec">संदेश / स्मृति (वैकल्पिक, अधिकतम 220 अक्षर)</label>
+              <textarea id="admAlmMessage" rows="2" maxlength="220" placeholder="वर्तमान विद्यार्थियों के लिए संदेश..." class="t-subtle border w-full rounded-xl px-3 py-2 text-xs font-semibold"></textarea>
+            </div>
+            <div class="sm:col-span-3 flex flex-wrap gap-2">
+              <button type="submit" id="admAlmSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold transition">पूर्ववर्ती छात्र सहेजें</button>
+              <button type="button" onclick="resetAdminAlumniForm()" class="t-subtle border px-4 py-2.5 rounded-xl text-xs font-extrabold">रीसेट</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="t-surface border rounded-3xl p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-alm-filter="ALL" onclick="setAdminAlumniFilter('ALL', this)" class="alm-adm-filter px-3 py-1.5 rounded-xl text-xs font-extrabold bg-navy-900 text-white">सभी</button>
+              <button type="button" data-alm-filter="PENDING" onclick="setAdminAlumniFilter('PENDING', this)" class="alm-adm-filter t-subtle border px-3 py-1.5 rounded-xl text-xs font-extrabold">लंबित सत्यापन</button>
+              <button type="button" data-alm-filter="VERIFIED" onclick="setAdminAlumniFilter('VERIFIED', this)" class="alm-adm-filter t-subtle border px-3 py-1.5 rounded-xl text-xs font-extrabold">सत्यापित (लाइव)</button>
+            </div>
+            <input type="text" id="adminAlumniSearchInput" oninput="filterAdminTableRows('adminAlumniTbody', this.value)" placeholder="नाम, बैच, पद या मोबाइल खोजें..." class="t-subtle border rounded-xl px-3 py-1.5 text-xs font-bold sm:w-64" />
+          </div>
+          <div class="overflow-x-auto rounded-2xl border t-border">
+            <table class="admin-data-table w-full text-xs text-left">
+              <thead class="t-subtle border-b t-border font-extrabold">
+                <tr>
+                  <th class="px-3 py-2">नाम व पिता</th>
+                  <th class="px-3 py-2">बैच व कक्षा</th>
+                  <th class="px-3 py-2">पद व संस्था</th>
+                  <th class="px-3 py-2">संपर्क व संदर्भ</th>
+                  <th class="px-3 py-2 text-center">स्थिति</th>
+                  <th class="px-3 py-2 text-right">कार्य</th>
+                </tr>
+              </thead>
+              <tbody id="adminAlumniTbody" class="divide-y t-border font-semibold"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -1588,17 +1724,18 @@
     </div>
   </div>
 
-  <script src="../js/config.js?v=202609"></script>
-  <script src="../js/data.js?v=202609"></script>
-  <script src="../js/theme.js?v=202609"></script>
-  <script src="../js/chatbot.js?v=202609"></script>
-  <script src="js/auth.js?v=202609"></script>
-  <script src="js/notice-manager.js?v=202609"></script>
-  <script src="js/teacher-manager.js?v=202609"></script>
-  <script src="js/timetable-manager.js?v=202609"></script>
-  <script src="js/marks-manager.js?v=202609"></script>
-  <script src="js/gallery-manager.js?v=202609"></script>
-  <script src="js/settings-manager.js?v=202609"></script>
-  <script src="js/dashboard.js?v=202609"></script>
+  <script src="../js/config.js?v=202610"></script>
+  <script src="../js/data.js?v=202610"></script>
+  <script src="../js/theme.js?v=202610"></script>
+  <script src="../js/chatbot.js?v=202610"></script>
+  <script src="js/auth.js?v=202610"></script>
+  <script src="js/notice-manager.js?v=202610"></script>
+  <script src="js/teacher-manager.js?v=202610"></script>
+  <script src="js/timetable-manager.js?v=202610"></script>
+  <script src="js/marks-manager.js?v=202610"></script>
+  <script src="js/gallery-manager.js?v=202610"></script>
+  <script src="js/alumni-manager.js?v=202610"></script>
+  <script src="js/settings-manager.js?v=202610"></script>
+  <script src="js/dashboard.js?v=202610"></script>
 </body>
 </html>

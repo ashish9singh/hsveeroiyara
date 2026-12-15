@@ -922,6 +922,27 @@ app.post('/api/export-excel', async (req, res) => {
           { key: 'Academic_Year', header: 'Academic_Year', width: 15 },
           { key: 'Is_Active', header: 'Is_Active', width: 12 }
         ]
+      },
+      alumni: {
+        sheetName: 'Alumni',
+        fileName: 'Alumni_Directory_Export.xlsx',
+        columns: [
+          { key: 'Alumni_ID', header: 'Alumni_ID', width: 18 },
+          { key: 'Alumni_Name', header: 'Alumni_Name', width: 26 },
+          { key: 'Father_Name', header: 'Father_Name', width: 24 },
+          { key: 'Batch_Year', header: 'Batch_Year', width: 12 },
+          { key: 'Last_Class', header: 'Last_Class', width: 24 },
+          { key: 'Service_Status', header: 'Service_Status', width: 22 },
+          { key: 'Post_Held', header: 'Post_Held', width: 26 },
+          { key: 'Organization', header: 'Organization', width: 26 },
+          { key: 'Current_Location', header: 'Current_Location', width: 20 },
+          { key: 'Phone', header: 'Phone', width: 15 },
+          { key: 'Email', header: 'Email', width: 24 },
+          { key: 'School_Record_Ref', header: 'School_Record_Ref', width: 18 },
+          { key: 'Alumni_Message', header: 'Alumni_Message', width: 38 },
+          { key: 'Is_Verified', header: 'Is_Verified', width: 12 },
+          { key: 'Submitted_At', header: 'Submitted_At', width: 18 }
+        ]
       }
     };
 
@@ -1012,6 +1033,151 @@ app.delete('/api/gallery/:id', async (req, res) => {
   res.json({ ok: true });
 });
 
+// 9. Alumni Corner Fallback API (Public Verified GET, Public Registration POST, Authenticated Admin CRUD)
+const ALUMNI_STORE_PATH = path.join(ROOT_DIR, 'data', 'alumni-store.json');
+const localAlumniStore = new Map();
+
+function loadLocalAlumniStore() {
+  try {
+    if (!fs.existsSync(ALUMNI_STORE_PATH)) return;
+    const raw = JSON.parse(fs.readFileSync(ALUMNI_STORE_PATH, 'utf8'));
+    if (Array.isArray(raw)) {
+      raw.forEach((item) => {
+        if (item && item.Alumni_ID) localAlumniStore.set(String(item.Alumni_ID), item);
+      });
+    }
+  } catch (e) {}
+}
+
+function persistLocalAlumniStore() {
+  try {
+    fs.mkdirSync(path.dirname(ALUMNI_STORE_PATH), { recursive: true });
+    fs.writeFileSync(ALUMNI_STORE_PATH, JSON.stringify(Array.from(localAlumniStore.values()), null, 2), 'utf8');
+  } catch (e) {}
+}
+
+loadLocalAlumniStore();
+
+app.get('/api/alumni', (req, res) => {
+  const verified = Array.from(localAlumniStore.values())
+    .filter((a) => parseBoolFlag(a.Is_Verified, false))
+    .map((a) => ({
+      Alumni_ID: a.Alumni_ID,
+      Alumni_Name: a.Alumni_Name,
+      Batch_Year: a.Batch_Year,
+      Last_Class: a.Last_Class,
+      Service_Status: a.Service_Status,
+      Post_Held: a.Post_Held,
+      Organization: a.Organization,
+      Current_Location: a.Current_Location,
+      Alumni_Message: a.Alumni_Message,
+      Is_Verified: true
+    }));
+  res.json({ ok: true, alumni: verified });
+});
+
+app.post('/api/alumni/submit', (req, res) => {
+  const rec = (req.body && req.body.record) || req.body || {};
+  const name = sanitizeSpreadsheetText(rec.Alumni_Name, 120);
+  const father = sanitizeSpreadsheetText(rec.Father_Name, 120);
+  const batchNum = Number(String(rec.Batch_Year || '').trim());
+  const post = sanitizeSpreadsheetText(rec.Post_Held, 140);
+  const phoneDigits = String(rec.Phone || '').replace(/\D/g, '').slice(-10);
+
+  if (!name || !father || !post) {
+    return res.status(400).json({ ok: false, error: 'नाम, पिता का नाम एवं पद अनिवार्य हैं।' });
+  }
+  if (!Number.isFinite(batchNum) || batchNum < 1942 || batchNum > 2030) {
+    return res.status(400).json({ ok: false, error: 'कृपया मान्य उत्तीर्ण बैच वर्ष (1942–2030) दर्ज करें।' });
+  }
+  if (phoneDigits.length < 10) {
+    return res.status(400).json({ ok: false, error: 'कृपया मान्य 10-अंकीय मोबाइल नंबर दर्ज करें।' });
+  }
+
+  const id = `ALM-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
+  const stored = {
+    Alumni_ID: id,
+    Alumni_Name: name,
+    Father_Name: father,
+    Batch_Year: String(batchNum),
+    Last_Class: sanitizeSpreadsheetText(rec.Last_Class, 80) || 'कक्षा 10वीं (Matric)',
+    Service_Status: sanitizeSpreadsheetText(rec.Service_Status, 80) || 'Currently Serving',
+    Post_Held: post,
+    Organization: sanitizeSpreadsheetText(rec.Organization, 140),
+    Current_Location: sanitizeSpreadsheetText(rec.Current_Location, 120),
+    Phone: phoneDigits,
+    Email: sanitizeSpreadsheetText(rec.Email, 120),
+    School_Record_Ref: sanitizeSpreadsheetText(rec.School_Record_Ref, 80),
+    Alumni_Message: sanitizeSpreadsheetText(rec.Alumni_Message, 240),
+    Is_Verified: false,
+    Submitted_At: new Date().toISOString().slice(0, 16).replace('T', ' ')
+  };
+  localAlumniStore.set(id, stored);
+  persistLocalAlumniStore();
+  res.json({ ok: true, id });
+});
+
+app.get('/api/admin/alumni', async (req, res) => {
+  const admin = await verifyAdminRequest(req, res);
+  if (!admin) return;
+  res.json({ ok: true, alumni: Array.from(localAlumniStore.values()).reverse() });
+});
+
+app.post('/api/admin/alumni', async (req, res) => {
+  const admin = await verifyAdminRequest(req, res);
+  if (!admin) return;
+  const rec = (req.body && req.body.record) || req.body || {};
+  const name = sanitizeSpreadsheetText(rec.Alumni_Name, 120);
+  if (!name) return res.status(400).json({ ok: false, error: 'पूर्ववर्ती छात्र का नाम अनिवार्य है।' });
+
+  const id = sanitizeSpreadsheetText(rec.Alumni_ID, 40) || `ALM-${Date.now().toString(36).toUpperCase()}`;
+  const existing = localAlumniStore.get(id) || {};
+  const stored = {
+    Alumni_ID: id,
+    Alumni_Name: name,
+    Father_Name: sanitizeSpreadsheetText(rec.Father_Name, 120),
+    Batch_Year: sanitizeSpreadsheetText(rec.Batch_Year, 10),
+    Last_Class: sanitizeSpreadsheetText(rec.Last_Class, 80) || 'कक्षा 10वीं (Matric)',
+    Service_Status: sanitizeSpreadsheetText(rec.Service_Status, 80) || 'Currently Serving',
+    Post_Held: sanitizeSpreadsheetText(rec.Post_Held, 140),
+    Organization: sanitizeSpreadsheetText(rec.Organization, 140),
+    Current_Location: sanitizeSpreadsheetText(rec.Current_Location, 120),
+    Phone: sanitizeSpreadsheetText(rec.Phone, 20),
+    Email: sanitizeSpreadsheetText(rec.Email, 120),
+    School_Record_Ref: sanitizeSpreadsheetText(rec.School_Record_Ref, 80),
+    Alumni_Message: sanitizeSpreadsheetText(rec.Alumni_Message, 240),
+    Is_Verified: parseBoolFlag(rec.Is_Verified, existing.Is_Verified || false),
+    Submitted_At: existing.Submitted_At || new Date().toISOString().slice(0, 16).replace('T', ' ')
+  };
+  localAlumniStore.set(id, stored);
+  persistLocalAlumniStore();
+  res.json({ ok: true, id, record: stored });
+});
+
+app.patch('/api/admin/alumni/:id/verify', async (req, res) => {
+  const admin = await verifyAdminRequest(req, res);
+  if (!admin) return;
+  const id = String(req.params.id || '').trim();
+  const target = localAlumniStore.get(id);
+  if (!target) return res.status(404).json({ ok: false, error: 'पूर्ववर्ती छात्र अभिलेख नहीं मिला।' });
+  target.Is_Verified = parseBoolFlag(req.body && req.body.isVerified, true);
+  localAlumniStore.set(id, target);
+  persistLocalAlumniStore();
+  res.json({ ok: true, record: target });
+});
+
+app.delete('/api/admin/alumni/:id', async (req, res) => {
+  const admin = await verifyAdminRequest(req, res);
+  if (!admin) return;
+  const id = String(req.params.id || '').trim();
+  if (!id || !localAlumniStore.has(id)) {
+    return res.status(404).json({ ok: false, error: 'पूर्ववर्ती छात्र अभिलेख नहीं मिला।' });
+  }
+  localAlumniStore.delete(id);
+  persistLocalAlumniStore();
+  res.json({ ok: true });
+});
+
 // ============================================================================
 // PWA Manifest, Service Worker & Icons
 // ============================================================================
@@ -1073,6 +1239,7 @@ const PUBLIC_SPA_ROUTES = [
   '/notice',
   '/legacy',
   '/ncc',
+  '/alumni',
   '/gallery',
   '/admission',
   '/timetable',

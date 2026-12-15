@@ -122,6 +122,8 @@ window.addEventListener("DOMContentLoaded", () => {
   renderWebPortals();
   renderSyllabusCards();
   renderAcademicCalendar();
+  if (typeof initAlumniRegistrationForm === "function") initAlumniRegistrationForm();
+  if (typeof renderVerifiedAlumniScroller === "function") renderVerifiedAlumniScroller();
 
   // Sync live CMS data from Google Sheets and schedule periodic refresh
   syncPublicCmsData(false);
@@ -131,10 +133,6 @@ window.addEventListener("DOMContentLoaded", () => {
   if (typeof handleLocationHashRoute === "function") {
     handleLocationHashRoute();
   }
-if (typeof initAlumniRegistrationForm === "function") initAlumniRegistrationForm();
-if (typeof renderVerifiedAlumniScroller === "function") renderVerifiedAlumniScroller();
-
-  
 });
 
 window.addEventListener("load", () => {

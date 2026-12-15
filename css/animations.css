@@ -85,6 +85,16 @@
   0% { transform: translateY(0); }
   100% { transform: translateY(-50%); }
 }
-.alumni-scroll-viewport:hover #alumniScrollTrack {
+.alumni-scroll-viewport.is-animating {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 94%, transparent 100%);
+}
+.alumni-scroll-viewport.is-scrollable {
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.alumni-scroll-viewport:hover #alumniScrollTrack,
+.alumni-scroll-viewport:focus-within #alumniScrollTrack {
   animation-play-state: paused !important;
 }

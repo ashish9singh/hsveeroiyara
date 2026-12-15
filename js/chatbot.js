@@ -19,6 +19,7 @@
     { label: "पाठ्यक्रम", query: "कक्षा 9 से 12 पाठ्यक्रम बताएं" },
     { label: "छुट्टी / कैलेंडर", query: "कैलेंडर और अवकाश बताएं" },
     { label: "APAAR / प्रपत्र", query: "APAAR ID और प्रपत्र डाउनलोड" },
+    { label: "पूर्ववर्ती छात्र", query: "पूर्ववर्ती छात्र कोना (Alumni)" },
     { label: "संपर्क / कोड", query: "विद्यालय संपर्क और BSEB कोड" }
   ];
 
@@ -76,6 +77,10 @@
       ? galleryList
       : (Array.isArray(cached.gallery) ? cached.gallery : []);
 
+    const alumni = typeof verifiedAlumniList !== "undefined" && Array.isArray(verifiedAlumniList) && verifiedAlumniList.length
+      ? verifiedAlumniList
+      : (Array.isArray(cached.alumni) ? cached.alumni : []);
+
     const calendarEvents = Array.isArray(cached.calendarEvents) ? cached.calendarEvents : [];
     const settings = cached.settings && typeof cached.settings === "object" ? cached.settings : {};
 
@@ -87,6 +92,7 @@
       forms,
       quickLinks,
       gallery,
+      alumni,
       calendarEvents,
       settings
     };
@@ -342,7 +348,17 @@
       };
     }
 
-    // 11. Gallery & NCC
+    // 11. Alumni Corner
+    if (/(alumni|पूर्ववर्ती|पूर्व छात्र|old student|ex-student|ex student|एलुमनी|बैच)/i.test(t)) {
+      return {
+        text: cms.alumni.length > 0
+          ? `विद्यालय के पूर्ववर्ती छात्र कोने (Alumni Corner) में वर्तमान में ${cms.alumni.length} सत्यापित पूर्व छात्र सूचीबद्ध हैं। यदि आप इस विद्यालय के पूर्व विद्यार्थी हैं, तो आप ऑनलाइन पंजीकरण फ़ॉर्म भरकर जुड़ सकते हैं।`
+          : "पूर्ववर्ती छात्र कोने (Alumni Corner) में 1942 से अब तक के पूर्व विद्यार्थी अपना नाम, बैच एवं वर्तमान पद पंजीकृत कर सकते हैं। विद्यालय सत्यापन के बाद विवरण सूची में प्रकाशित होता है।",
+        actions: [{ label: "पूर्ववर्ती छात्र कोना खोलें →", view: "alumni" }]
+      };
+    }
+
+    // 12. Gallery & NCC
     if (/(gallery|photo|फोटो|फ़ोटो|गैलरी|ncc|एनसीसी|कैडेट)/i.test(t)) {
       if (/ncc|एनसीसी|कैडेट/i.test(t)) {
         return {

@@ -42,13 +42,13 @@
   </script>
 
   <!-- Modular CSS Architecture -->
-  <link rel="stylesheet" href="css/variables.css?v=202609" />
-  <link rel="stylesheet" href="css/base.css?v=202609" />
-  <link rel="stylesheet" href="css/layout.css?v=202609" />
-  <link rel="stylesheet" href="css/components.css?v=202609" />
-  <link rel="stylesheet" href="css/animations.css?v=202609" />
-  <link rel="stylesheet" href="css/responsive.css?v=202609" />
-  <link rel="stylesheet" href="css/print.css?v=202609" />
+  <link rel="stylesheet" href="css/variables.css?v=202610" />
+  <link rel="stylesheet" href="css/base.css?v=202610" />
+  <link rel="stylesheet" href="css/layout.css?v=202610" />
+  <link rel="stylesheet" href="css/components.css?v=202610" />
+  <link rel="stylesheet" href="css/animations.css?v=202610" />
+  <link rel="stylesheet" href="css/responsive.css?v=202610" />
+  <link rel="stylesheet" href="css/print.css?v=202610" />
 </head>
 
 <body class="antialiased selection:bg-saffron-500 selection:text-white">
@@ -902,7 +902,7 @@
 
             <div>
               <label for="almPhone" class="block text-xs font-extrabold mb-1">मोबाइल / WhatsApp (गोपनीय) *</label>
-              <input type="tel" id="almPhone" required placeholder="10-अंकीय मोबाइल नंबर" class="t-subtle border w-full rounded-xl px-3.5 py-2.5 text-sm font-bold" />
+              <input type="tel" id="almPhone" required inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-अंकीय मोबाइल नंबर" class="t-subtle border w-full rounded-xl px-3.5 py-2.5 text-sm font-bold tabular-nums" />
             </div>
 
             <div>
@@ -916,32 +916,49 @@
             </div>
 
             <div class="sm:col-span-2">
-              <label for="almMessage" class="block text-xs font-extrabold mb-1">विद्यालय के प्रति संदेश या स्मृति (वैकल्पिक)</label>
+              <div class="flex items-center justify-between mb-1">
+                <label for="almMessage" class="block text-xs font-extrabold">विद्यालय के प्रति संदेश या स्मृति (वैकल्पिक)</label>
+                <span id="almMessageCount" class="text-[11px] font-bold t-text-muted tabular-nums">0 / 220</span>
+              </div>
               <textarea id="almMessage" rows="2" maxlength="220" placeholder="वर्तमान विद्यार्थियों के लिए संक्षिप्त संदेश..." class="t-subtle border w-full rounded-xl px-3.5 py-2 text-sm font-medium"></textarea>
             </div>
 
             <div class="sm:col-span-2">
-              <button type="submit" id="alumniSubmitBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-saffron-500 to-amber-500 hover:from-saffron-600 hover:to-amber-600 text-white font-extrabold text-sm shadow-lg transition">
+              <button type="submit" id="alumniSubmitBtn" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-saffron-500 text-white font-extrabold text-sm shadow transition">
                 पंजीकरण सबमिट करें
               </button>
             </div>
           </form>
-          <div id="alumniFormStatus" class="hidden"></div>
+          <div id="alumniFormStatus" class="hidden" aria-live="polite"></div>
         </div>
 
-        <!-- RIGHT COLUMN: Auto-Scrolling Verified Alumni List -->
+        <!-- RIGHT COLUMN: Searchable & Auto-Scrolling Verified Alumni List -->
         <div class="lg:col-span-5 t-surface border rounded-3xl p-6 space-y-4">
-          <div class="flex items-center justify-between border-b t-border pb-3">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b t-border pb-3">
+            <div>
               <h3 class="text-lg font-black">सत्यापित पूर्ववर्ती छात्र</h3>
+              <p id="verifiedAlumniCount" class="text-xs font-bold t-text-muted tabular-nums mt-0.5">0 सत्यापित पूर्व छात्र</p>
             </div>
-            <span id="verifiedAlumniCount" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 text-xs font-extrabold">0 सत्यापित</span>
+            <button type="button" id="alumniScrollToggleBtn" onclick="toggleAlumniAutoScroll()" aria-pressed="false" class="hidden t-subtle border px-3 py-1.5 rounded-xl text-xs font-extrabold hover:border-saffron-500 flex items-center gap-1.5 transition whitespace-nowrap">
+              <i class="ph ph-pause"></i><span>स्क्रॉल रोकें</span>
+            </button>
           </div>
-          <div class="alumni-scroll-viewport relative h-[520px] overflow-hidden rounded-2xl">
-            <div id="alumniScrollTrack" class="space-y-3"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input type="text" id="alumniSearchInput" oninput="setAlumniSearchQuery(this.value)" placeholder="नाम, बैच, पद या शहर खोजें..." class="sm:col-span-7 t-subtle border rounded-xl px-3 py-2 text-xs font-bold" />
+            <select id="alumniStatusFilter" onchange="setAlumniStatusFilter(this.value)" aria-label="सेवा स्थिति फ़िल्टर" class="sm:col-span-5 t-subtle border rounded-xl px-3 py-2 text-xs font-bold">
+              <option value="ALL">सभी स्थितियाँ</option>
+              <option value="SERVING">कार्यरत (Serving)</option>
+              <option value="RETIRED">सेवानिवृत्त (Retired)</option>
+              <option value="BUSINESS">व्यवसाय / स्वरोजगार</option>
+              <option value="HIGHER">उच्च अध्ययन / शोध</option>
+            </select>
           </div>
-          <p class="t-text-muted text-[11px] font-semibold text-center">* केवल विद्यालय प्रशासन द्वारा सत्यापित पूर्व छात्र ही यहाँ प्रदर्शित होते हैं (रोकने के लिए कर्सर ऊपर रखें)</p>
+
+          <div id="alumniScrollViewport" class="alumni-scroll-viewport relative h-[500px] overflow-hidden rounded-2xl">
+            <div id="alumniScrollTrack"></div>
+          </div>
+          <p class="t-text-muted text-[11px] font-semibold text-center">केवल विद्यालय प्रशासन द्वारा सत्यापित पूर्व छात्र ही यहाँ प्रदर्शित होते हैं · गोपनीयता हेतु मोबाइल नंबर सार्वजनिक नहीं किया जाता</p>
         </div>
       </div>
     </div>
@@ -1559,19 +1576,19 @@
   </div>
 
   <!-- Modular JS Scripts -->
-  <script src="js/config.js?v=202609"></script>
-  <script src="js/data.js?v=202609"></script>
-  <script src="js/theme.js?v=202609"></script>
-  <script src="js/navigation.js?v=202609"></script>
-  <script src="js/notices.js?v=202609"></script>
-  <script src="js/teachers.js?v=202609"></script>
-  <script src="js/timetable.js?v=202609"></script>
-  <script src="js/academics.js?v=202609"></script>
-  <script src="js/gallery.js?v=202609"></script>
-  <script src="js/alumni.js?v=202609"></script>
-  <script src="js/integrations.js?v=202609"></script>
-  <script src="js/pwa.js?v=202609"></script>
-  <script src="js/chatbot.js?v=202609"></script>
-  <script src="js/main.js?v=202609"></script>
+  <script src="js/config.js?v=202610"></script>
+  <script src="js/data.js?v=202610"></script>
+  <script src="js/theme.js?v=202610"></script>
+  <script src="js/navigation.js?v=202610"></script>
+  <script src="js/notices.js?v=202610"></script>
+  <script src="js/teachers.js?v=202610"></script>
+  <script src="js/timetable.js?v=202610"></script>
+  <script src="js/academics.js?v=202610"></script>
+  <script src="js/gallery.js?v=202610"></script>
+  <script src="js/alumni.js?v=202610"></script>
+  <script src="js/integrations.js?v=202610"></script>
+  <script src="js/pwa.js?v=202610"></script>
+  <script src="js/chatbot.js?v=202610"></script>
+  <script src="js/main.js?v=202610"></script>
 </body>
 </html>

@@ -225,12 +225,15 @@ function applyCmsPayload(payload) {
     teacherProfilesList = Array.isArray(payload.teachers) ? payload.teachers : [];
   }
 
-  if (Array.isArray(payload.alumni)) {
-  verifiedAlumniList = payload.alumni;
-  if (typeof renderVerifiedAlumniScroller === "function") {
-    renderVerifiedAlumniScroller();
+  const settingsObj = payload.settings && typeof payload.settings === "object" ? payload.settings : {};
+  if (typeof mergeVerifiedAlumniSources === "function") {
+    mergeVerifiedAlumniSources(Array.isArray(payload.alumni) ? payload.alumni : [], settingsObj, []);
+  } else if (Array.isArray(payload.alumni) && typeof verifiedAlumniList !== "undefined") {
+    verifiedAlumniList = payload.alumni;
+    if (typeof renderVerifiedAlumniScroller === "function") {
+      renderVerifiedAlumniScroller();
+    }
   }
-}
 
   if (typeof galleryList !== "undefined") {
     galleryList = Array.isArray(payload.gallery) ? payload.gallery : [];
@@ -279,6 +282,18 @@ async function syncLocalGalleryFallback() {
   } catch (e) {}
 }
 
+async function syncLocalAlumniFallback(primaryAlumni, settingsMap) {
+  if (typeof mergeVerifiedAlumniSources !== "function") return;
+  try {
+    const resp = await fetch("/api/alumni", { cache: "no-store" });
+    if (!resp.ok) return;
+    const json = await resp.json();
+    if (json && json.ok && Array.isArray(json.alumni) && json.alumni.length > 0) {
+      mergeVerifiedAlumniSources(primaryAlumni || [], settingsMap || {}, json.alumni);
+    }
+  } catch (e) {}
+}
+
 async function syncPublicCmsData(forceRefresh = false) {
   if (isCmsLoading) return;
 
@@ -299,6 +314,7 @@ async function syncPublicCmsData(forceRefresh = false) {
   if (!isConfigured) {
     updateSyncStatusBadge("error", "एडमिन CMS सर्वर कॉन्फ़िगर नहीं है");
     syncLocalGalleryFallback();
+    syncLocalAlumniFallback([], {});
     return;
   }
 
@@ -306,6 +322,7 @@ async function syncPublicCmsData(forceRefresh = false) {
     if (!Array.isArray(galleryList) || galleryList.length === 0) {
       syncLocalGalleryFallback();
     }
+    syncLocalAlumniFallback(typeof verifiedAlumniList !== "undefined" ? verifiedAlumniList : [], {});
     return;
   }
 
@@ -327,6 +344,7 @@ async function syncPublicCmsData(forceRefresh = false) {
       if (!Array.isArray(result.data.gallery) || result.data.gallery.length === 0) {
         syncLocalGalleryFallback();
       }
+      syncLocalAlumniFallback(result.data.alumni || [], result.data.settings || {});
       const timeLabel = new Date().toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
       updateSyncStatusBadge("live", `लाइव डेटा जुड़ा हुआ है (${timeLabel})`);
     } else {
@@ -334,6 +352,7 @@ async function syncPublicCmsData(forceRefresh = false) {
     }
   } catch (err) {
     syncLocalGalleryFallback();
+    syncLocalAlumniFallback(typeof verifiedAlumniList !== "undefined" ? verifiedAlumniList : [], {});
     updateSyncStatusBadge(
       "error",
       cachedRaw

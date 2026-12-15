@@ -255,6 +255,14 @@ async function exportAdminDataToExcel(type, rows, defaultFilename) {
     classTeachers: {
       sheetName: "Class_Teachers",
       keys: ["Assignment_ID", "Class", "Stream", "Section", "Class_Teacher_Name", "Academic_Year", "Is_Active"]
+    },
+    alumni: {
+      sheetName: "Alumni",
+      keys: [
+        "Alumni_ID", "Alumni_Name", "Father_Name", "Batch_Year", "Last_Class",
+        "Service_Status", "Post_Held", "Organization", "Current_Location",
+        "Phone", "Email", "School_Record_Ref", "Alumni_Message", "Is_Verified", "Submitted_At"
+      ]
     }
   };
 

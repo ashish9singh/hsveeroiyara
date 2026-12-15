@@ -11,6 +11,7 @@ const ADMIN_MODULE_LABELS = {
   timetable: "समय-सारणी एवं कैलेंडर",
   marks: "डिजिटल अंकपत्र (Marks)",
   gallery: "फोटो गैलरी (Gallery)",
+  alumni: "पूर्ववर्ती छात्र (Alumni)",
   settings: "सेटिंग्स, प्रपत्र एवं पोर्टल",
   users: "प्रशासक खाते एवं पासवर्ड"
 };
@@ -256,6 +257,10 @@ async function loadAdminDashboardData() {
       const finalGallery = galList || [];
       renderAdminGalleryTable(finalGallery, canWrite, canDelete);
       setSidebarCount("sideCountGallery", finalGallery.length);
+    }
+
+    if (typeof loadAndRenderAdminAlumni === "function") {
+      await loadAndRenderAdminAlumni(d.alumni || [], d.settings || {}, canWrite, canDelete);
     }
   } catch (err) {
     showAdminErrorBanner(err.message || "डैशबोर्ड डेटा लोड करने में त्रुटि हुई।");
