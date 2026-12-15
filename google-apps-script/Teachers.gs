@@ -4,9 +4,22 @@
  * ============================================================================
  */
 function getPublicTeachers() {
-  return getSheetObjects("Teachers").filter(function (r) {
-    return r.Is_Active === true || String(r.Is_Active).toUpperCase() === "TRUE";
-  });
+  return getSheetObjects("Teachers")
+    .filter(function (r) {
+      return r.Is_Active === true || String(r.Is_Active).toUpperCase() === "TRUE";
+    })
+    .map(function (r) {
+      // Return ONLY public-safe directory fields (strip private Mobile & Email)
+      return {
+        Teacher_ID: r.Teacher_ID || "",
+        Teacher_Name: r.Teacher_Name || "",
+        Designation: r.Designation || "",
+        Subject: r.Subject || "",
+        Qualification: r.Qualification || "",
+        Photo_URL: r.Photo_URL || "",
+        Is_Active: true
+      };
+    });
 }
 
 function getPublicClassTeachers() {

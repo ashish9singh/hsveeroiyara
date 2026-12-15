@@ -111,21 +111,27 @@ window.addEventListener("DOMContentLoaded", () => {
   initReportCardPortal();
   if (typeof initPwaFeatures === "function") initPwaFeatures();
 
-  applyWebsiteSettingsToDom({});
-  renderHomepagePinnedNotices();
-  renderNoticesGrid();
-  if (typeof populateDynamicClassSelectors === "function") populateDynamicClassSelectors();
-  if (typeof renderFacultyProfilesGrid === "function") renderFacultyProfilesGrid();
-  renderDirectoryTable();
-  if (typeof renderGalleryGrid === "function") renderGalleryGrid();
-  renderFormsSection();
-  renderWebPortals();
-  renderSyllabusCards();
-  renderAcademicCalendar();
   if (typeof initAlumniRegistrationForm === "function") initAlumniRegistrationForm();
-  if (typeof renderVerifiedAlumniScroller === "function") renderVerifiedAlumniScroller();
+  renderSyllabusCards();
 
-  // Sync live CMS data from Google Sheets and schedule periodic refresh
+  // Only run blank-default initial render if no cached CMS payload exists yet
+  // (avoids painting every section twice on repeat visits)
+  const hasCachedBundle = Boolean(localStorage.getItem(APP_CONFIG.storageKeys.cmsCache));
+  if (!hasCachedBundle) {
+    applyWebsiteSettingsToDom({});
+    renderHomepagePinnedNotices();
+    renderNoticesGrid();
+    if (typeof populateDynamicClassSelectors === "function") populateDynamicClassSelectors();
+    if (typeof renderFacultyProfilesGrid === "function") renderFacultyProfilesGrid();
+    renderDirectoryTable();
+    if (typeof renderGalleryGrid === "function") renderGalleryGrid();
+    renderFormsSection();
+    renderWebPortals();
+    renderAcademicCalendar();
+    if (typeof renderVerifiedAlumniScroller === "function") renderVerifiedAlumniScroller();
+  }
+
+  // Sync live CMS data from fast proxy / Google Sheets and schedule periodic refresh
   syncPublicCmsData(false);
   setInterval(() => syncPublicCmsData(true), APP_CONFIG.autoRefreshIntervalMs);
 

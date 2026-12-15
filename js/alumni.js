@@ -248,6 +248,14 @@ function initAlumniRegistrationForm() {
       statusBox.classList.remove("hidden");
     };
 
+    const hpVal = String(document.getElementById("almWebsiteHp")?.value || "").trim();
+    if (hpVal) {
+      form.reset();
+      if (msgCountEl) msgCountEl.textContent = "0 / 220";
+      showStatus("success", "✓ धन्यवाद! आपका पूर्ववर्ती छात्र विवरण सुरक्षित रूप से प्राप्त हो गया है। विद्यालय प्रशासन द्वारा सत्यापन के बाद आपका नाम सूची में प्रकाशित किया जाएगा।");
+      return;
+    }
+
     const name = String(document.getElementById("almName")?.value || "").trim();
     const father = String(document.getElementById("almFather")?.value || "").trim();
     const batchRaw = String(document.getElementById("almBatch")?.value || "").trim();
@@ -275,6 +283,7 @@ function initAlumniRegistrationForm() {
     }
 
     const record = {
+      _hp: hpVal,
       Alumni_Name: name,
       Father_Name: father,
       Batch_Year: String(batchNum),

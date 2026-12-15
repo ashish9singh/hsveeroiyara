@@ -34,6 +34,19 @@ function invalidatePublicCmsCache() {
   try {
     localStorage.removeItem(APP_CONFIG.storageKeys.cmsCache);
     localStorage.removeItem(APP_CONFIG.storageKeys.cmsCacheTimestamp);
+    const session = getStoredAdminSession();
+    if (
+      session &&
+      session.token &&
+      typeof window !== "undefined" &&
+      window.location &&
+      !window.location.hostname.endsWith("github.io")
+    ) {
+      fetch("/api/cms-cache/invalidate", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${session.token}` }
+      }).catch(() => {});
+    }
   } catch (e) {}
 }
 

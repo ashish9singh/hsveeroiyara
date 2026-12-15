@@ -141,7 +141,22 @@ function applyWebsiteSettingsToDom(settingsMap) {
       ? OFFICIAL_PORTAL_URLS[key]
       : (frame.getAttribute("data-default-src") || "");
     const cleaned = safeUrl(hasVal ? rawVal : fallbackUrl, "");
-    if (cleaned && frame.getAttribute("data-loaded-src") !== cleaned) {
+    if (!cleaned) return;
+
+    const shouldDefer = frame.getAttribute("data-defer-iframe") === "1";
+    const parentView = frame.closest(".page-view");
+    const isHiddenView = Boolean(parentView && !parentView.classList.contains("active"));
+
+    if (shouldDefer && isHiddenView) {
+      frame.dataset.pendingSrc = cleaned;
+      return;
+    }
+
+    if (frame.getAttribute("data-loaded-src") !== cleaned) {
+      if (frame.id === "filoPortalIframe" && frame.dataset.loadBound !== "1") {
+        frame.dataset.loadBound = "1";
+        frame.addEventListener("load", handleFiloIframeLoaded);
+      }
       frame.setAttribute("data-loaded-src", cleaned);
       frame.src = cleaned;
     }
@@ -294,17 +309,77 @@ async function syncLocalAlumniFallback(primaryAlumni, settingsMap) {
   } catch (e) {}
 }
 
+function hydrateActiveViewIframes(viewEl) {
+  if (!viewEl) return;
+  viewEl.querySelectorAll("iframe[data-defer-iframe='1']").forEach((frame) => {
+    const targetSrc = frame.dataset.pendingSrc || frame.getAttribute("data-default-src") || "";
+    const cleaned = safeUrl(targetSrc, "");
+    if (cleaned && frame.getAttribute("data-loaded-src") !== cleaned) {
+      if (frame.id === "filoPortalIframe" && frame.dataset.loadBound !== "1") {
+        frame.dataset.loadBound = "1";
+        frame.addEventListener("load", handleFiloIframeLoaded);
+      }
+      frame.setAttribute("data-loaded-src", cleaned);
+      frame.src = cleaned;
+    }
+  });
+}
+
+async function fetchPublicCmsBundleFast(apiUrl, forceRefresh) {
+  const fetchWithTimeout = async (url, timeoutMs) => {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const resp = await fetch(url, {
+        method: "GET",
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const contentType = resp.headers.get("content-type") || "";
+      if (!contentType.includes("json")) throw new Error("Non-JSON response");
+      return await resp.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  };
+
+  // 1. Prefer same-origin fast Node in-memory SWR proxy (~10-25ms) when available
+  const canUseLocalProxy = typeof window !== "undefined" &&
+    window.location &&
+    /^https?:$/i.test(window.location.protocol) &&
+    !window.location.hostname.endsWith("github.io");
+
+  if (canUseLocalProxy) {
+    try {
+      const proxyUrl = forceRefresh ? `/api/cms-bundle?refresh=1&_t=${Date.now()}` : `/api/cms-bundle`;
+      const proxyJson = await fetchWithTimeout(proxyUrl, forceRefresh ? 15000 : 8000);
+      if (proxyJson && proxyJson.ok && proxyJson.data) {
+        return proxyJson;
+      }
+    } catch (proxyErr) {
+      // Fall through silently to direct Google Apps Script
+    }
+  }
+
+  // 2. Direct Google Apps Script fetch (works on GitHub Pages & everywhere)
+  const gasUrl = forceRefresh
+    ? `${apiUrl}?action=getPublicBundle&nocache=1&_t=${Date.now()}`
+    : `${apiUrl}?action=getPublicBundle`;
+  return await fetchWithTimeout(gasUrl, 16000);
+}
+
 async function syncPublicCmsData(forceRefresh = false) {
   if (isCmsLoading) return;
 
   const apiUrl = APP_CONFIG.googleAppsScriptUrl;
   const isConfigured = apiUrl && !apiUrl.includes("REPLACE_WITH_DEPLOYED");
 
-  // Load cached CMS bundle immediately if available
+  // Load cached CMS bundle immediately (instant zero-wait render)
   const cachedRaw = localStorage.getItem(APP_CONFIG.storageKeys.cmsCache);
   const cachedTs = Number(localStorage.getItem(APP_CONFIG.storageKeys.cmsCacheTimestamp) || 0);
   let cachedSettings = {};
-  if (cachedRaw) {
+  if (cachedRaw && !forceRefresh) {
     try {
       const cachedParsed = JSON.parse(cachedRaw);
       cachedSettings = cachedParsed && typeof cachedParsed.settings === "object" ? cachedParsed.settings : {};
@@ -330,20 +405,21 @@ async function syncPublicCmsData(forceRefresh = false) {
   }
 
   isCmsLoading = true;
-  updateSyncStatusBadge("cached", "लाइव डेटा लोड हो रहा है...");
+  if (!cachedRaw || forceRefresh) {
+    updateSyncStatusBadge("cached", "लाइव डेटा लोड हो रहा है...");
+  }
 
   try {
-    const response = await fetch(`${apiUrl}?action=getPublicBundle&_t=${Date.now()}`, {
-      method: "GET",
-      cache: "no-store"
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const result = await response.json();
+    const result = await fetchPublicCmsBundleFast(apiUrl, forceRefresh);
 
     if (result && result.ok && result.data) {
-      localStorage.setItem(APP_CONFIG.storageKeys.cmsCache, JSON.stringify(result.data));
+      const serialized = JSON.stringify(result.data);
+      const unchanged = Boolean(cachedRaw && serialized === cachedRaw && !forceRefresh);
+      localStorage.setItem(APP_CONFIG.storageKeys.cmsCache, serialized);
       localStorage.setItem(APP_CONFIG.storageKeys.cmsCacheTimestamp, String(Date.now()));
-      applyCmsPayload(result.data);
+      if (!unchanged) {
+        applyCmsPayload(result.data);
+      }
       if (!Array.isArray(result.data.gallery) || result.data.gallery.length === 0) {
         syncLocalGalleryFallback();
       }
@@ -454,6 +530,9 @@ function initApaarSearchForm() {
 }
 
 function handleFiloIframeLoaded() {
+  const frame = document.getElementById("filoPortalIframe");
+  const src = frame ? String(frame.getAttribute("src") || "").trim() : "";
+  if (!src || src === "about:blank") return;
   const loader = document.getElementById("filoIframeLoader");
   if (loader) loader.classList.add("hidden");
 }
@@ -462,9 +541,14 @@ function reloadFiloPortalIframe() {
   const frame = document.getElementById("filoPortalIframe");
   const loader = document.getElementById("filoIframeLoader");
   if (!frame) return;
+  if (frame.dataset.loadBound !== "1") {
+    frame.dataset.loadBound = "1";
+    frame.addEventListener("load", handleFiloIframeLoaded);
+  }
   if (loader) loader.classList.remove("hidden");
-  const current = frame.getAttribute("data-loaded-src") || frame.src;
-  if (current) {
+  const current = frame.getAttribute("data-loaded-src") || frame.dataset.pendingSrc || frame.getAttribute("data-default-src") || frame.src;
+  if (current && current !== "about:blank") {
+    frame.setAttribute("data-loaded-src", current);
     frame.src = current;
   }
 }

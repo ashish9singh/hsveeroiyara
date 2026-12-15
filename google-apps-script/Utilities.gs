@@ -5,6 +5,10 @@
  */
 const SPREADSHEET_ID = "1kgWPMbv5sD4oFM8LK4xKIDx609J52gOiSTyJSxbIQtA";
 const LEGACY_APAAR_SPREADSHEET_ID = "1cjcqNGr7nDOP29VLc8EacRBaQx1o3ve60xZVJCMVt1M";
+const PUBLIC_BUNDLE_CACHE_KEY = "SVN_PUBLIC_BUNDLE_JSON_V1";
+const PUBLIC_BUNDLE_CACHE_TTL_SEC = 300; // 5 minutes server-side ScriptCache
+
+let _CACHED_CMS_SS = null;
 
 function jsonResponse(obj) {
   return ContentService
@@ -12,11 +16,37 @@ function jsonResponse(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function getCmsSpreadsheet() {
-  if (!SPREADSHEET_ID || SPREADSHEET_ID.indexOf("REPLACE_WITH") === 0) {
-    return SpreadsheetApp.getActiveSpreadsheet();
+function getCachedPublicBundleJson() {
+  try {
+    return CacheService.getScriptCache().get(PUBLIC_BUNDLE_CACHE_KEY) || null;
+  } catch (e) {
+    return null;
   }
-  return SpreadsheetApp.openById(SPREADSHEET_ID);
+}
+
+function setCachedPublicBundleJson(jsonStr) {
+  try {
+    // Apps Script CacheService limit is 100 KB per value
+    if (jsonStr && jsonStr.length < 95000) {
+      CacheService.getScriptCache().put(PUBLIC_BUNDLE_CACHE_KEY, jsonStr, PUBLIC_BUNDLE_CACHE_TTL_SEC);
+    }
+  } catch (e) {}
+}
+
+function invalidatePublicBundleCache() {
+  try {
+    CacheService.getScriptCache().remove(PUBLIC_BUNDLE_CACHE_KEY);
+  } catch (e) {}
+}
+
+function getCmsSpreadsheet() {
+  if (_CACHED_CMS_SS) return _CACHED_CMS_SS;
+  if (!SPREADSHEET_ID || SPREADSHEET_ID.indexOf("REPLACE_WITH") === 0) {
+    _CACHED_CMS_SS = SpreadsheetApp.getActiveSpreadsheet();
+  } else {
+    _CACHED_CMS_SS = SpreadsheetApp.openById(SPREADSHEET_ID);
+  }
+  return _CACHED_CMS_SS;
 }
 
 function generateUniqueId(prefix) {
@@ -29,8 +59,10 @@ function getSheetObjects(sheetName) {
   const ss = getCmsSpreadsheet();
   const sheet = ss.getSheetByName(sheetName);
   if (!sheet) return [];
-  const data = sheet.getDataRange().getValues();
-  if (data.length < 2) return [];
+  const lastRow = sheet.getLastRow();
+  const lastCol = sheet.getLastColumn();
+  if (lastRow < 2 || lastCol < 1) return [];
+  const data = sheet.getRange(1, 1, lastRow, lastCol).getValues();
   const headers = data[0].map(function (h) { return String(h).trim(); });
   return data.slice(1).map(function (row) {
     const obj = {};

@@ -81,14 +81,27 @@ function getAllAlumniForAdmin() {
   return getSheetObjects(ALUMNI_SHEET_NAME).reverse();
 }
 
+// Neutralizes spreadsheet formula injection prefixes (=, +, -, @, tab, cr)
+function sanitizeAlumniCell(val, maxLen) {
+  let str = String(val === undefined || val === null ? "" : val).trim();
+  while (str.length > 0 && /^[=+\-@\t\r]/.test(str)) {
+    str = str.slice(1).trim();
+  }
+  return maxLen ? str.slice(0, maxLen) : str;
+}
+
 function handleSubmitAlumni(record) {
   if (!record || typeof record !== "object") {
     throw new Error("पूर्ववर्ती छात्र विवरण रिक्त है।");
   }
-  const name = String(record.Alumni_Name || "").trim();
-  const father = String(record.Father_Name || "").trim();
+  // Anti-spam honeypot: silently accept & discard bot submissions
+  if (String(record._hp || record.website || "").trim()) {
+    return jsonResponse({ ok: true, id: "ALM-FILTERED" });
+  }
+  const name = sanitizeAlumniCell(record.Alumni_Name, 120);
+  const father = sanitizeAlumniCell(record.Father_Name, 120);
   const batch = String(record.Batch_Year || "").trim();
-  const post = String(record.Post_Held || "").trim();
+  const post = sanitizeAlumniCell(record.Post_Held, 140);
   const phone = String(record.Phone || "").replace(/\D/g, "").slice(-10);
 
   if (!name || !batch || !post || !phone) {
@@ -106,18 +119,18 @@ function handleSubmitAlumni(record) {
   const nowStr = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss");
   const newRecord = {
     Alumni_ID: "",
-    Alumni_Name: name.slice(0, 120),
-    Father_Name: father.slice(0, 120),
+    Alumni_Name: name,
+    Father_Name: father,
     Batch_Year: String(batchNum),
-    Last_Class: String(record.Last_Class || "कक्षा 10वीं (Matric)").trim().slice(0, 80),
-    Service_Status: String(record.Service_Status || "Currently Serving").trim().slice(0, 80),
-    Post_Held: post.slice(0, 140),
-    Organization: String(record.Organization || "").trim().slice(0, 140),
-    Current_Location: String(record.Current_Location || "").trim().slice(0, 120),
+    Last_Class: sanitizeAlumniCell(record.Last_Class || "कक्षा 10वीं (Matric)", 80),
+    Service_Status: sanitizeAlumniCell(record.Service_Status || "Currently Serving", 80),
+    Post_Held: post,
+    Organization: sanitizeAlumniCell(record.Organization, 140),
+    Current_Location: sanitizeAlumniCell(record.Current_Location, 120),
     Phone: phone,
-    Email: String(record.Email || "").trim().slice(0, 120),
-    School_Record_Ref: String(record.School_Record_Ref || "").trim().slice(0, 80),
-    Alumni_Message: String(record.Alumni_Message || "").trim().slice(0, 240),
+    Email: sanitizeAlumniCell(record.Email, 120),
+    School_Record_Ref: sanitizeAlumniCell(record.School_Record_Ref, 80),
+    Alumni_Message: sanitizeAlumniCell(record.Alumni_Message, 240),
     Is_Verified: false, // Always FALSE until approved by School Admin
     Verified_By: "",
     Submitted_Date: nowStr,
@@ -135,7 +148,7 @@ function handleSubmitAlumniRegistration(record) {
 }
 
 function handleUpsertAlumni(session, record) {
-  if (!record || !String(record.Alumni_Name || "").trim()) {
+  if (!record || !sanitizeAlumniCell(record.Alumni_Name, 120)) {
     throw new Error("पूर्ववर्ती छात्र का नाम अनिवार्य है।");
   }
   ensureAlumniSheet();
@@ -143,19 +156,19 @@ function handleUpsertAlumni(session, record) {
   const nowStr = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss");
   const submittedStamp = String(record.Submitted_Date || record.Submitted_At || nowStr).trim();
   const cleanRecord = {
-    Alumni_ID: String(record.Alumni_ID || "").trim(),
-    Alumni_Name: String(record.Alumni_Name || "").trim().slice(0, 120),
-    Father_Name: String(record.Father_Name || "").trim().slice(0, 120),
-    Batch_Year: String(record.Batch_Year || "").trim().slice(0, 10),
-    Last_Class: String(record.Last_Class || "कक्षा 10वीं (Matric)").trim().slice(0, 80),
-    Service_Status: String(record.Service_Status || "Currently Serving").trim().slice(0, 80),
-    Post_Held: String(record.Post_Held || "").trim().slice(0, 140),
-    Organization: String(record.Organization || "").trim().slice(0, 140),
-    Current_Location: String(record.Current_Location || "").trim().slice(0, 120),
-    Phone: String(record.Phone || "").trim().slice(0, 20),
-    Email: String(record.Email || "").trim().slice(0, 120),
-    School_Record_Ref: String(record.School_Record_Ref || "").trim().slice(0, 80),
-    Alumni_Message: String(record.Alumni_Message || "").trim().slice(0, 240),
+    Alumni_ID: sanitizeAlumniCell(record.Alumni_ID, 40),
+    Alumni_Name: sanitizeAlumniCell(record.Alumni_Name, 120),
+    Father_Name: sanitizeAlumniCell(record.Father_Name, 120),
+    Batch_Year: sanitizeAlumniCell(record.Batch_Year, 10),
+    Last_Class: sanitizeAlumniCell(record.Last_Class || "कक्षा 10वीं (Matric)", 80),
+    Service_Status: sanitizeAlumniCell(record.Service_Status || "Currently Serving", 80),
+    Post_Held: sanitizeAlumniCell(record.Post_Held, 140),
+    Organization: sanitizeAlumniCell(record.Organization, 140),
+    Current_Location: sanitizeAlumniCell(record.Current_Location, 120),
+    Phone: sanitizeAlumniCell(record.Phone, 20),
+    Email: sanitizeAlumniCell(record.Email, 120),
+    School_Record_Ref: sanitizeAlumniCell(record.School_Record_Ref, 80),
+    Alumni_Message: sanitizeAlumniCell(record.Alumni_Message, 240),
     Is_Verified: verified,
     Verified_By: verified ? (record.Verified_By || session.adminId || session.username || "") : "",
     Submitted_Date: submittedStamp,

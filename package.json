@@ -11,6 +11,7 @@
     "lint": "for f in server.js js/*.js admin/js/*.js; do node --check \"$f\" || exit 1; done"
   },
   "dependencies": {
+    "compression": "^1.8.2",
     "exceljs": "^4.4.0",
     "express": "^5.3.0",
     "qrcode": "^1.5.4"

@@ -25,6 +25,69 @@ function handleUpdateSetting(session, key, value) {
   return jsonResponse({ ok: true });
 }
 
+function handleBatchUpdateSettings(session, updates) {
+  if (!Array.isArray(updates) || updates.length === 0) {
+    return jsonResponse({ ok: true, count: 0 });
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const ss = getCmsSpreadsheet();
+    let sheet = ss.getSheetByName("Website_Settings");
+    if (!sheet) {
+      sheet = ss.insertSheet("Website_Settings");
+      sheet.getRange(1, 1, 1, 2).setValues([["Setting_Key", "Setting_Value"]]);
+      sheet.setFrozenRows(1);
+    }
+    const lastRow = sheet.getLastRow();
+    const lastCol = Math.max(sheet.getLastColumn(), 2);
+    const data = lastRow > 0 ? sheet.getRange(1, 1, lastRow, lastCol).getValues() : [["Setting_Key", "Setting_Value"]];
+    const headers = data[0].map(function (h) { return String(h).trim(); });
+    const keyIdx = headers.indexOf("Setting_Key");
+    const valIdx = headers.indexOf("Setting_Value");
+    if (keyIdx === -1 || valIdx === -1) {
+      throw new Error("Website_Settings sheet missing Setting_Key / Setting_Value headers");
+    }
+
+    const rowMap = {};
+    for (let r = 1; r < data.length; r++) {
+      const k = String(data[r][keyIdx] || "").trim();
+      if (k) rowMap[k] = r;
+    }
+
+    const newRows = [];
+    let appliedCount = 0;
+    updates.forEach(function (item) {
+      if (!item) return;
+      const cleanKey = String(item.key || "").trim();
+      if (!cleanKey) return;
+      const val = item.value !== undefined && item.value !== null ? item.value : "";
+      if (rowMap[cleanKey] !== undefined) {
+        data[rowMap[cleanKey]][valIdx] = val;
+      } else {
+        const freshRow = headers.map(function () { return ""; });
+        freshRow[keyIdx] = cleanKey;
+        freshRow[valIdx] = val;
+        rowMap[cleanKey] = data.length + newRows.length;
+        newRows.push(freshRow);
+      }
+      appliedCount++;
+    });
+
+    if (data.length > 1) {
+      sheet.getRange(1, 1, data.length, lastCol).setValues(data);
+    }
+    if (newRows.length > 0) {
+      sheet.getRange(data.length + 1, 1, newRows.length, lastCol).setValues(newRows);
+    }
+
+    appendActivityLog(session.adminId, "BATCH_UPDATE_SETTINGS", "Website_Settings", String(appliedCount) + "_KEYS", "SUCCESS");
+    return jsonResponse({ ok: true, count: appliedCount });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function handleDeleteSetting(session, key) {
   const cleanKey = String(key || "").trim();
   if (!cleanKey) throw new Error("Setting key missing");

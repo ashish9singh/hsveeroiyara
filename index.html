@@ -19,9 +19,14 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preload" as="image" href="src/assets/images/campus_hero_banner_1797118121805.jpg" fetchpriority="high" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
 
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -42,13 +47,13 @@
   </script>
 
   <!-- Modular CSS Architecture -->
-  <link rel="stylesheet" href="css/variables.css?v=202610" />
-  <link rel="stylesheet" href="css/base.css?v=202610" />
-  <link rel="stylesheet" href="css/layout.css?v=202610" />
-  <link rel="stylesheet" href="css/components.css?v=202610" />
-  <link rel="stylesheet" href="css/animations.css?v=202610" />
-  <link rel="stylesheet" href="css/responsive.css?v=202610" />
-  <link rel="stylesheet" href="css/print.css?v=202610" />
+  <link rel="stylesheet" href="css/variables.css?v=202613" />
+  <link rel="stylesheet" href="css/base.css?v=202613" />
+  <link rel="stylesheet" href="css/layout.css?v=202613" />
+  <link rel="stylesheet" href="css/components.css?v=202613" />
+  <link rel="stylesheet" href="css/animations.css?v=202613" />
+  <link rel="stylesheet" href="css/responsive.css?v=202613" />
+  <link rel="stylesheet" href="css/print.css?v=202613" media="print" />
 </head>
 
 <body class="antialiased selection:bg-saffron-500 selection:text-white">
@@ -369,6 +374,8 @@
                   src="src/assets/images/campus_hero_banner_1797118121805.jpg"
                   alt="सरस्वती विद्या निकेतन / राजकीयकृत उच्च विद्यालय वीर ओइयारा परिसर"
                   referrerpolicy="no-referrer"
+                  fetchpriority="high"
+                  decoding="async"
                   class="w-full h-full object-cover"
                   onerror="this.style.display='none'"
                 />
@@ -488,6 +495,7 @@
                   alt="डिजिटल स्मार्ट क्लासरूम और इंटरैक्टिव बोर्ड शिक्षण"
                   referrerpolicy="no-referrer"
                   loading="lazy"
+                  decoding="async"
                   class="w-full h-full object-cover"
                   onerror="this.style.display='none'"
                 />
@@ -517,6 +525,7 @@
                   alt="विद्यालय पुस्तकालय एवं विज्ञान प्रयोगशाला अध्ययन कक्ष"
                   referrerpolicy="no-referrer"
                   loading="lazy"
+                  decoding="async"
                   class="w-full h-full object-cover"
                   onerror="this.style.display='none'"
                 />
@@ -639,6 +648,8 @@
                 data-fallback-hide=".principal-icon-fallback"
                 alt="प्रधानाध्यापक / प्राचार्य फ़ोटो"
                 referrerpolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 class="hidden w-full h-full object-cover"
                 onerror="this.classList.add('hidden'); this.parentElement?.querySelector('.principal-icon-fallback')?.classList.remove('hidden');"
               />
@@ -849,6 +860,7 @@
           </div>
 
           <form id="alumniRegistrationForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input type="text" id="almWebsiteHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
             <div>
               <label for="almName" class="block text-xs font-extrabold mb-1">पूरा नाम (Full Name) *</label>
               <input type="text" id="almName" required placeholder="उदाहरण: श्री राम प्रवेश सिंह" class="t-subtle border w-full rounded-xl px-3.5 py-2.5 text-sm font-bold" />
@@ -1412,13 +1424,13 @@
           <iframe
             id="filoPortalIframe"
             data-setting-iframe="filoPortalUrl"
-            src="https://script.google.com/macros/s/AKfycbx2KTS5nD3ZwNTVSJon7-YNguJlYHYsPzhJSGjJh6Rf8ZzAdUeVnFrssixdv71u3JUwjQ/exec"
+            data-defer-iframe="1"
+            data-default-src="https://script.google.com/macros/s/AKfycbx2KTS5nD3ZwNTVSJon7-YNguJlYHYsPzhJSGjJh6Rf8ZzAdUeVnFrssixdv71u3JUwjQ/exec"
             title="Filo ऐप छात्र अध्ययन सहायता पोर्टल"
             class="w-full h-[560px] sm:h-[640px] border-0 bg-white relative z-20"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
             allow="clipboard-read; clipboard-write"
-            onload="handleFiloIframeLoaded()"
           ></iframe>
         </div>
 
@@ -1576,19 +1588,19 @@
   </div>
 
   <!-- Modular JS Scripts -->
-  <script src="js/config.js?v=202611"></script>
-  <script src="js/data.js?v=202610"></script>
-  <script src="js/theme.js?v=202610"></script>
-  <script src="js/navigation.js?v=202610"></script>
-  <script src="js/notices.js?v=202610"></script>
-  <script src="js/teachers.js?v=202610"></script>
-  <script src="js/timetable.js?v=202610"></script>
-  <script src="js/academics.js?v=202610"></script>
-  <script src="js/gallery.js?v=202610"></script>
-  <script src="js/alumni.js?v=202610"></script>
-  <script src="js/integrations.js?v=202610"></script>
-  <script src="js/pwa.js?v=202610"></script>
-  <script src="js/chatbot.js?v=202610"></script>
-  <script src="js/main.js?v=202610"></script>
+  <script src="js/config.js?v=202613"></script>
+  <script src="js/data.js?v=202613"></script>
+  <script src="js/theme.js?v=202613"></script>
+  <script src="js/navigation.js?v=202613"></script>
+  <script src="js/notices.js?v=202613"></script>
+  <script src="js/teachers.js?v=202613"></script>
+  <script src="js/timetable.js?v=202613"></script>
+  <script src="js/academics.js?v=202613"></script>
+  <script src="js/gallery.js?v=202613"></script>
+  <script src="js/alumni.js?v=202613"></script>
+  <script src="js/integrations.js?v=202613"></script>
+  <script src="js/pwa.js?v=202613"></script>
+  <script src="js/chatbot.js?v=202613"></script>
+  <script src="js/main.js?v=202613"></script>
 </body>
 </html>

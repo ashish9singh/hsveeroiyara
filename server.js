@@ -1,4 +1,5 @@
 const express = require('express');
+const compression = require('compression');
 const path = require('path');
 const fs = require('fs');
 const ExcelJS = require('exceljs');
@@ -10,8 +11,64 @@ const HOST = '0.0.0.0';
 const ROOT_DIR = __dirname;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 
+app.set('trust proxy', 1);
 app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  next();
+});
+app.use(compression({ threshold: 1024 }));
 app.use(express.json({ limit: '7mb' }));
+
+// Sliding-window in-memory rate limiter for abuse-sensitive public routes
+function createRateLimiter({ windowMs, max, message }) {
+  const buckets = new Map();
+  return (req, res, next) => {
+    const now = Date.now();
+    const rawIp = String(req.ip || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+    const key = rawIp || 'unknown';
+    const recent = (buckets.get(key) || []).filter((ts) => now - ts < windowMs);
+    if (recent.length >= max) {
+      const retryAfterSec = Math.max(1, Math.ceil((windowMs - (now - recent[0])) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      return res.status(429).json({
+        ok: false,
+        error: message || 'बहुत अधिक अनुरोध भेजे गए हैं। कृपया कुछ समय बाद पुनः प्रयास करें।'
+      });
+    }
+    recent.push(now);
+    buckets.set(key, recent);
+    if (buckets.size > 1000) {
+      for (const [k, list] of buckets.entries()) {
+        if (!list.length || now - list[list.length - 1] >= windowMs) {
+          buckets.delete(k);
+        }
+      }
+    }
+    return next();
+  };
+}
+
+const alumniSubmitLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: 'आपने हाल ही में कई पंजीकरण अनुरोध भेजे हैं। कृपया 15 मिनट बाद पुनः प्रयास करें।'
+});
+
+const marksLookupLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  message: 'अधिक प्रयासों के कारण परिणाम खोज अस्थायी रूप से सीमित है। कृपया कुछ मिनट बाद पुनः प्रयास करें।'
+});
+
+const marksQrLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 60,
+  message: 'QR जनरेशन सीमा पार हो गई है। कृपया 1 मिनट बाद पुनः प्रयास करें।'
+});
 
 // ============================================================================
 // Constants & Helpers for Students_Marks Excel Template, Parsing & Sync Store
@@ -773,7 +830,7 @@ app.post('/api/parse-marks-excel', async (req, res) => {
 });
 
 // 4. Public Student Marksheet Lookup (Server-side match only; never exposes full student list)
-app.post('/api/marks/lookup', (req, res) => {
+app.post('/api/marks/lookup', marksLookupLimiter, (req, res) => {
   const cleanName = sanitizeSpreadsheetText(req.body?.studentName, 100).toUpperCase();
   const cleanPin = String(req.body?.verificationCode ?? '').replace(/\D/g, '').slice(-4);
   if (!cleanName || cleanPin.length !== 4) {
@@ -844,8 +901,11 @@ app.delete('/api/marks/:id', async (req, res) => {
 });
 
 // 6. Scannable Marksheet Verification QR Code (SVG)
-app.get('/api/marks/qr', async (req, res) => {
+app.get('/api/marks/qr', marksQrLimiter, async (req, res) => {
   try {
+    if (String(req.originalUrl || '').length > 512 || String(req.query.text || '').length > 512) {
+      return res.status(400).json({ ok: false, error: 'QR पैरामीटर बहुत लंबा है।' });
+    }
     const name = sanitizeSpreadsheetText(req.query.name, 60).toUpperCase() || 'STUDENT';
     const roll = sanitizeSpreadsheetText(req.query.roll, 16) || 'NA';
     const cls = sanitizeSpreadsheetText(req.query.cls, 24) || 'IX';
@@ -1076,8 +1136,12 @@ app.get('/api/alumni', (req, res) => {
   res.json({ ok: true, alumni: verified });
 });
 
-app.post('/api/alumni/submit', (req, res) => {
+app.post('/api/alumni/submit', alumniSubmitLimiter, (req, res) => {
   const rec = (req.body && req.body.record) || req.body || {};
+  // Anti-spam honeypot: silently accept & discard bot submissions without persisting
+  if (String(rec._hp || rec.website || '').trim()) {
+    return res.json({ ok: true, id: 'ALM-FILTERED' });
+  }
   const name = sanitizeSpreadsheetText(rec.Alumni_Name, 120);
   const father = sanitizeSpreadsheetText(rec.Father_Name, 120);
   const batchNum = Number(String(rec.Batch_Year || '').trim());
@@ -1179,10 +1243,142 @@ app.delete('/api/admin/alumni/:id', async (req, res) => {
 });
 
 // ============================================================================
+// High-Speed In-Memory Stale-While-Revalidate Google Sheets CMS Proxy Cache
+// ============================================================================
+const CMS_BUNDLE_FRESH_MS = 3 * 60 * 1000; // 3 minutes fresh
+const CMS_BUNDLE_STALE_MS = 30 * 60 * 1000; // 30 minutes serve-stale window
+const CMS_FORCE_REFRESH_COOLDOWN_MS = 15 * 1000; // 15s global cooldown on public ?refresh=1
+const cmsBundleCache = {
+  payload: null,
+  fetchedAt: 0,
+  lastForcedAt: 0,
+  inflight: null
+};
+
+function sanitizePublicCmsPayload(json) {
+  if (!json || !json.data || typeof json.data !== 'object') return json;
+  if (Array.isArray(json.data.teachers)) {
+    json.data.teachers = json.data.teachers.map((t) => {
+      if (!t || typeof t !== 'object') return t;
+      return {
+        Teacher_ID: t.Teacher_ID || '',
+        Teacher_Name: t.Teacher_Name || '',
+        Designation: t.Designation || '',
+        Subject: t.Subject || '',
+        Qualification: t.Qualification || '',
+        Photo_URL: t.Photo_URL || '',
+        Is_Active: t.Is_Active
+      };
+    });
+  }
+  return json;
+}
+
+async function fetchFreshCmsBundleFromGas(forceNoCache = false) {
+  if (!forceNoCache && cmsBundleCache.inflight) {
+    return cmsBundleCache.inflight;
+  }
+  const appsScriptUrl = getConfiguredAppsScriptUrl();
+  if (!appsScriptUrl) {
+    throw new Error('Google Apps Script URL not configured');
+  }
+
+  const task = (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const qs = forceNoCache
+        ? `?action=getPublicBundle&nocache=1&_t=${Date.now()}`
+        : `?action=getPublicBundle&_t=${Date.now()}`;
+      const resp = await fetch(`${appsScriptUrl}${qs}`, {
+        method: 'GET',
+        cache: 'no-store',
+        signal: controller.signal
+      });
+      if (!resp.ok) throw new Error(`Apps Script HTTP ${resp.status}`);
+      const rawJson = await resp.json();
+      if (!rawJson || !rawJson.ok || !rawJson.data) {
+        throw new Error((rawJson && rawJson.error) || 'Invalid Apps Script response');
+      }
+      const json = sanitizePublicCmsPayload(rawJson);
+      cmsBundleCache.payload = json;
+      cmsBundleCache.fetchedAt = Date.now();
+      return json;
+    } finally {
+      clearTimeout(timer);
+      if (cmsBundleCache.inflight === task) {
+        cmsBundleCache.inflight = null;
+      }
+    }
+  })();
+
+  cmsBundleCache.inflight = task;
+  return task;
+}
+
+app.get('/api/cms-bundle', async (req, res) => {
+  const wantsForceRefresh = req.query.refresh === '1' || req.query.nocache === '1';
+  const now = Date.now();
+  const age = now - cmsBundleCache.fetchedAt;
+  const hasCache = Boolean(cmsBundleCache.payload);
+
+  // Throttle public ?refresh=1 calls to prevent upstream Apps Script quota exhaustion
+  let forceRefresh = wantsForceRefresh;
+  if (wantsForceRefresh && hasCache) {
+    const authMatch = String(req.headers.authorization || '').match(/^Bearer\s+([A-Za-z0-9._-]{12,256})$/);
+    const cachedAdmin = authMatch ? verifiedAdminTokenCache.get(authMatch[1]) : null;
+    const isVerifiedAdmin = Boolean(cachedAdmin && now - cachedAdmin.verifiedAt < TOKEN_CACHE_TTL_MS);
+    if (!isVerifiedAdmin && now - cmsBundleCache.lastForcedAt < CMS_FORCE_REFRESH_COOLDOWN_MS) {
+      res.setHeader('X-CMS-Cache', 'HIT-THROTTLED');
+      res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+      return res.json(cmsBundleCache.payload);
+    }
+    cmsBundleCache.lastForcedAt = now;
+  }
+
+  if (!forceRefresh && hasCache && age < CMS_BUNDLE_FRESH_MS) {
+    res.setHeader('X-CMS-Cache', 'HIT');
+    res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+    return res.json(cmsBundleCache.payload);
+  }
+
+  if (!forceRefresh && hasCache && age < CMS_BUNDLE_STALE_MS) {
+    // Instant stale response while revalidating silently in the background
+    fetchFreshCmsBundleFromGas(false).catch(() => {});
+    res.setHeader('X-CMS-Cache', 'STALE');
+    res.setHeader('Cache-Control', 'public, max-age=10, stale-while-revalidate=60');
+    return res.json(cmsBundleCache.payload);
+  }
+
+  try {
+    const fresh = await fetchFreshCmsBundleFromGas(forceRefresh);
+    res.setHeader('X-CMS-Cache', 'MISS');
+    res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+    return res.json(fresh);
+  } catch (err) {
+    if (hasCache) {
+      res.setHeader('X-CMS-Cache', 'FALLBACK');
+      return res.json(cmsBundleCache.payload);
+    }
+    return res.status(502).json({ ok: false, error: err.message || 'Live CMS fetch failed' });
+  }
+});
+
+app.post('/api/cms-cache/invalidate', async (req, res) => {
+  const admin = await verifyAdminRequest(req, res);
+  if (!admin) return;
+  cmsBundleCache.fetchedAt = 0;
+  cmsBundleCache.lastForcedAt = 0;
+  fetchFreshCmsBundleFromGas(true).catch(() => {});
+  res.json({ ok: true });
+});
+
+// ============================================================================
 // PWA Manifest, Service Worker & Icons
 // ============================================================================
 app.get('/manifest.json', (req, res) => {
   res.type('application/manifest+json');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
   res.sendFile(path.join(ROOT_DIR, 'manifest.json'));
 });
 
@@ -1195,6 +1391,7 @@ app.get('/sw.js', (req, res) => {
 
 ['icon.svg', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png', 'apple-touch-icon.png'].forEach((file) => {
   app.get(`/${file}`, (req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=604800');
     res.sendFile(path.join(ROOT_DIR, 'public', file));
   });
 });
@@ -1202,9 +1399,23 @@ app.get('/sw.js', (req, res) => {
 // ============================================================================
 // Static Website & Admin Portal Hosting (Clean Extensionless URLs)
 // ============================================================================
-app.use('/css', express.static(path.join(ROOT_DIR, 'css')));
-app.use('/js', express.static(path.join(ROOT_DIR, 'js')));
-app.use('/src/assets/images', express.static(path.join(ROOT_DIR, 'src', 'assets', 'images')));
+const staticCodeOpts = {
+  etag: true,
+  lastModified: true,
+  setHeaders(res, filePath) {
+    if (res.req && res.req.query && res.req.query.v) {
+      res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+    } else if (/\.(jpg|jpeg|png|webp|svg|ico)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=604800');
+    } else {
+      res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+    }
+  }
+};
+
+app.use('/css', express.static(path.join(ROOT_DIR, 'css'), staticCodeOpts));
+app.use('/js', express.static(path.join(ROOT_DIR, 'js'), staticCodeOpts));
+app.use('/src/assets/images', express.static(path.join(ROOT_DIR, 'src', 'assets', 'images'), { maxAge: '7d', etag: true }));
 
 // Redirect legacy .html URLs to clean extensionless URLs
 app.get('/index.html', (req, res) => {
@@ -1222,12 +1433,14 @@ app.get('/admin/dashboard.html', (req, res) => {
 
 // Clean extensionless Admin routes
 app.get(['/admin', '/admin/', '/admin/login'], (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(ROOT_DIR, 'admin', 'login.html'));
 });
 app.get('/admin/dashboard', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(ROOT_DIR, 'admin', 'dashboard.html'));
 });
-app.use('/admin', express.static(path.join(ROOT_DIR, 'admin'), { index: false }));
+app.use('/admin', express.static(path.join(ROOT_DIR, 'admin'), { ...staticCodeOpts, index: false }));
 
 // Clean extensionless Public Portal routes (index, marksheet, notice, etc.)
 const PUBLIC_SPA_ROUTES = [
@@ -1251,11 +1464,12 @@ const PUBLIC_SPA_ROUTES = [
   '/filo'
 ];
 app.get(PUBLIC_SPA_ROUTES, (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(ROOT_DIR, 'index.html'));
 });
 
 app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'ok' });
+  res.status(200).json({ status: 'ok', cmsCacheWarm: Boolean(cmsBundleCache.payload) });
 });
 
 app.use((req, res) => {
@@ -1264,4 +1478,8 @@ app.use((req, res) => {
 
 app.listen(PORT, HOST, () => {
   console.log(`Server listening on http://${HOST}:${PORT}`);
+  // Pre-warm Google Sheets CMS bundle into RAM immediately on startup
+  setTimeout(() => {
+    fetchFreshCmsBundleFromGas(false).catch(() => {});
+  }, 400);
 });

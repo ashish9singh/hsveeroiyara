@@ -781,17 +781,42 @@ async function saveSiteContentGroup(groupId, btnEl) {
   }
 
   try {
-    for (let i = 0; i < updates.length; i++) {
-      const item = updates[i];
-      if (btnEl) {
-        btnEl.textContent = `सहेजा जा रहा है (${i + 1}/${updates.length})...`;
-      }
-      await adminApiRequest({
-        action: "updateSetting",
-        key: item.key,
-        value: item.value
-      });
+    if (btnEl) {
+      btnEl.textContent = `${updates.length} सेटिंग्स सहेजी जा रही हैं...`;
     }
+    let batchSaved = false;
+    try {
+      await adminApiRequest({
+        action: "batchUpdateSettings",
+        updates
+      });
+      batchSaved = true;
+    } catch (batchErr) {
+      if (!isUnsupportedActionError(batchErr)) throw batchErr;
+    }
+
+    if (!batchSaved) {
+      // Fallback for older Apps Script without batchUpdateSettings: send in small parallel waves
+      const chunkSize = 3;
+      let done = 0;
+      for (let i = 0; i < updates.length; i += chunkSize) {
+        const chunk = updates.slice(i, i + chunkSize);
+        await Promise.all(
+          chunk.map((item) =>
+            adminApiRequest({
+              action: "updateSetting",
+              key: item.key,
+              value: item.value
+            })
+          )
+        );
+        done += chunk.length;
+        if (btnEl) {
+          btnEl.textContent = `सहेजा जा रहा है (${done}/${updates.length})...`;
+        }
+      }
+    }
+
     invalidatePublicCmsCache();
     await loadAdminDashboardData();
     showAdminToast(`${updates.length} वेबसाइट सेटिंग्स सफलतापूर्वक सहेजी गईं! लाइव साइट पर तुरंत अपडेट दिखेगा।`, "success");

@@ -209,6 +209,9 @@ function navigateTo(viewId, options = {}) {
   if (target) {
     activePage = resolvedViewId;
     target.classList.add("active");
+    if (typeof hydrateActiveViewIframes === "function") {
+      hydrateActiveViewIframes(target);
+    }
     updateActiveNavIndicators(resolvedViewId);
     window.scrollTo({ top: 0, behavior: "smooth" });
 

@@ -7,7 +7,7 @@
  * strict Network-only bypass for sensitive API / Apps Script requests.
  */
 
-const CACHE_NAME = 'svn-dhanarua-shell-v15';
+const CACHE_NAME = 'svn-dhanarua-shell-v17';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -97,18 +97,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static local JS/CSS: Network-First so HTML and scripts never go out of sync after deploys
+  // Static local JS/CSS: Stale-While-Revalidate (instant cache hit + background update; HTML ?v= busts deploys)
   if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
     event.respondWith(
-      fetch(req)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          }
-          return networkResponse;
-        })
-        .catch(() => caches.match(req))
+      caches.match(req).then((cachedResponse) => {
+        const networkFetch = fetch(req)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+              const copy = networkResponse.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+            }
+            return networkResponse;
+          })
+          .catch(() => cachedResponse);
+
+        return cachedResponse || networkFetch;
+      })
     );
     return;
   }

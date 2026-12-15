@@ -10,14 +10,34 @@ function doGet(e) {
     const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : "getPublicBundle";
 
     if (action === "getPublicBundle") {
-      return jsonResponse({
+      const bypassCache = e && e.parameter && (e.parameter.nocache === "1" || e.parameter.refresh === "1");
+      if (!bypassCache && typeof getCachedPublicBundleJson === "function") {
+        const cachedJson = getCachedPublicBundleJson();
+        if (cachedJson) {
+          return ContentService.createTextOutput(cachedJson).setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+
+      const payload = {
         ok: true,
         timestamp: new Date().toISOString(),
         data: {
           notices: getPublishedNotices(),
           teachers: (typeof getPublicTeachers === "function")
             ? getPublicTeachers()
-            : getSheetObjects("Teachers").filter(function (r) { return r.Is_Active === true || String(r.Is_Active).toUpperCase() === "TRUE"; }),
+            : getSheetObjects("Teachers")
+                .filter(function (r) { return r.Is_Active === true || String(r.Is_Active).toUpperCase() === "TRUE"; })
+                .map(function (r) {
+                  return {
+                    Teacher_ID: r.Teacher_ID || "",
+                    Teacher_Name: r.Teacher_Name || "",
+                    Designation: r.Designation || "",
+                    Subject: r.Subject || "",
+                    Qualification: r.Qualification || "",
+                    Photo_URL: r.Photo_URL || "",
+                    Is_Active: true
+                  };
+                }),
           classTeachers: getPublicClassTeachers(),
           timetable: getPublicTimetable(),
           calendarEvents: getPublicCalendarEvents(),
@@ -27,7 +47,12 @@ function doGet(e) {
           alumni: (typeof getPublicAlumni === "function") ? getPublicAlumni() : [],
           settings: getPublicSettingsMap()
         }
-      });
+      };
+      const serialized = JSON.stringify(payload);
+      if (typeof setCachedPublicBundleJson === "function") {
+        setCachedPublicBundleJson(serialized);
+      }
+      return ContentService.createTextOutput(serialized).setMimeType(ContentService.MimeType.JSON);
     }
 
     if (action === "health") {
@@ -98,70 +123,112 @@ function doPost(e) {
       return jsonResponse({ ok: true, data: bundle });
     }
 
-    // 4. Role-Verified Write Operations
+    // 4. Role-Verified Write Operations (each invalidates public ScriptCache immediately)
+    const bustCache = function () {
+      if (typeof invalidatePublicBundleCache === "function") invalidatePublicBundleCache();
+    };
+
     if (action === "upsertNotice") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor"]);
-      return handleUpsertNotice(session, body.record);
+      const out = handleUpsertNotice(session, body.record);
+      bustCache();
+      return out;
     }
     if (action === "deleteNotice") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleDeleteNotice(session, body.noticeId);
+      const out = handleDeleteNotice(session, body.noticeId);
+      bustCache();
+      return out;
     }
     if (action === "upsertTeacher") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleUpsertTeacher(session, body.record);
+      const out = handleUpsertTeacher(session, body.record);
+      bustCache();
+      return out;
     }
     if (action === "deleteTeacher") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleDeleteTeacher(session, body.teacherId);
+      const out = handleDeleteTeacher(session, body.teacherId);
+      bustCache();
+      return out;
     }
     if (action === "upsertClassTeacher") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleUpsertClassTeacher(session, body.record);
+      const out = handleUpsertClassTeacher(session, body.record);
+      bustCache();
+      return out;
     }
     if (action === "deleteClassTeacher") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleDeleteClassTeacher(session, body.assignmentId);
+      const out = handleDeleteClassTeacher(session, body.assignmentId);
+      bustCache();
+      return out;
     }
     if (action === "upsertTimetable") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor"]);
-      return handleUpsertTimetable(session, body.record);
+      const out = handleUpsertTimetable(session, body.record);
+      bustCache();
+      return out;
     }
     if (action === "deleteTimetable") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleDeleteTimetable(session, body.timetableId);
+      const out = handleDeleteTimetable(session, body.timetableId);
+      bustCache();
+      return out;
     }
     if (action === "upsertCalendarEvent") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor"]);
-      return handleUpsertCalendarEvent(session, body.record);
+      const out = handleUpsertCalendarEvent(session, body.record);
+      bustCache();
+      return out;
     }
     if (action === "deleteCalendarEvent") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleDeleteCalendarEvent(session, body.eventId);
+      const out = handleDeleteCalendarEvent(session, body.eventId);
+      bustCache();
+      return out;
     }
     if (action === "updateSetting") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleUpdateSetting(session, body.key, body.value);
+      const out = handleUpdateSetting(session, body.key, body.value);
+      bustCache();
+      return out;
+    }
+    if (action === "batchUpdateSettings") {
+      const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
+      const out = handleBatchUpdateSettings(session, body.updates);
+      bustCache();
+      return out;
     }
     if (action === "deleteSetting") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleDeleteSetting(session, body.key);
+      const out = handleDeleteSetting(session, body.key);
+      bustCache();
+      return out;
     }
     if (action === "upsertForm") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleUpsertForm(session, body.record);
+      const out = handleUpsertForm(session, body.record);
+      bustCache();
+      return out;
     }
     if (action === "deleteForm") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleDeleteForm(session, body.formId);
+      const out = handleDeleteForm(session, body.formId);
+      bustCache();
+      return out;
     }
     if (action === "upsertQuickLink") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleUpsertQuickLink(session, body.record);
+      const out = handleUpsertQuickLink(session, body.record);
+      bustCache();
+      return out;
     }
     if (action === "deleteQuickLink") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleDeleteQuickLink(session, body.linkId);
+      const out = handleDeleteQuickLink(session, body.linkId);
+      bustCache();
+      return out;
     }
     if (action === "bulkUpsertStudentMarks") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor"]);
@@ -177,23 +244,33 @@ function doPost(e) {
     }
     if (action === "upsertGallery") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor"]);
-      return handleUpsertGallery(session, body.record);
+      const out = handleUpsertGallery(session, body.record);
+      bustCache();
+      return out;
     }
     if (action === "deleteGallery") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleDeleteGallery(session, body.imageId);
+      const out = handleDeleteGallery(session, body.imageId);
+      bustCache();
+      return out;
     }
     if (action === "upsertAlumni") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor"]);
-      return handleUpsertAlumni(session, body.record);
+      const out = handleUpsertAlumni(session, body.record);
+      bustCache();
+      return out;
     }
     if (action === "verifyAlumni") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleVerifyAlumni(session, body.alumniId, body.isVerified);
+      const out = handleVerifyAlumni(session, body.alumniId, body.isVerified);
+      bustCache();
+      return out;
     }
     if (action === "deleteAlumni") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      return handleDeleteAlumni(session, body.alumniId);
+      const out = handleDeleteAlumni(session, body.alumniId);
+      bustCache();
+      return out;
     }
     if (action === "changeAdminPassword") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator", "Editor", "Viewer"]);
