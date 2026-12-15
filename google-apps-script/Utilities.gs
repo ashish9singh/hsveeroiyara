@@ -45,13 +45,63 @@ function ensureSheetColumn(sheetName, columnName) {
   const ss = getCmsSpreadsheet();
   const sheet = ss.getSheetByName(sheetName);
   if (!sheet) return;
-  const lastCol = Math.max(sheet.getLastColumn(), 1);
-  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) {
+  const rawLastCol = sheet.getLastColumn();
+  if (rawLastCol === 0) {
+    sheet.getRange(1, 1).setValue(columnName);
+    return;
+  }
+  const headers = sheet.getRange(1, 1, 1, rawLastCol).getValues()[0].map(function (h) {
     return String(h).trim();
   });
   if (headers.indexOf(columnName) === -1) {
-    sheet.getRange(1, lastCol + 1).setValue(columnName);
+    const firstBlank = headers.indexOf("");
+    if (firstBlank !== -1) {
+      sheet.getRange(1, firstBlank + 1).setValue(columnName);
+    } else {
+      sheet.getRange(1, rawLastCol + 1).setValue(columnName);
+    }
   }
+}
+
+/**
+ * One-click initializer: safely creates any missing CMS worksheets & headers
+ * without altering or deleting any existing rows.
+ */
+function setupAllSchoolCmsSheets() {
+  const ss = getCmsSpreadsheet();
+  const schemas = {
+    Notices: ["Notice_ID", "Notice_Title", "Notice_Description", "Category", "Published_Date", "Expiry_Date", "Attachment_URL", "Is_Pinned", "Is_Published"],
+    Teachers: ["Teacher_ID", "Teacher_Name", "Designation", "Subject", "Qualification", "Mobile", "Email", "Photo_URL", "Is_Active"],
+    Class_Teachers: ["Assignment_ID", "Class", "Section", "Class_Teacher_Name", "Subject", "Room_Number", "Contact_Note", "Is_Active"],
+    Timetable: ["Timetable_ID", "Class", "Stream", "Exam_Name", "Date_Or_Day", "First_Shift_Subject", "Second_Shift_Subject", "Is_Active"],
+    Academic_Calendar: ["Event_ID", "Event_Title", "Event_Date", "Event_Type", "Description", "Is_Published"],
+    Downloads_Forms: ["Form_ID", "Form_Title", "Category", "File_URL", "Description", "Is_Active"],
+    Quick_Links: ["Link_ID", "Link_Title", "Link_URL", "Category", "Description", "Is_Active"],
+    Gallery: ["Image_ID", "Title", "Category", "Image_URL", "Event_Date", "Caption", "Is_Active"],
+    Alumni: ["Alumni_ID", "Alumni_Name", "Father_Name", "Batch_Year", "Last_Class", "Service_Status", "Post_Held", "Organization", "Current_Location", "Phone", "Email", "School_Record_Ref", "Alumni_Message", "Is_Verified", "Verified_By", "Submitted_Date"],
+    Website_Settings: ["Setting_Key", "Setting_Value"],
+    Admin_Users: ["Admin_ID", "Admin_Name", "Username", "Role", "Is_Active", "Created_Date", "Last_Login"],
+    Activity_Log: ["Log_ID", "Admin_ID", "Action", "Module", "Record_ID", "Timestamp", "Status"]
+  };
+
+  Object.keys(schemas).forEach(function (name) {
+    const cols = schemas[name];
+    let sheet = ss.getSheetByName(name);
+    if (!sheet) {
+      sheet = ss.insertSheet(name);
+      sheet.getRange(1, 1, 1, cols.length).setValues([cols]);
+      sheet.setFrozenRows(1);
+    } else if (sheet.getLastColumn() === 0 || !String(sheet.getRange(1, 1).getValue() || "").trim()) {
+      sheet.getRange(1, 1, 1, cols.length).setValues([cols]);
+      sheet.setFrozenRows(1);
+    } else {
+      cols.forEach(function (c) { ensureSheetColumn(name, c); });
+    }
+  });
+  if (typeof ensureStudentsMarksSheet === "function") {
+    ensureStudentsMarksSheet();
+  }
+  return "All CMS sheets verified successfully.";
 }
 
 function upsertSheetRowById(sheetName, idColumn, recordObj, idPrefix) {

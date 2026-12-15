@@ -15,15 +15,32 @@ function doGet(e) {
         timestamp: new Date().toISOString(),
         data: {
           notices: getPublishedNotices(),
-          teachers: getPublicTeachers(),
+          teachers: (typeof getPublicTeachers === "function")
+            ? getPublicTeachers()
+            : getSheetObjects("Teachers").filter(function (r) { return r.Is_Active === true || String(r.Is_Active).toUpperCase() === "TRUE"; }),
           classTeachers: getPublicClassTeachers(),
           timetable: getPublicTimetable(),
           calendarEvents: getPublicCalendarEvents(),
           forms: getSheetObjects("Downloads_Forms").filter(function (f) { return f.Is_Active !== false && f.Is_Active !== "FALSE"; }),
           quickLinks: getSheetObjects("Quick_Links").filter(function (q) { return q.Is_Active !== false && q.Is_Active !== "FALSE"; }),
           gallery: getSheetObjects("Gallery").filter(function (g) { return g.Is_Active !== false && g.Is_Active !== "FALSE"; }),
-          alumni: getPublicAlumni(),
+          alumni: (typeof getPublicAlumni === "function") ? getPublicAlumni() : [],
           settings: getPublicSettingsMap()
+        }
+      });
+    }
+
+    if (action === "health") {
+      return jsonResponse({
+        ok: true,
+        modules: {
+          notices: typeof getPublishedNotices === "function",
+          teachers: typeof getPublicTeachers === "function" && typeof getPublicClassTeachers === "function",
+          timetable: typeof getPublicTimetable === "function" && typeof getPublicCalendarEvents === "function",
+          settings: typeof getPublicSettingsMap === "function" && typeof handleUpsertGallery === "function",
+          marks: typeof handleServerResultLookup === "function" && typeof handleBulkUpsertStudentMarks === "function",
+          alumni: typeof getPublicAlumni === "function" && typeof handleSubmitAlumni === "function" && typeof handleUpsertAlumni === "function",
+          auth: typeof handleAdminLogin === "function" && typeof requireAuthorizedRole === "function"
         }
       });
     }
@@ -70,7 +87,7 @@ function doPost(e) {
         forms: getSheetObjects("Downloads_Forms"),
         quickLinks: getSheetObjects("Quick_Links"),
         gallery: getSheetObjects("Gallery"),
-        alumni: getAllAlumniForAdmin(),
+        alumni: (typeof getAllAlumniForAdmin === "function") ? getAllAlumniForAdmin() : getSheetObjects("Alumni").reverse(),
         studentMarks: getSheetObjects("Students_Marks"),
         settings: getPublicSettingsMap(),
         activityLogs: getSheetObjects("Activity_Log").reverse()

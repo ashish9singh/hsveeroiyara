@@ -303,9 +303,12 @@ async function syncPublicCmsData(forceRefresh = false) {
   // Load cached CMS bundle immediately if available
   const cachedRaw = localStorage.getItem(APP_CONFIG.storageKeys.cmsCache);
   const cachedTs = Number(localStorage.getItem(APP_CONFIG.storageKeys.cmsCacheTimestamp) || 0);
+  let cachedSettings = {};
   if (cachedRaw) {
     try {
-      applyCmsPayload(JSON.parse(cachedRaw));
+      const cachedParsed = JSON.parse(cachedRaw);
+      cachedSettings = cachedParsed && typeof cachedParsed.settings === "object" ? cachedParsed.settings : {};
+      applyCmsPayload(cachedParsed);
       const ageMin = Math.max(1, Math.round((Date.now() - cachedTs) / 60000));
       updateSyncStatusBadge("cached", `कैश्ड डेटा सक्रिय (${ageMin} मिनट पूर्व)`);
     } catch (e) {}
@@ -314,7 +317,7 @@ async function syncPublicCmsData(forceRefresh = false) {
   if (!isConfigured) {
     updateSyncStatusBadge("error", "एडमिन CMS सर्वर कॉन्फ़िगर नहीं है");
     syncLocalGalleryFallback();
-    syncLocalAlumniFallback([], {});
+    syncLocalAlumniFallback([], cachedSettings);
     return;
   }
 
@@ -322,7 +325,7 @@ async function syncPublicCmsData(forceRefresh = false) {
     if (!Array.isArray(galleryList) || galleryList.length === 0) {
       syncLocalGalleryFallback();
     }
-    syncLocalAlumniFallback(typeof verifiedAlumniList !== "undefined" ? verifiedAlumniList : [], {});
+    syncLocalAlumniFallback(typeof verifiedAlumniList !== "undefined" ? verifiedAlumniList : [], cachedSettings);
     return;
   }
 
@@ -351,8 +354,9 @@ async function syncPublicCmsData(forceRefresh = false) {
       throw new Error(result?.error || "अमान्य सर्वर प्रतिक्रिया");
     }
   } catch (err) {
+    console.warn("[CMS Live Sync]", err && err.message ? err.message : err);
     syncLocalGalleryFallback();
-    syncLocalAlumniFallback(typeof verifiedAlumniList !== "undefined" ? verifiedAlumniList : [], {});
+    syncLocalAlumniFallback(typeof verifiedAlumniList !== "undefined" ? verifiedAlumniList : [], cachedSettings);
     updateSyncStatusBadge(
       "error",
       cachedRaw

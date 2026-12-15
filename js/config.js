@@ -7,7 +7,7 @@
  */
 const APP_CONFIG = {
   // Replace with your deployed Google Apps Script Web App URL (ends with /exec)
-  googleAppsScriptUrl: "https://script.google.com/macros/s/AKfycbwHE4SYkxWhbE33VpyIw3hQ8I57pE5Nmigxm5XDRzQrN0deMBHX8JwQVUhDfMvmGXD7sQ/exec",
+  googleAppsScriptUrl: "https://script.google.com/macros/s/AKfycbzF0UZqMo9ODWPT8iQcXfq8rxfS8rZldSXaOE8G6oiqMd4dWVO2a8R58t0m_2hu2cv2jg/exec",
 
   // Existing public read-only spreadsheet ID for APAAR lookup & fallback sync
   legacySheetId: "1cjcqNGr7nDOP29VLc8EacRBaQx1o3ve60xZVJCMVt1M",
