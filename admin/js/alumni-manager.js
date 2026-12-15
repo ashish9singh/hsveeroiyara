@@ -70,7 +70,9 @@ async function persistAlumniDirectorySettingsFallback(records) {
     School_Record_Ref: String(r.School_Record_Ref || "").trim(),
     Alumni_Message: String(r.Alumni_Message || "").trim(),
     Is_Verified: isTruthyFlag(r.Is_Verified, false),
-    Submitted_At: String(r.Submitted_At || "").trim()
+    Verified_By: String(r.Verified_By || "").trim(),
+    Submitted_Date: String(r.Submitted_Date || r.Submitted_At || "").trim(),
+    Submitted_At: String(r.Submitted_At || r.Submitted_Date || "").trim()
   }));
   await adminApiRequest({
     action: "updateSetting",

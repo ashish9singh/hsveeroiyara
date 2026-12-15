@@ -295,20 +295,26 @@ function initAlumniRegistrationForm() {
       let lastError = "";
 
       if (apiUrl && !apiUrl.includes("REPLACE_WITH_DEPLOYED")) {
-        try {
-          const res = await fetch(apiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "submitAlumni", record })
-          });
-          const json = await res.json();
-          if (json && json.ok) {
-            submitted = true;
-          } else {
+        for (const actionName of ["submitAlumni", "submitAlumniRegistration"]) {
+          try {
+            const res = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: actionName, record })
+            });
+            const json = await res.json();
+            if (json && json.ok) {
+              submitted = true;
+              break;
+            }
             lastError = (json && json.error) || "";
+            if (!/unsupported post action/i.test(lastError)) {
+              break;
+            }
+          } catch (gasErr) {
+            lastError = gasErr.message || "";
+            break;
           }
-        } catch (gasErr) {
-          lastError = gasErr.message || "";
         }
       }
 

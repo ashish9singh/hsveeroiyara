@@ -46,7 +46,7 @@ function doPost(e) {
     if (action === "lookupStudentResult") {
       return handleServerResultLookup(body.studentName, body.verificationCode);
     }
-    if (action === "submitAlumni") {
+    if (action === "submitAlumni" || action === "submitAlumniRegistration") {
       return handleSubmitAlumni(body.record);
     }
 

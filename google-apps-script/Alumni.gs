@@ -1,9 +1,10 @@
 /**
  * ============================================================================
- * Alumni Corner Operations (Alumni.gs)
+ * Alumni Corner Public Read, Registration & Admin Verification (Alumni.gs)
  * ============================================================================
  * Manages public alumni self-registration (stored as Pending verification),
- * verified public directory feed, and Admin verification/add/edit/delete.
+ * verified public directory feed (stripping private phone/email/father/ref),
+ * and Admin Add/Edit/Verify/Delete operations. Auto-creates the "Alumni" sheet.
  */
 const ALUMNI_SHEET_NAME = "Alumni";
 const ALUMNI_HEADERS = [
@@ -21,7 +22,8 @@ const ALUMNI_HEADERS = [
   "School_Record_Ref",
   "Alumni_Message",
   "Is_Verified",
-  "Submitted_At"
+  "Verified_By",
+  "Submitted_Date"
 ];
 
 function ensureAlumniSheet() {
@@ -29,6 +31,11 @@ function ensureAlumniSheet() {
   let sheet = ss.getSheetByName(ALUMNI_SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(ALUMNI_SHEET_NAME);
+    sheet.getRange(1, 1, 1, ALUMNI_HEADERS.length).setValues([ALUMNI_HEADERS]);
+    sheet.setFrozenRows(1);
+    return sheet;
+  }
+  if (sheet.getLastColumn() === 0 || !String(sheet.getRange(1, 1).getValue() || "").trim()) {
     sheet.getRange(1, 1, 1, ALUMNI_HEADERS.length).setValues([ALUMNI_HEADERS]);
     sheet.setFrozenRows(1);
     return sheet;
@@ -47,7 +54,7 @@ function getPublicAlumni() {
       return a.Is_Verified === true || String(a.Is_Verified).toUpperCase() === "TRUE";
     })
     .map(function (a) {
-      // Strip private phone & email from public bundle for alumni privacy
+      // Return ONLY public-safe fields (strip Phone, Email, Father_Name, School_Record_Ref)
       return {
         Alumni_ID: a.Alumni_ID || "",
         Alumni_Name: a.Alumni_Name || "",
@@ -61,6 +68,11 @@ function getPublicAlumni() {
         Is_Verified: true
       };
     });
+}
+
+// Compatibility alias for older Code.gs references
+function getPublicVerifiedAlumni() {
+  return getPublicAlumni();
 }
 
 function getAllAlumniForAdmin() {
@@ -79,8 +91,8 @@ function handleSubmitAlumni(record) {
   const post = String(record.Post_Held || "").trim();
   const phone = String(record.Phone || "").replace(/\D/g, "").slice(-10);
 
-  if (!name || !father || !batch || !post) {
-    throw new Error("नाम, पिता का नाम, उत्तीर्ण बैच वर्ष एवं पद अनिवार्य हैं।");
+  if (!name || !batch || !post || !phone) {
+    throw new Error("नाम, बैच वर्ष, पद एवं मोबाइल नंबर अनिवार्य हैं।");
   }
   const batchNum = Number(batch);
   if (!Number.isFinite(batchNum) || batchNum < 1942 || batchNum > 2030) {
@@ -91,7 +103,8 @@ function handleSubmitAlumni(record) {
   }
 
   ensureAlumniSheet();
-  const cleanRecord = {
+  const nowStr = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss");
+  const newRecord = {
     Alumni_ID: "",
     Alumni_Name: name.slice(0, 120),
     Father_Name: father.slice(0, 120),
@@ -105,13 +118,20 @@ function handleSubmitAlumni(record) {
     Email: String(record.Email || "").trim().slice(0, 120),
     School_Record_Ref: String(record.School_Record_Ref || "").trim().slice(0, 80),
     Alumni_Message: String(record.Alumni_Message || "").trim().slice(0, 240),
-    Is_Verified: false,
-    Submitted_At: Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd HH:mm")
+    Is_Verified: false, // Always FALSE until approved by School Admin
+    Verified_By: "",
+    Submitted_Date: nowStr,
+    Submitted_At: nowStr
   };
 
-  const id = upsertSheetRowById(ALUMNI_SHEET_NAME, "Alumni_ID", cleanRecord, "ALM");
+  const id = upsertSheetRowById(ALUMNI_SHEET_NAME, "Alumni_ID", newRecord, "ALM");
   appendActivityLog("PUBLIC_PORTAL", "SUBMIT_ALUMNI", ALUMNI_SHEET_NAME, id, "PENDING_VERIFICATION");
   return jsonResponse({ ok: true, id: id });
+}
+
+// Compatibility alias for older Code.gs references
+function handleSubmitAlumniRegistration(record) {
+  return handleSubmitAlumni(record);
 }
 
 function handleUpsertAlumni(session, record) {
@@ -119,6 +139,9 @@ function handleUpsertAlumni(session, record) {
     throw new Error("पूर्ववर्ती छात्र का नाम अनिवार्य है।");
   }
   ensureAlumniSheet();
+  const verified = record.Is_Verified === true || String(record.Is_Verified).toUpperCase() === "TRUE";
+  const nowStr = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss");
+  const submittedStamp = String(record.Submitted_Date || record.Submitted_At || nowStr).trim();
   const cleanRecord = {
     Alumni_ID: String(record.Alumni_ID || "").trim(),
     Alumni_Name: String(record.Alumni_Name || "").trim().slice(0, 120),
@@ -133,8 +156,10 @@ function handleUpsertAlumni(session, record) {
     Email: String(record.Email || "").trim().slice(0, 120),
     School_Record_Ref: String(record.School_Record_Ref || "").trim().slice(0, 80),
     Alumni_Message: String(record.Alumni_Message || "").trim().slice(0, 240),
-    Is_Verified: record.Is_Verified === true || String(record.Is_Verified).toUpperCase() === "TRUE",
-    Submitted_At: String(record.Submitted_At || Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd HH:mm")).trim()
+    Is_Verified: verified,
+    Verified_By: verified ? (record.Verified_By || session.adminId || session.username || "") : "",
+    Submitted_Date: submittedStamp,
+    Submitted_At: submittedStamp
   };
 
   const id = upsertSheetRowById(ALUMNI_SHEET_NAME, "Alumni_ID", cleanRecord, "ALM");
@@ -148,7 +173,9 @@ function handleVerifyAlumni(session, alumniId, isVerified) {
   const rows = getSheetObjects(ALUMNI_SHEET_NAME);
   const target = rows.find(function (r) { return String(r.Alumni_ID) === String(alumniId); });
   if (!target) throw new Error("पूर्ववर्ती छात्र अभिलेख नहीं मिला।");
+
   target.Is_Verified = Boolean(isVerified);
+  target.Verified_By = isVerified ? (session.adminId || session.username || "") : "";
   upsertSheetRowById(ALUMNI_SHEET_NAME, "Alumni_ID", target, "ALM");
   appendActivityLog(session.adminId, isVerified ? "VERIFY_ALUMNI" : "UNVERIFY_ALUMNI", ALUMNI_SHEET_NAME, alumniId, "SUCCESS");
   return jsonResponse({ ok: true });
