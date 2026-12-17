@@ -63,6 +63,7 @@ function doGet(e) {
           teachers: typeof getPublicTeachers === "function" && typeof getPublicClassTeachers === "function",
           timetable: typeof getPublicTimetable === "function" && typeof getPublicCalendarEvents === "function",
           settings: typeof getPublicSettingsMap === "function" && typeof handleUpsertGallery === "function",
+          batchSettings: typeof handleBatchUpdateSettings === "function",
           marks: typeof handleServerResultLookup === "function" && typeof handleBulkUpsertStudentMarks === "function",
           alumni: typeof getPublicAlumni === "function" && typeof handleSubmitAlumni === "function" && typeof handleUpsertAlumni === "function",
           enquiries: typeof handleSubmitEnquiry === "function",
@@ -201,7 +202,20 @@ function doPost(e) {
     }
     if (action === "batchUpdateSettings") {
       const session = requireAuthorizedRole(body.token, ["Super Admin", "Administrator"]);
-      const out = handleBatchUpdateSettings(session, body.updates);
+      let out;
+      if (typeof handleBatchUpdateSettings === "function") {
+        out = handleBatchUpdateSettings(session, body.updates);
+      } else {
+        const list = Array.isArray(body.updates) ? body.updates : [];
+        let applied = 0;
+        list.forEach(function (item) {
+          if (item && item.key) {
+            handleUpdateSetting(session, item.key, item.value !== undefined && item.value !== null ? item.value : "");
+            applied++;
+          }
+        });
+        out = jsonResponse({ ok: true, count: applied });
+      }
       bustCache();
       return out;
     }

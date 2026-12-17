@@ -1474,6 +1474,18 @@ app.get('/sw.js', (req, res) => {
   });
 });
 
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.sendFile(path.join(ROOT_DIR, 'robots.txt'));
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  res.type('application/xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.sendFile(path.join(ROOT_DIR, 'sitemap.xml'));
+});
+
 // ============================================================================
 // Static Website & Admin Portal Hosting (Clean Extensionless URLs)
 // ============================================================================

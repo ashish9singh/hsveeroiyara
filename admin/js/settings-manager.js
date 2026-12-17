@@ -792,7 +792,11 @@ async function saveSiteContentGroup(groupId, btnEl) {
       });
       batchSaved = true;
     } catch (batchErr) {
-      if (!isUnsupportedActionError(batchErr)) throw batchErr;
+      const errMsg = String(batchErr?.message || batchErr || "");
+      const canFallback =
+        isUnsupportedActionError(batchErr) ||
+        /handleBatchUpdateSettings\s+is\s+not\s+defined|is not defined/i.test(errMsg);
+      if (!canFallback) throw batchErr;
     }
 
     if (!batchSaved) {
