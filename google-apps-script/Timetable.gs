@@ -42,6 +42,8 @@ function handleUpsertCalendarEvent(session, record) {
   if (!record || !record.Event_Title || !record.Event_Date) {
     throw new Error("कार्यक्रम शीर्षक और तिथि अनिवार्य हैं।");
   }
+  ensureSheetColumn("Academic_Calendar", "End_Date");
+  record.End_Date = String(record.End_Date || "").trim();
   const id = upsertSheetRowById("Academic_Calendar", "Event_ID", record, "EVT");
   appendActivityLog(session.adminId, "UPSERT_CALENDAR", "Academic_Calendar", id, "SUCCESS");
   return jsonResponse({ ok: true, id: id });

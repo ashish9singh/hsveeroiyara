@@ -76,6 +76,7 @@ const CMS_SETTINGS_SCHEMA = {
   timetableSecondSittingTime: "",
   timetableShowTime: "",
   timetableRowMeta: "",
+  calendarDateRangesJson: "",
   alumniDirectoryJson: ""
 };
 

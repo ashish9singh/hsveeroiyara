@@ -106,7 +106,7 @@ function setupAllSchoolCmsSheets() {
     Teachers: ["Teacher_ID", "Teacher_Name", "Designation", "Subject", "Qualification", "Mobile", "Email", "Photo_URL", "Is_Active"],
     Class_Teachers: ["Assignment_ID", "Class", "Section", "Class_Teacher_Name", "Subject", "Room_Number", "Contact_Note", "Is_Active"],
     Timetable: ["Timetable_ID", "Class", "Stream", "Exam_Name", "Date_Or_Day", "First_Shift_Subject", "Second_Shift_Subject", "Is_Active"],
-    Academic_Calendar: ["Event_ID", "Event_Title", "Event_Date", "Event_Type", "Description", "Is_Published"],
+    Academic_Calendar: ["Event_ID", "Event_Title", "Event_Date", "End_Date", "Event_Type", "Description", "Is_Published"],
     Downloads_Forms: ["Form_ID", "Form_Title", "Category", "File_URL", "Description", "Is_Active"],
     Quick_Links: ["Link_ID", "Link_Title", "Link_URL", "Category", "Description", "Is_Active"],
     Gallery: ["Image_ID", "Title", "Category", "Image_URL", "Event_Date", "Caption", "Is_Active"],

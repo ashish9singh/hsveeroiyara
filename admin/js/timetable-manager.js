@@ -9,6 +9,7 @@ let adminTimetableCache = [];
 let adminCalendarCache = [];
 let adminTimetableSettingsCache = {};
 let adminTimetableMetaMap = {};
+let adminCalendarRangeMap = {};
 
 function isAdminSeniorClass(cls) {
   const norm = String(cls || "").trim().toUpperCase();
@@ -58,6 +59,50 @@ async function persistTimetableRowMetaMap() {
   } catch (e) {
     return false;
   }
+}
+
+function parseCalendarRangeMapSafe(rawVal) {
+  if (!rawVal) return {};
+  if (typeof rawVal === "object" && !Array.isArray(rawVal)) return { ...rawVal };
+  try {
+    const parsed = JSON.parse(String(rawVal));
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+async function persistCalendarRangeMap() {
+  try {
+    await adminApiRequest({
+      action: "updateSetting",
+      key: "calendarDateRangesJson",
+      value: JSON.stringify(adminCalendarRangeMap)
+    });
+    adminTimetableSettingsCache.calendarDateRangesJson = JSON.stringify(adminCalendarRangeMap);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function getResolvedCalendarEndDate(ev) {
+  if (!ev) return "";
+  const startIso = normalizeIsoDate(ev.Event_Date);
+  const rawEnd = ev.End_Date || (ev.Event_ID ? adminCalendarRangeMap[ev.Event_ID] : "") || "";
+  const endIso = normalizeIsoDate(rawEnd);
+  if (startIso && endIso && /^\d{4}-\d{2}-\d{2}$/.test(endIso) && endIso > startIso) {
+    return endIso;
+  }
+  return "";
+}
+
+function getInclusiveDayCount(startIso, endIso) {
+  if (!startIso || !endIso) return 1;
+  const s = new Date(`${startIso}T00:00:00Z`);
+  const e = new Date(`${endIso}T00:00:00Z`);
+  if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime()) || e < s) return 0;
+  return Math.round((e.getTime() - s.getTime()) / 86400000) + 1;
 }
 
 async function quickUpdateAdminTimetableStream(timetableId, newStream, selectEl) {
@@ -310,6 +355,9 @@ function renderAdminTimetableAndCalendar(timetables, events, canWrite, canDelete
   adminCalendarCache = Array.isArray(events) ? events : [];
   if (settingsMap !== undefined) {
     populateTimetableDisplaySettings(settingsMap, canWrite);
+    adminCalendarRangeMap = parseCalendarRangeMapSafe(settingsMap && settingsMap.calendarDateRangesJson);
+  } else {
+    adminCalendarRangeMap = parseCalendarRangeMapSafe(adminTimetableSettingsCache.calendarDateRangesJson);
   }
 
   const defaultExamName = String(adminTimetableSettingsCache.timetableExamName || "").trim();
@@ -392,11 +440,19 @@ function renderAdminTimetableAndCalendar(timetables, events, canWrite, canDelete
       calBody.innerHTML = '<tr><td colspan="4" class="p-5 text-center t-text-muted">अभी कोई अतिरिक्त कैलेंडर कार्यक्रम दर्ज नहीं है। ऊपर से नया कार्यक्रम जोड़ें।</td></tr>';
     } else {
       adminCalendarCache.forEach((ev) => {
-        const displayDate = formatHindiDate(ev.Event_Date) || String(ev.Event_Date || "—");
+        const startIso = normalizeIsoDate(ev.Event_Date);
+        const endIso = getResolvedCalendarEndDate(ev);
+        const startDisplay = formatHindiDate(ev.Event_Date) || String(ev.Event_Date || "—");
+        let displayDateHtml = escapeHtml(startDisplay);
+        if (endIso && startIso) {
+          const endDisplay = formatHindiDate(endIso) || endIso;
+          const days = getInclusiveDayCount(startIso, endIso);
+          displayDateHtml = `${escapeHtml(startDisplay)} <span class="text-purple-600 font-black">→</span> ${escapeHtml(endDisplay)} <span class="text-[11px] t-text-muted font-bold">(${days} दिन)</span>`;
+        }
         const tr = document.createElement("tr");
         tr.className = "hover:bg-saffron-500/5";
         tr.innerHTML = `
-          <td class="px-3 py-2 font-mono text-xs">${escapeHtml(displayDate)}</td>
+          <td class="px-3 py-2 font-mono text-xs">${displayDateHtml}</td>
           <td class="px-3 py-2 font-extrabold">${escapeHtml(ev.Event_Title || "")}</td>
           <td class="px-3 py-2 text-xs">${escapeHtml(ev.Event_Category || "Holiday")}</td>
           <td class="px-3 py-2 text-right space-x-1.5 whitespace-nowrap"></td>
@@ -556,11 +612,94 @@ async function deleteTimetableRow(timetableId, label) {
   }
 }
 
+function updateCalendarRangeSummary() {
+  const mode = document.getElementById("calDateMode")?.value || "single";
+  const startEl = document.getElementById("calDateInput");
+  const endEl = document.getElementById("calEndDateInput");
+  const summaryEl = document.getElementById("calRangeSummary");
+  if (!startEl || !endEl) return;
+
+  if (startEl.value) {
+    endEl.min = startEl.value;
+  } else {
+    endEl.removeAttribute("min");
+  }
+
+  if (!summaryEl) return;
+  if (mode !== "range") {
+    summaryEl.classList.add("hidden");
+    summaryEl.textContent = "";
+    return;
+  }
+
+  const s = startEl.value;
+  const e = endEl.value;
+  if (!s && !e) {
+    summaryEl.textContent = "प्रारंभ (From) और अंतिम (To) तिथि चुनें — इस अवधि के सभी दिन सार्वजनिक कैलेंडर पर स्वतः चिह्नित होंगे।";
+    summaryEl.classList.remove("hidden");
+    return;
+  }
+  if (s && e) {
+    if (e < s) {
+      summaryEl.textContent = "त्रुटि: अंतिम तिथि (To Date), प्रारंभ तिथि (From Date) से पहले नहीं हो सकती।";
+      summaryEl.classList.remove("hidden");
+      return;
+    }
+    const days = getInclusiveDayCount(s, e);
+    summaryEl.textContent = `अवधि: ${formatHindiDate(s)} से ${formatHindiDate(e)} तक (कुल ${days} दिन कैलेंडर पर चिह्नित होंगे)`;
+    summaryEl.classList.remove("hidden");
+  } else {
+    summaryEl.textContent = "अंतिम तिथि (To Date) भी चुनें ताकि पूरी अवधि कैलेंडर पर जुड़ सके।";
+    summaryEl.classList.remove("hidden");
+  }
+}
+
+function setCalendarDateMode(mode) {
+  const isRange = mode === "range";
+  const modeInput = document.getElementById("calDateMode");
+  const singleBtn = document.getElementById("calModeSingleBtn");
+  const rangeBtn = document.getElementById("calModeRangeBtn");
+  const dateLabel = document.getElementById("calDateLabel");
+  const endWrapper = document.getElementById("calEndDateWrapper");
+  const endInput = document.getElementById("calEndDateInput");
+  const descCol = document.getElementById("calDescCol");
+
+  if (modeInput) modeInput.value = isRange ? "range" : "single";
+  if (singleBtn && rangeBtn) {
+    singleBtn.className = isRange
+      ? "px-3 py-1.5 rounded-lg t-text-sec hover:text-saffron-500 text-xs font-extrabold whitespace-nowrap shrink-0 transition"
+      : "px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-extrabold whitespace-nowrap shrink-0 transition";
+    rangeBtn.className = isRange
+      ? "px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-extrabold whitespace-nowrap shrink-0 transition"
+      : "px-3 py-1.5 rounded-lg t-text-sec hover:text-saffron-500 text-xs font-extrabold whitespace-nowrap shrink-0 transition";
+  }
+
+  if (dateLabel) dateLabel.textContent = isRange ? "प्रारंभ तिथि (From) *" : "तिथि *";
+  if (endWrapper) endWrapper.classList.toggle("hidden", !isRange);
+  if (endInput) {
+    endInput.required = isRange;
+    if (isRange && !endInput.value && document.getElementById("calDateInput")?.value) {
+      endInput.min = document.getElementById("calDateInput").value;
+    }
+  }
+  if (descCol) {
+    descCol.className = isRange ? "sm:col-span-12" : "sm:col-span-3";
+  }
+  updateCalendarRangeSummary();
+}
+
 function fillCalendarEdit(eventId) {
   const ev = adminCalendarCache.find((item) => String(item.Event_ID) === String(eventId));
   if (!ev) return;
+  const startIso = normalizeIsoDate(ev.Event_Date) || "";
+  const endIso = getResolvedCalendarEndDate(ev);
+
   document.getElementById("calEditId").value = ev.Event_ID || "";
-  document.getElementById("calDateInput").value = normalizeIsoDate(ev.Event_Date) || "";
+  document.getElementById("calDateInput").value = startIso;
+  const endEl = document.getElementById("calEndDateInput");
+  if (endEl) endEl.value = endIso || "";
+  setCalendarDateMode(endIso ? "range" : "single");
+
   document.getElementById("calTitleInput").value = ev.Event_Title || "";
   document.getElementById("calCategoryInput").value = ev.Event_Category || "Holiday";
   document.getElementById("calDescInput").value = ev.Event_Description || "";
@@ -573,6 +712,9 @@ function resetCalendarForm() {
   document.getElementById("adminCalendarForm")?.reset();
   const editEl = document.getElementById("calEditId");
   if (editEl) editEl.value = "";
+  const endEl = document.getElementById("calEndDateInput");
+  if (endEl) endEl.value = "";
+  setCalendarDateMode("single");
   const heading = document.getElementById("calFormHeading");
   if (heading) heading.textContent = "शैक्षणिक कैलेंडर कार्यक्रम (Academic Calendar)";
 }
@@ -581,6 +723,27 @@ async function saveCalendarEvent(e) {
   e.preventDefault();
   const btn = document.getElementById("calSubmitBtn");
   clearAdminErrorBanner();
+
+  const mode = document.getElementById("calDateMode")?.value || "single";
+  const startDate = String(document.getElementById("calDateInput")?.value || "").trim();
+  const rawEndDate = mode === "range" ? String(document.getElementById("calEndDateInput")?.value || "").trim() : "";
+
+  if (!startDate) {
+    showAdminErrorBanner("कृपया प्रारंभ तिथि चुनें।");
+    return;
+  }
+  if (mode === "range") {
+    if (!rawEndDate) {
+      showAdminErrorBanner("कृपया अंतिम तिथि (To Date) भी चुनें।");
+      return;
+    }
+    if (rawEndDate < startDate) {
+      showAdminErrorBanner("अंतिम तिथि (To Date), प्रारंभ तिथि (From Date) से पहले नहीं हो सकती।");
+      return;
+    }
+  }
+  const effectiveEndDate = mode === "range" && rawEndDate > startDate ? rawEndDate : "";
+
   if (btn) {
     btn.disabled = true;
     btn.textContent = "सहेजा जा रहा है...";
@@ -588,18 +751,38 @@ async function saveCalendarEvent(e) {
 
   try {
     const category = document.getElementById("calCategoryInput").value;
-    await adminApiRequest({
+    const editId = document.getElementById("calEditId").value.trim();
+    const res = await adminApiRequest({
       action: "upsertCalendarEvent",
       record: {
-        Event_ID: document.getElementById("calEditId").value.trim(),
+        Event_ID: editId,
         Event_Title: document.getElementById("calTitleInput").value.trim(),
         Event_Description: document.getElementById("calDescInput").value.trim(),
-        Event_Date: document.getElementById("calDateInput").value,
+        Event_Date: startDate,
+        End_Date: effectiveEndDate,
         Event_Category: category,
         Is_Holiday: category === "Holiday",
         Is_Published: true
       }
     });
+
+    const savedId = String((res && res.id) || editId || "").trim();
+    let rangeMapChanged = false;
+    if (savedId) {
+      if (effectiveEndDate) {
+        if (adminCalendarRangeMap[savedId] !== effectiveEndDate) {
+          adminCalendarRangeMap[savedId] = effectiveEndDate;
+          rangeMapChanged = true;
+        }
+      } else if (Object.prototype.hasOwnProperty.call(adminCalendarRangeMap, savedId)) {
+        delete adminCalendarRangeMap[savedId];
+        rangeMapChanged = true;
+      }
+    }
+    if (rangeMapChanged) {
+      await persistCalendarRangeMap();
+    }
+
     invalidatePublicCmsCache();
     resetCalendarForm();
     await loadAdminDashboardData();
@@ -625,6 +808,10 @@ async function deleteCalendarEvent(eventId, title) {
   clearAdminErrorBanner();
   try {
     await adminApiRequest({ action: "deleteCalendarEvent", eventId });
+    if (Object.prototype.hasOwnProperty.call(adminCalendarRangeMap, eventId)) {
+      delete adminCalendarRangeMap[eventId];
+      await persistCalendarRangeMap();
+    }
     invalidatePublicCmsCache();
     await loadAdminDashboardData();
     showAdminToast("कैलेंडर कार्यक्रम सफलतापूर्वक हटा दिया गया!", "success");

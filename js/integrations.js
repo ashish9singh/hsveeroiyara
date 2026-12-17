@@ -258,8 +258,9 @@ function applyCmsPayload(payload) {
   formsList = Array.isArray(payload.forms) ? payload.forms : [];
   quickLinksList = Array.isArray(payload.quickLinks) ? payload.quickLinks : [];
 
-  applyDynamicCalendarEvents(Array.isArray(payload.calendarEvents) ? payload.calendarEvents : []);
-  applyWebsiteSettingsToDom(payload.settings && typeof payload.settings === "object" ? payload.settings : {});
+  const safeSettings = payload.settings && typeof payload.settings === "object" ? payload.settings : {};
+  applyDynamicCalendarEvents(Array.isArray(payload.calendarEvents) ? payload.calendarEvents : [], safeSettings);
+  applyWebsiteSettingsToDom(safeSettings);
 
   renderHomepagePinnedNotices();
   renderNoticesGrid();

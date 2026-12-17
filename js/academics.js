@@ -211,26 +211,54 @@ function buildBaseCalendarMaps() {
 
 let calendarMaps = buildBaseCalendarMaps();
 
-function applyDynamicCalendarEvents(eventsArray) {
+function applyDynamicCalendarEvents(eventsArray, settingsMap) {
   calendarMaps = buildBaseCalendarMaps();
   if (!Array.isArray(eventsArray)) return;
+
+  let rangeFallbackMap = {};
+  if (settingsMap && typeof settingsMap === "object" && settingsMap.calendarDateRangesJson) {
+    try {
+      const parsed = JSON.parse(String(settingsMap.calendarDateRangesJson));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        rangeFallbackMap = parsed;
+      }
+    } catch (e) {}
+  }
+
   eventsArray.forEach((ev) => {
     if (!isTruthyFlag(ev.Is_Published, true)) return;
-    const d = normalizeIsoDate(ev.Event_Date);
-    if (!d) return;
+    const startIso = normalizeIsoDate(ev.Event_Date);
+    if (!startIso || !/^\d{4}-\d{2}-\d{2}$/.test(startIso)) return;
     const title = String(ev.Event_Title || "").trim();
     if (!title) return;
-    const cat = String(ev.Event_Category || "").toLowerCase();
+
+    const rawEnd = ev.End_Date || (ev.Event_ID ? rangeFallbackMap[ev.Event_ID] : "") || "";
+    const endIso = normalizeIsoDate(rawEnd);
+    const hasRange = Boolean(endIso && /^\d{4}-\d{2}-\d{2}$/.test(endIso) && endIso > startIso);
+
+    const cat = String(ev.Event_Category || ev.Event_Type || "").toLowerCase();
+    let bucket = "exams";
     if (isTruthyFlag(ev.Is_Holiday, false) || cat.includes("holiday")) {
-      calendarMaps.holidays[d] = title;
-    } else if (cat.includes("exam")) {
-      calendarMaps.exams[d] = title;
+      bucket = "holidays";
     } else if (cat.includes("result")) {
-      calendarMaps.results[d] = title;
+      bucket = "results";
     } else if (cat.includes("ptm")) {
-      calendarMaps.ptms[d] = title;
-    } else {
-      calendarMaps.exams[d] = title;
+      bucket = "ptms";
+    }
+
+    if (!hasRange) {
+      calendarMaps[bucket][startIso] = title;
+      return;
+    }
+
+    const cursor = new Date(`${startIso}T00:00:00Z`);
+    const endDate = new Date(`${endIso}T00:00:00Z`);
+    let safety = 0;
+    while (cursor <= endDate && safety < 366) {
+      const isoKey = cursor.toISOString().slice(0, 10);
+      calendarMaps[bucket][isoKey] = title;
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+      safety++;
     }
   });
 }
@@ -315,8 +343,11 @@ function renderAcademicCalendar() {
         cell.type = "button";
         cell.title = tip;
         cell.addEventListener("click", () => showCalendarDateDetail(dateKey, tip, typeLabel));
-        if (!monthHighlights.some((h) => h.label === tip)) {
-          monthHighlights.push({ day, label: tip });
+        const lastH = monthHighlights[monthHighlights.length - 1];
+        if (lastH && lastH.label === tip && lastH.endDay === day - 1) {
+          lastH.endDay = day;
+        } else {
+          monthHighlights.push({ startDay: day, endDay: day, label: tip });
         }
       }
       cell.className = `aspect-square rounded-lg flex items-center justify-center text-xs ${cellCls} ${tip ? "cursor-pointer ring-1 ring-current/25 hover:scale-105 transition" : ""}`;
@@ -336,7 +367,8 @@ function renderAcademicCalendar() {
       monthHighlights.slice(0, 4).forEach((item) => {
         const li = document.createElement("li");
         li.className = "truncate";
-        li.innerHTML = `<strong class="text-saffron-600">${item.day} ${hindiMonths[m]}:</strong> ${escapeHtml(item.label)}`;
+        const dayStr = item.endDay > item.startDay ? `${item.startDay}–${item.endDay}` : `${item.startDay}`;
+        li.innerHTML = `<strong class="text-saffron-600">${dayStr} ${hindiMonths[m]}:</strong> ${escapeHtml(item.label)}`;
         list.appendChild(li);
       });
       if (monthHighlights.length > 4) {

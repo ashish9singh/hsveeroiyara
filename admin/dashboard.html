@@ -32,10 +32,10 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="../css/variables.css?v=202616" />
-  <link rel="stylesheet" href="../css/base.css?v=202616" />
-  <link rel="stylesheet" href="../css/components.css?v=202616" />
-  <link rel="stylesheet" href="../css/admin.css?v=202616" />
+  <link rel="stylesheet" href="../css/variables.css?v=202617" />
+  <link rel="stylesheet" href="../css/base.css?v=202617" />
+  <link rel="stylesheet" href="../css/components.css?v=202617" />
+  <link rel="stylesheet" href="../css/admin.css?v=202617" />
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Top Admin Bar -->
@@ -923,18 +923,33 @@
         </div>
 
         <div class="t-surface border rounded-3xl p-6 space-y-4">
-          <h2 id="calFormHeading" class="text-lg font-black">शैक्षणिक कैलेंडर कार्यक्रम (Academic Calendar)</h2>
-          <form id="adminCalendarForm" onsubmit="saveCalendarEvent(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 id="calFormHeading" class="text-lg font-black">शैक्षणिक कैलेंडर कार्यक्रम (Academic Calendar)</h2>
+            <div class="inline-flex items-center gap-1 p-1 rounded-xl t-subtle border self-start sm:self-auto" role="group" aria-label="तिथि चयन प्रकार">
+              <button type="button" id="calModeSingleBtn" onclick="setCalendarDateMode('single')" class="px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-extrabold whitespace-nowrap shrink-0 transition">
+                एकल तिथि (Single Date)
+              </button>
+              <button type="button" id="calModeRangeBtn" onclick="setCalendarDateMode('range')" class="px-3 py-1.5 rounded-lg t-text-sec hover:text-saffron-500 text-xs font-extrabold whitespace-nowrap shrink-0 transition">
+                तिथि से तिथि तक (From – To)
+              </button>
+            </div>
+          </div>
+          <form id="adminCalendarForm" onsubmit="saveCalendarEvent(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <input type="hidden" id="calEditId" />
-            <div>
-              <label for="calDateInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">तिथि *</label>
-              <input type="date" id="calDateInput" required class="t-subtle border w-full rounded-xl px-3 py-2.5 text-xs font-bold" />
+            <input type="hidden" id="calDateMode" value="single" />
+            <div class="sm:col-span-3">
+              <label for="calDateInput" id="calDateLabel" class="block text-[11px] font-extrabold mb-1 t-text-sec">तिथि *</label>
+              <input type="date" id="calDateInput" required oninput="updateCalendarRangeSummary()" class="t-subtle border w-full rounded-xl px-3 py-2.5 text-xs font-bold" />
             </div>
-            <div>
+            <div id="calEndDateWrapper" class="hidden sm:col-span-3">
+              <label for="calEndDateInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">अंतिम तिथि (To) *</label>
+              <input type="date" id="calEndDateInput" oninput="updateCalendarRangeSummary()" class="t-subtle border w-full rounded-xl px-3 py-2.5 text-xs font-bold" />
+            </div>
+            <div id="calTitleCol" class="sm:col-span-3">
               <label for="calTitleInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">कार्यक्रम / अवकाश शीर्षक *</label>
-              <input type="text" id="calTitleInput" required placeholder="शीर्षक दर्ज करें" class="t-subtle border w-full rounded-xl px-3 py-2.5 text-xs font-bold" />
+              <input type="text" id="calTitleInput" required placeholder="जैसे: Summer Vacation / Holi" class="t-subtle border w-full rounded-xl px-3 py-2.5 text-xs font-bold" />
             </div>
-            <div>
+            <div id="calCatCol" class="sm:col-span-3">
               <label for="calCategoryInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">श्रेणी</label>
               <select id="calCategoryInput" class="t-subtle border w-full rounded-xl px-3 py-2.5 text-xs font-bold">
                 <option value="Holiday">अवकाश (Holiday)</option>
@@ -943,11 +958,12 @@
                 <option value="PTM">PTM बैठक</option>
               </select>
             </div>
-            <div>
+            <div id="calDescCol" class="sm:col-span-3">
               <label for="calDescInput" class="block text-[11px] font-extrabold mb-1 t-text-sec">संक्षिप्त विवरण</label>
               <input type="text" id="calDescInput" placeholder="विवरण (वैकल्पिक)" class="t-subtle border w-full rounded-xl px-3 py-2.5 text-xs font-bold" />
             </div>
-            <div class="sm:col-span-4 flex flex-wrap gap-2">
+            <div id="calRangeSummary" class="hidden sm:col-span-12 px-3 py-2 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 text-xs font-bold"></div>
+            <div class="sm:col-span-12 flex flex-wrap gap-2">
               <button type="submit" id="calSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold transition">कैलेंडर में सहेजें</button>
               <button type="button" onclick="resetCalendarForm()" class="t-subtle border px-4 py-2.5 rounded-xl text-xs font-extrabold">रीसेट</button>
             </div>
@@ -1735,18 +1751,18 @@
     </div>
   </div>
 
-  <script src="../js/config.js?v=202616"></script>
-  <script src="../js/data.js?v=202616"></script>
-  <script src="../js/theme.js?v=202616"></script>
-  <script src="../js/chatbot.js?v=202616"></script>
-  <script src="js/auth.js?v=202616"></script>
-  <script src="js/notice-manager.js?v=202616"></script>
-  <script src="js/teacher-manager.js?v=202616"></script>
-  <script src="js/timetable-manager.js?v=202616"></script>
-  <script src="js/marks-manager.js?v=202616"></script>
-  <script src="js/gallery-manager.js?v=202616"></script>
-  <script src="js/alumni-manager.js?v=202616"></script>
-  <script src="js/settings-manager.js?v=202616"></script>
-  <script src="js/dashboard.js?v=202616"></script>
+  <script src="../js/config.js?v=202617"></script>
+  <script src="../js/data.js?v=202617"></script>
+  <script src="../js/theme.js?v=202617"></script>
+  <script src="../js/chatbot.js?v=202617"></script>
+  <script src="js/auth.js?v=202617"></script>
+  <script src="js/notice-manager.js?v=202617"></script>
+  <script src="js/teacher-manager.js?v=202617"></script>
+  <script src="js/timetable-manager.js?v=202617"></script>
+  <script src="js/marks-manager.js?v=202617"></script>
+  <script src="js/gallery-manager.js?v=202617"></script>
+  <script src="js/alumni-manager.js?v=202617"></script>
+  <script src="js/settings-manager.js?v=202617"></script>
+  <script src="js/dashboard.js?v=202617"></script>
 </body>
 </html>
